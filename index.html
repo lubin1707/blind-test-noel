@@ -602,22 +602,31 @@ function spPause(){
 }
 
 /* ---------- Recherche Spotify ---------- */
-const cache = LS.get("bt_cache",{});
+const cache = LS.get("bt_cache2",{});
+const skey = s => norm(s).replace(/[^a-z0-9]/g,"");
+/* Ne garder un résultat Spotify que s'il correspond vraiment (titre, et artiste si connu) */
+function pickTrack(items,t,a,ans){
+  const tk=skey(t).slice(0,14), ak=skey(a), fk=skey(ans).slice(0,12);
+  const nameOk = x => !!tk && skey(x.name).includes(tk);
+  const artOk = x => !!ak && (x.artists||[]).some(ar=>{const k=skey(ar.name);return k.includes(ak)||(k.length>3&&ak.includes(k))});
+  const albOk = x => !!fk && skey(x.album?.name).includes(fk);
+  if(a) return items.find(x=>artOk(x)&&nameOk(x)) || items.find(artOk) || null;
+  return items.find(x=>nameOk(x)&&albOk(x)) || items.find(nameOk) || null;
+}
 async function resolveSong(r){
   if(r.track) return r.track;
-  const [t,a,,q] = r.it;
+  const [t,a,ans,q] = r.it;
   const ck = norm(q||(t+"|"+a));
   if(cache[ck]) return r.track=cache[ck];
-  const tries = q ? [q] : a ? [`track:${t} artist:${a}`, `${t} ${a}`] : [t];
+  const tries = a ? [...(q?[q]:[]), `track:${t} artist:${a}`, `${t} ${a}`] : q ? [q, t] : [t];
   for(const query of tries){
-    const j = await api("/search?type=track&limit=5&q="+encodeURIComponent(query));
+    const j = await api("/search?type=track&limit=10&q="+encodeURIComponent(query));
     const items=(j?.tracks?.items||[]).filter(Boolean);
-    if(!items.length) continue;
-    const first=norm(a).split(" ").find(w=>w.length>2)||norm(a);
-    const it = (a && items.find(x=>x.artists?.some(ar=>norm(ar.name).includes(first)))) || items[0];
+    const it = pickTrack(items,t,a,ans);
+    if(!it) continue;
     const im = it.album?.images||[];
     const tr = {uri:it.uri,name:it.name,artists:(it.artists||[]).map(x=>x.name).join(", "),img:(im[1]||im[0])?.url||"",dur:it.duration_ms||180000};
-    cache[ck]=tr; LS.set("bt_cache",cache);
+    cache[ck]=tr; LS.set("bt_cache2",cache); LS.del("bt_cache");
     return r.track=tr;
   }
   return null;
