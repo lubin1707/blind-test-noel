@@ -107,6 +107,140 @@ Celebration|Kool & The Gang
 Boogie Wonderland|Earth, Wind & Fire
 Night Fever|Bee Gees
 `)},
+{id:"avant80", name:"Avant les années 80", kind:"song", items:L(`
+Rock Around the Clock|Bill Haley & His Comets
+Blue Suede Shoes|Elvis Presley
+Hound Dog|Elvis Presley
+Can't Help Falling in Love|Elvis Presley
+Suspicious Minds|Elvis Presley
+Tutti Frutti|Little Richard
+Great Balls of Fire|Jerry Lee Lewis
+Peggy Sue|Buddy Holly
+Only You|The Platters
+Diana|Paul Anka
+Unchained Melody|The Righteous Brothers
+Be My Baby|The Ronettes
+My Girl|The Temptations
+I Heard It Through the Grapevine|Marvin Gaye
+Ain't No Mountain High Enough|Marvin Gaye
+Respect|Aretha Franklin
+Stop! In the Name of Love|The Supremes
+I Got You (I Feel Good)|James Brown
+Sittin' On the Dock of the Bay|Otis Redding
+Hit the Road Jack|Ray Charles
+Georgia on My Mind|Ray Charles
+I Want to Hold Your Hand|The Beatles
+She Loves You|The Beatles
+Help!|The Beatles
+Yesterday|The Beatles
+Here Comes the Sun|The Beatles
+Come Together|The Beatles
+Ob-La-Di, Ob-La-Da|The Beatles
+(I Can't Get No) Satisfaction|The Rolling Stones
+Paint It Black|The Rolling Stones
+Angie|The Rolling Stones
+My Generation|The Who
+You Really Got Me|The Kinks
+Waterloo Sunset|The Kinks
+The House of the Rising Sun|The Animals
+California Dreamin'|The Mamas & the Papas
+Good Vibrations|The Beach Boys
+Surfin' U.S.A.|The Beach Boys
+Mrs. Robinson|Simon & Garfunkel
+The Sound of Silence|Simon & Garfunkel
+Bridge Over Troubled Water|Simon & Garfunkel
+Like a Rolling Stone|Bob Dylan
+Light My Fire|The Doors
+Proud Mary|Creedence Clearwater Revival
+Bad Moon Rising|Creedence Clearwater Revival
+Space Oddity|David Bowie
+Starman|David Bowie
+Your Song|Elton John
+Rocket Man|Elton John
+Crocodile Rock|Elton John
+Waterloo|ABBA
+Fernando|ABBA
+Killer Queen|Queen
+Go Your Own Way|Fleetwood Mac
+Dreams|Fleetwood Mac
+Stayin' Alive|Bee Gees
+Night Fever|Bee Gees
+How Deep Is Your Love|Bee Gees
+Superstition|Stevie Wonder
+Isn't She Lovely|Stevie Wonder
+Sir Duke|Stevie Wonder
+Let's Stay Together|Al Green
+Lean on Me|Bill Withers
+Ain't No Sunshine|Bill Withers
+Kung Fu Fighting|Carl Douglas
+Rasputin|Boney M.
+Daddy Cool|Boney M.
+Rivers of Babylon|Boney M.
+Hot Stuff|Donna Summer
+I Feel Love|Donna Summer
+Car Wash|Rose Royce
+Boogie Wonderland|Earth, Wind & Fire
+Fly Me to the Moon|Frank Sinatra
+My Way|Frank Sinatra
+Strangers in the Night|Frank Sinatra
+Oh, Pretty Woman|Roy Orbison
+Mr. Tambourine Man|The Byrds
+Wild Thing|The Troggs
+Sugar, Sugar|The Archies
+Let's Twist Again|Chubby Checker
+Lollipop|The Chordettes
+Mr. Sandman|The Chordettes
+Dancing in the Street|Martha and the Vandellas
+I'm a Believer|The Monkees
+Take Me Home, Country Roads|John Denver
+Jolene|Dolly Parton
+Ring of Fire|Johnny Cash
+Comme d'habitude|Claude François
+Cette année-là|Claude François
+Le Téléphone pleure|Claude François
+Le Sud|Nino Ferrer
+Les Cornichons|Nino Ferrer
+La Bohème|Charles Aznavour
+Emmenez-moi|Charles Aznavour
+Non, je ne regrette rien|Édith Piaf
+La Vie en rose|Édith Piaf
+L'Hymne à l'amour|Édith Piaf
+Milord|Édith Piaf
+Poupée de cire, poupée de son|France Gall
+Laisse tomber les filles|France Gall
+Tous les garçons et les filles|Françoise Hardy
+Comment te dire adieu|Françoise Hardy
+Le Poinçonneur des Lilas|Serge Gainsbourg
+La Javanaise|Serge Gainsbourg
+Bonnie and Clyde|Serge Gainsbourg
+L'Été indien|Joe Dassin
+Siffler sur la colline|Joe Dassin
+Salut les amoureux|Joe Dassin
+Retiens la nuit|Johnny Hallyday
+Que je t'aime|Johnny Hallyday
+Da dou ron ron|Johnny Hallyday
+Paroles, paroles|Dalida
+Gigi l'amoroso|Dalida
+Laissez-moi danser|Dalida
+Il venait d'avoir 18 ans|Dalida
+Les Feuilles mortes|Yves Montand
+Le Métèque|Georges Moustaki
+J'ai encore rêvé d'elle|Il était une fois
+Il est cinq heures, Paris s'éveille|Jacques Dutronc
+Et moi, et moi, et moi|Jacques Dutronc
+Aline|Christophe
+Les Mots bleus|Christophe
+Capri c'est fini|Hervé Vilard
+Message personnel|Françoise Hardy
+Mon vieux|Daniel Guichard
+Le Lundi au soleil|Claude François
+Les Démons de minuit|Images
+Nathalie|Gilbert Bécaud
+Et maintenant|Gilbert Bécaud
+La Montagne|Jean Ferrat
+Les Copains d'abord|Georges Brassens
+La Mauvaise Réputation|Georges Brassens
+`)},
 {id:"80", name:"Années 80", kind:"song", items:L(`
 Take On Me|a-ha
 Thriller|Michael Jackson
@@ -618,6 +752,250 @@ Lil Boo Thang|Paul Russell
 Pedro|Jaxomy
 Gata Only|FloyyMenor
 Mwaki|Zerb
+`)},
+{id:"pop", name:"Pop", kind:"song", items:L(`
+Like a Prayer|Madonna
+Vogue|Madonna
+Material Girl|Madonna
+Hung Up|Madonna
+Toxic|Britney Spears
+...Baby One More Time|Britney Spears
+Oops!... I Did It Again|Britney Spears
+Wannabe|Spice Girls
+Spice Up Your Life|Spice Girls
+I Want It That Way|Backstreet Boys
+Everybody (Backstreet's Back)|Backstreet Boys
+Bye Bye Bye|*NSYNC
+Can't Get You Out of My Head|Kylie Minogue
+Spinning Around|Kylie Minogue
+Bad Romance|Lady Gaga
+Poker Face|Lady Gaga
+Just Dance|Lady Gaga
+Shallow|Lady Gaga
+Abracadabra|Lady Gaga
+Roar|Katy Perry
+Firework|Katy Perry
+I Kissed a Girl|Katy Perry
+Teenage Dream|Katy Perry
+Shake It Off|Taylor Swift
+Blank Space|Taylor Swift
+Love Story|Taylor Swift
+Anti-Hero|Taylor Swift
+Cruel Summer|Taylor Swift
+Bad Guy|Billie Eilish
+Birds of a Feather|Billie Eilish
+Levitating|Dua Lipa
+Don't Start Now|Dua Lipa
+New Rules|Dua Lipa
+Houdini|Dua Lipa
+As It Was|Harry Styles
+Watermelon Sugar|Harry Styles
+What Makes You Beautiful|One Direction
+Story of My Life|One Direction
+Sorry|Justin Bieber
+Baby|Justin Bieber
+Love Yourself|Justin Bieber
+Thinking Out Loud|Ed Sheeran
+Perfect|Ed Sheeran
+Bad Habits|Ed Sheeran
+Photograph|Ed Sheeran
+Someone Like You|Adele
+Hello|Adele
+Easy on Me|Adele
+Diamonds|Rihanna
+We Found Love|Rihanna
+Blinding Lights|The Weeknd
+Save Your Tears|The Weeknd
+Flowers|Miley Cyrus
+Wrecking Ball|Miley Cyrus
+Party in the U.S.A.|Miley Cyrus
+Since U Been Gone|Kelly Clarkson
+Complicated|Avril Lavigne
+Girlfriend|Avril Lavigne
+Hips Don't Lie|Shakira
+Whenever, Wherever|Shakira
+Waka Waka (This Time for Africa)|Shakira
+Call Me Maybe|Carly Rae Jepsen
+Price Tag|Jessie J
+Grenade|Bruno Mars
+Just the Way You Are|Bruno Mars
+When I Was Your Man|Bruno Mars
+Locked Out of Heaven|Bruno Mars
+Die With a Smile|Lady Gaga & Bruno Mars
+APT.|ROSÉ & Bruno Mars
+Espresso|Sabrina Carpenter
+Please Please Please|Sabrina Carpenter
+Drivers License|Olivia Rodrigo
+Good 4 U|Olivia Rodrigo
+Señorita|Shawn Mendes & Camila Cabello
+Havana|Camila Cabello
+Treat You Better|Shawn Mendes
+Counting Stars|OneRepublic
+Viva la Vida|Coldplay
+Paradise|Coldplay
+A Sky Full of Stars|Coldplay
+Yellow|Coldplay
+Fix You|Coldplay
+Clocks|Coldplay
+Believer|Imagine Dragons
+Thunder|Imagine Dragons
+Pompeii|Bastille
+Riptide|Vance Joy
+Somewhere Only We Know|Keane
+Chasing Cars|Snow Patrol
+Torn|Natalie Imbruglia
+Barbie Girl|Aqua
+Genie in a Bottle|Christina Aguilera
+Beautiful|Christina Aguilera
+Careless Whisper|George Michael
+Faith|George Michael
+Freedom! '90|George Michael
+I Wanna Dance with Somebody (Who Loves Me)|Whitney Houston
+Black or White|Michael Jackson
+Smooth Operator|Sade
+Tainted Love|Soft Cell
+Don't You Want Me|The Human League
+Everybody Wants to Rule the World|Tears for Fears
+Just Can't Get Enough|Depeche Mode
+Enjoy the Silence|Depeche Mode
+Blue (Da Ba Dee)|Eiffel 65
+Mambo No. 5|Lou Bega
+Livin' la Vida Loca|Ricky Martin
+Angels|Robbie Williams
+Feel|Robbie Williams
+Rock DJ|Robbie Williams
+Back for Good|Take That
+Patience|Take That
+Murder on the Dancefloor|Sophie Ellis-Bextor
+About Damn Time|Lizzo
+Dance Monkey|Tones and I
+Cheap Thrills|Sia
+Chandelier|Sia
+Rather Be|Clean Bandit
+Stay With Me|Sam Smith
+Unholy|Sam Smith
+Greedy|Tate McRae
+Lose Control|Teddy Swims
+Beautiful Things|Benson Boone
+Golden|HUNTR/X
+Dynamite|BTS
+Butter|BTS
+How You Like That|BLACKPINK
+`)},
+{id:"rock", name:"Rock", kind:"song", items:L(`
+Smells Like Teen Spirit|Nirvana
+Come as You Are|Nirvana
+Seven Nation Army|The White Stripes
+Back in Black|AC/DC
+Highway to Hell|AC/DC
+Thunderstruck|AC/DC
+You Shook Me All Night Long|AC/DC
+Sweet Child O' Mine|Guns N' Roses
+Welcome to the Jungle|Guns N' Roses
+November Rain|Guns N' Roses
+Paradise City|Guns N' Roses
+Livin' on a Prayer|Bon Jovi
+It's My Life|Bon Jovi
+Enter Sandman|Metallica
+Nothing Else Matters|Metallica
+Master of Puppets|Metallica
+The Final Countdown|Europe
+Jump|Van Halen
+Pour Some Sugar on Me|Def Leppard
+Rock You Like a Hurricane|Scorpions
+Wind of Change|Scorpions
+Still Loving You|Scorpions
+Here I Go Again|Whitesnake
+I Love Rock 'n' Roll|Joan Jett & the Blackhearts
+We're Not Gonna Take It|Twisted Sister
+Bring Me to Life|Evanescence
+In the End|Linkin Park
+Numb|Linkin Park
+Chop Suey!|System of a Down
+Toxicity|System of a Down
+Killing in the Name|Rage Against the Machine
+Bulls on Parade|Rage Against the Machine
+Californication|Red Hot Chili Peppers
+Under the Bridge|Red Hot Chili Peppers
+Can't Stop|Red Hot Chili Peppers
+Otherside|Red Hot Chili Peppers
+Wonderwall|Oasis
+Don't Look Back in Anger|Oasis
+Champagne Supernova|Oasis
+Song 2|Blur
+Parklife|Blur
+Creep|Radiohead
+Karma Police|Radiohead
+Zombie|The Cranberries
+Linger|The Cranberries
+Basket Case|Green Day
+Boulevard of Broken Dreams|Green Day
+American Idiot|Green Day
+All the Small Things|blink-182
+Mr. Brightside|The Killers
+Somebody Told Me|The Killers
+Use Somebody|Kings of Leon
+Sex on Fire|Kings of Leon
+Take Me Out|Franz Ferdinand
+Do I Wanna Know?|Arctic Monkeys
+I Bet You Look Good on the Dancefloor|Arctic Monkeys
+Supermassive Black Hole|Muse
+Uprising|Muse
+Plug In Baby|Muse
+Everlong|Foo Fighters
+The Pretender|Foo Fighters
+Learn to Fly|Foo Fighters
+Best of You|Foo Fighters
+Black Hole Sun|Soundgarden
+Alive|Pearl Jam
+Losing My Religion|R.E.M.
+Bitter Sweet Symphony|The Verve
+Beautiful Day|U2
+With or Without You|U2
+Sunday Bloody Sunday|U2
+One|U2
+Should I Stay or Should I Go|The Clash
+London Calling|The Clash
+Another One Bites the Dust|Queen
+Under Pressure|Queen
+Born in the U.S.A.|Bruce Springsteen
+Born to Run|Bruce Springsteen
+Stairway to Heaven|Led Zeppelin
+Whole Lotta Love|Led Zeppelin
+Immigrant Song|Led Zeppelin
+Kashmir|Led Zeppelin
+Smoke on the Water|Deep Purple
+Paranoid|Black Sabbath
+Iron Man|Black Sabbath
+Sweet Home Alabama|Lynyrd Skynyrd
+Free Bird|Lynyrd Skynyrd
+Purple Haze|Jimi Hendrix
+All Along the Watchtower|Jimi Hendrix
+Fortunate Son|Creedence Clearwater Revival
+Comfortably Numb|Pink Floyd
+Dream On|Aerosmith
+Walk This Way|Aerosmith
+I Don't Want to Miss a Thing|Aerosmith
+More Than a Feeling|Boston
+Don't Stop Believin'|Journey
+Ace of Spades|Motörhead
+The Number of the Beast|Iron Maiden
+Run to the Hills|Iron Maiden
+Crazy Train|Ozzy Osbourne
+Lonely Boy|The Black Keys
+Last Nite|The Strokes
+Reptilia|The Strokes
+No One Knows|Queens of the Stone Age
+L'Aventurier|Indochine
+J'ai demandé à la lune|Indochine
+Le vent nous portera|Noir Désir
+Aux sombres héros de l'amer|Noir Désir
+Un autre monde|Téléphone
+Ça (c'est vraiment toi)|Téléphone
+New York avec toi|Téléphone
+Cendrillon|Téléphone
+J't'emmène au vent|Louise Attaque
+Antisocial|Trust
 `)},
 {id:"films", name:"Musiques de films", kind:"song", items:L(`
 My Heart Will Go On|Céline Dion|Titanic
@@ -1291,6 +1669,117 @@ Mon truc en plumes|Zizi Jeanmaire
 J'ai deux amours|Joséphine Baker
 Il est libre Max|Hervé Cristiani
 Mexico|Luis Mariano
+`)},
+{id:"belges", name:"Artistes belges", kind:"song", items:L(`
+Ne me quitte pas|Jacques Brel
+Amsterdam|Jacques Brel
+Le Plat Pays|Jacques Brel
+Ces gens-là|Jacques Brel
+La Valse à mille temps|Jacques Brel
+Quand on n'a que l'amour|Jacques Brel
+Vesoul|Jacques Brel
+Mathilde|Jacques Brel
+Jef|Jacques Brel
+Bruxelles|Jacques Brel
+Madeleine|Jacques Brel
+La Chanson des vieux amants|Jacques Brel
+Les Marquises|Jacques Brel
+Ça plane pour moi|Plastic Bertrand
+Tombe la neige|Salvatore Adamo
+Inch'Allah|Salvatore Adamo
+Vous permettez, Monsieur ?|Salvatore Adamo
+Sans toi ma mie|Salvatore Adamo
+Alors on danse|Stromae
+Papaoutai|Stromae
+Formidable|Stromae
+Tous les mêmes|Stromae
+Ta fête|Stromae
+Santé|Stromae
+L'enfer|Stromae
+Carmen|Stromae
+Quand c'est ?|Stromae
+Somebody That I Used to Know|Gotye
+Sensualité|Axelle Red
+Parce que c'est toi|Axelle Red
+Rester femme|Axelle Red
+À tâtons|Axelle Red
+Pump Up the Jam|Technotronic
+Get Up! (Before the Night Is Over)|Technotronic
+Balance ton quoi|Angèle
+La Thune|Angèle
+Ta reine|Angèle
+Tout oublier|Angèle
+Bruxelles je t'aime|Angèle
+Oui ou non|Angèle
+Flou|Angèle
+Je veux tes yeux|Angèle
+Libre|Angèle
+Fever|Dua Lipa & Angèle
+Malade|Roméo Elvis
+Soleil|Roméo Elvis
+Macarena|Damso|Macarena (Damso)|Damso Macarena
+Rhythm Inside|Loïc Nottet
+Million Eyes|Loïc Nottet
+City Lights|Blanche
+Mad About You|Hooverphonic
+2 Wicky|Hooverphonic
+Suds & Soda|dEUS
+Nah Neh Nah|Vaya Con Dios
+Just a Friend of Mine|Vaya Con Dios
+What's a Woman|Vaya Con Dios
+Sur un prélude de Bach|Maurane
+Toutes les mamas|Maurane
+Je t'aime|Lara Fabian
+Je suis malade|Lara Fabian
+Tout|Lara Fabian
+Adagio|Lara Fabian
+J'y crois encore|Lara Fabian
+Cœur de loup|Philippe Lafontaine
+Les Filles du bord de mer|Arno
+Putain putain|TC Matic
+Dans les yeux de ma mère|Arno
+Headhunter|Front 242
+Banana Split|Lio
+Amoureux solitaires|Lio
+La Bonne du curé|Annie Cordy
+Tata Yoyo|Annie Cordy
+Hello le soleil brille|Annie Cordy
+Hemelsblauw|Will Tura
+E Talking|Soulwax
+Walk on Water|Milk Inc.
+Land of the Living|Milk Inc.
+Something|Lasgo
+Désenchantée|Kate Ryan
+Ella elle l'a|Kate Ryan
+Are You with Me|Lost Frequencies
+Reality|Lost Frequencies
+Where Are You Now|Lost Frequencies
+The Hum|Dimitri Vegas & Like Mike
+Princes|Oscar and the Wolf
+Raggamuffin|Selah Sue
+This World|Selah Sue
+Ayo Technology|Milow
+You Don't Know|Milow
+Howling at the Moon|Milow
+When You Know|Puggy
+Sweet Instigator|Ozark Henry
+Not an Addict|K's Choice
+I Follow Rivers|Triggerfinger
+Daar gaat ze|Clouseau
+Vous êtes fous !|Benny B
+J'aime la vie|Sandra Kim
+Je t'aime à l'italienne|Frédéric François
+Mon cœur te dit je t'aime|Frédéric François
+Les Rives|Pierre Rapsat
+Dusty Men|Saule
+Miss You|Jérémie Makiese
+Because of You|Gustaph
+Un jour je marierai un ange|Pierre de Maere
+Et bam|Mentissa
+Easy Come Easy Go|Alice on the Roof
+Taboo|Typh Barrow
+Synrise|Goose
+Fever|Balthazar
 `)},
 {id:"dessins", name:"Dessins animés & Disney", kind:"song", items:L(`
 Libérée, délivrée|Anaïs Delva|La Reine des neiges

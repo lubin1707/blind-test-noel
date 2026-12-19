@@ -1675,7 +1675,7 @@ async function startGame(){
   if(needSpotify && !deviceId()) return toast("Choisis où la musique doit sortir.");
   const n=+$("#nRounds").value;
   const played=new Set(LS.get("bt_played",[]));
-  const pool=[]; themes.forEach(t=>t.items.forEach(it=>pool.push({th:t.name,kind:t.kind,it,key:t.id+":"+norm(it[0]||it[3])})));
+  const pool=[], inPool=new Set(); themes.forEach(t=>t.items.forEach(it=>{const sk=x=>norm(x).replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,""), key=t.kind+":"+sk(it[0]||it[3])+"|"+sk(String(it[1]||"").split(/&|,| feat| ft\.| x /i)[0]); if(inPool.has(key))return; inPool.add(key); pool.push({th:t.name,kind:t.kind,it,key})}));
   const fresh=shuffle(pool.filter(p=>!played.has(p.key))).concat(shuffle(pool.filter(p=>played.has(p.key))));
   G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
      rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready"};
