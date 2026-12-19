@@ -133,6 +133,12 @@ ol li{margin:4px 0}
       <label for="ansTime">Temps pour répondre après un buzz</label>
       <select id="ansTime"><option value="5">5 secondes</option><option value="8" selected>8 secondes</option><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="0">Pas de limite</option></select>
       <div class="chips" style="margin-top:14px"><label class="chip"><input type="checkbox" id="autoPlay"><span>Lancer l'extrait tout seul à chaque manche</span></label></div>
+      <label>Affichage</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="dmode" value="pc"><span>PC + écran TV séparé</span></label>
+        <label class="chip"><input type="radio" name="dmode" value="tablet"><span>Tablette : un seul écran</span></label>
+      </div>
+      <p id="dmodeHint" class="mut"></p>
     </div>
 
     <div class="card">
@@ -194,6 +200,7 @@ ol li{margin:4px 0}
   </div>
   <div class="start">
     <button id="btnStart" class="main" type="button">Lancer le blind test</button>
+    <button id="btnLobby" class="gold" type="button" hidden>Écran d'accueil (QR code)</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
 </section>
@@ -439,6 +446,15 @@ body.tvmode main{max-width:none;padding:24px 32px}
 #tvYtWrap.show{position:relative;opacity:1;z-index:1;width:min(100%,1100px);height:auto;aspect-ratio:16/9;margin:18px auto 0;border-radius:24px;overflow:hidden}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
 #toast.on{transform:translate(-50%,0)}
+body.tabletmode #vGame,body.tabletmode #vEnd{position:absolute!important;left:-10000px;top:0;width:1000px}
+body.tabletmode #vTv{padding-bottom:170px}
+#hostBar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:rgba(6,30,22,.94);border-top:1px solid var(--line);padding:10px clamp(10px,3vw,24px);display:grid;gap:8px;backdrop-filter:blur(6px)}
+#hostBar .row{justify-content:center}
+#hostBar .hbmain button{min-height:56px;font-size:18px}
+#hbBuzz button{min-height:52px;color:#fff;background:#1b7f4b;border-color:#1b7f4b}
+#hbBuzz button.ko{background:#111;border-color:#111}
+#hbAward .aw button{color:#fff}
+#hbPts .sc{margin:6px auto;max-width:520px}
 #rmModal,#qrModal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
 #rmModal .card,#qrModal .card{background:var(--bg);max-width:560px;width:100%;text-align:center}
 #rmModal img,#qrModal img{width:min(80vw,360px);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;image-rendering:pixelated}
@@ -525,6 +541,26 @@ body.tvmode main{max-width:none;padding:24px 32px}
     <div id="tvSmallQr" hidden><img id="tvQrSmall" alt="QR code pour rejoindre"><p>Un retardataire ?<br>Scanne pour jouer</p></div>
   </div>
 </section>
+<div id="hostBar" hidden>
+  <div id="hbBuzz" class="row" hidden></div>
+  <div id="hbAward" class="row" hidden></div>
+  <div id="hbPts" hidden></div>
+  <div id="hbMenu" class="row" hidden>
+    <button id="hbPoints" type="button">Corriger les points</button>
+    <button id="hbAuto" type="button">Lecture auto : non</button>
+    <button id="hbQr" type="button">QR code</button>
+    <button id="hbSetup" type="button">Réglages</button>
+    <button id="hbEnd" type="button">Terminer</button>
+  </div>
+  <div class="row hbmain">
+    <button id="hbStart" class="main" type="button" hidden>Lancer la partie</button>
+    <button id="hbPlay" class="main" type="button">Jouer l'extrait</button>
+    <button id="hbSpeak" type="button" hidden>Lire la réplique</button>
+    <button id="hbReveal" class="gold" type="button">Révéler</button>
+    <button id="hbNext" type="button">Manche suivante</button>
+    <button id="hbMore" type="button" aria-label="Plus d'options">Options</button>
+  </div>
+</div>
 <div id="rmModal" hidden>
   <div class="card">
     <h2>Télécommande</h2>
@@ -614,6 +650,63 @@ const JOIN = (params.get("join")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
 const TVC = (params.get("tv")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
 const RMC = (params.get("remote")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
 const BASE = location.origin + location.pathname;
+
+/* ---------- Rendu de l'écran TV (partagé : onglet TV et mode tablette) ---------- */
+const CROWN = `<svg class="crown" viewBox="0 0 24 24" aria-label="En tête"><path d="M2 8l5 4 5-7 5 7 5-4-2 11H4z" fill="#f4c542"/></svg>`;
+let tvS=null, tvRecv=0;
+function renderTv(S, av, opts){
+    opts=opts||{}; if(!S) return; tvS=S; tvRecv=Date.now();
+    const pOf = id => (S?.players||[]).find(p=>p.id===id);
+    const membersOf = tid => (S?.players||[]).filter(p=>p.team===tid);
+    const r=S.round||{}, game=S.game===true, over=S.game==="over";
+    $("#tvHead").textContent = game ? `Manche ${r.i+1} / ${r.n}` : over ? "Classement final" : "Blind test de Noël";
+    $("#tvTheme").textContent = game ? (r.theme||"") : ""; $("#tvTheme").hidden=!game||!r.theme;
+    const lobby=!game&&!over;
+    $("#tvLobby").hidden=!lobby; $("#tvPlay").hidden=lobby;
+    $("#tvSmallQr").hidden=lobby||over;
+    if(lobby){
+      const ps=S.players||[];
+      $("#tvPlayers").innerHTML = ps.length ? ps.map(p=>{const t=(S.teams||[]).find(x=>x.id===p.team);return `<span class="tvp">${avHTML(av[p.lutin]?.img,p.name,t?.color,"tvpav")}<b>${esc(p.name)}</b></span>`}).join("") : `<span class="none">En attente des joueurs…</span>`;
+    }
+    const teams=(S.teams||[]).slice().sort((a,b)=>b.score-a.score);
+    const st=$("#tvState"); let html="";
+    if(over){
+      const podium=[teams[1],teams[0],teams[2]].map((t,k)=>{
+        if(!t) return "";
+        const place=[2,1,3][k], mem=membersOf(t.id).slice(0,4);
+        const faces=mem.length?mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"podav")).join(""):avHTML("",t.name,t.color,"podav");
+        return `<div class="pod p${place}"><div class="podfaces">${place===1?CROWN:""}${faces}</div><b>${esc(t.name)}</b><div class="podstep" style="background:${esc(t.color)}">${place}<small>${+t.score||0} pts</small></div></div>`;
+      }).join("");
+      html=`<div class="podium">${podium}</div>`;
+    } else if(game && r.answer){
+      const a=r.answer, ok=/^https:\/\/i\.scdn\.co\//.test(a.img||"");
+      html=`<div class="tvans">${ok?`<img src="${esc(a.img)}" alt="">`:""}<div><p>La réponse</p><h2>${esc(a.main)}</h2><h3>${esc(a.sub)}</h3></div></div>`;
+    } else if(game && r.first){
+      const t=(S.teams||[]).find(x=>x.id===r.first.team), p=pOf(r.first.pid);
+      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}">${avHTML(av[p?.lutin]?.img,r.first.name,"rgba(0,0,0,.25)","tvhero")}<div><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}<div id="tvAnsT" class="tvcount"></div></div></div>`;
+    } else if(game){
+      const found=r.found||[];
+      html=`<div class="tvdisc${r.phase==="playing"?" spin":""}"><div class="disc"></div><div id="tvClipT" class="tvcount"></div></div>`+
+        (r.quote?`<p class="tvquote">« ${esc(r.quote)} »</p>`:"")+
+        (found.length?`<p class="tvfound">${found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?"}</p>`:
+         r.phase==="ready"?`<p class="tvfound">Préparez vos buzzers…</p>`:"");
+    }
+    st.innerHTML=html;
+    $("#tvYtWrap").classList.toggle("show", !!(game && r.answer && r.answer.video && opts.video));
+    const max=Math.max(1,...teams.map(t=>+t.score||0)), lead=teams[0]&&(+teams[0].score>0)&&!(teams[1]&&teams[1].score===teams[0].score);
+    $("#tvBoard").innerHTML = teams.map((t,i)=>{
+      const mem=membersOf(t.id).slice(0,4);
+      const faces=mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"tvbav")).join("");
+      return `<div class="tvrow${(r.locked||[]).includes(t.id)?" lock":""}${i===0&&lead?" lead":""}"><span class="tvrank">${i===0&&lead?CROWN:i+1}</span><div class="tvbar" style="width:${Math.max(18,(+t.score||0)/max*100)}%;background:${esc(t.color)}">${faces?`<span class="tvfaces">${faces}</span>`:""}${esc(t.name)}</div><span class="tvpts">${+t.score||0}</span></div>`}).join("");
+    tickTv();
+}
+function tickTv(){
+    const S=tvS; if(!S) return;
+    const r=S.round||{}, el=Date.now()-tvRecv;
+    const a=$("#tvAnsT"); if(a) a.textContent = r.ansLeft ? Math.max(0,Math.ceil((r.ansLeft-el)/1000)) : "";
+    const c=$("#tvClipT"); if(c) c.textContent = r.phase==="playing" ? Math.max(0,Math.ceil((r.clipLeft-el)/1000)) : r.phase==="stopped" ? "?" : "";
+  }
+setInterval(tickTv,250);
 
 /* ================= MODE JOUEUR (téléphone) ================= */
 if(JOIN){
@@ -747,7 +840,6 @@ else if(TVC){
   const ks = hashKey();
   const T = "btnoel/" + TVC, join = BASE+"?join="+TVC+"&b="+bi+"#k="+ks;
   const av = {}; /* photos des lutins : en mémoire seulement */
-  const CROWN = `<svg class="crown" viewBox="0 0 24 24" aria-label="En tête"><path d="M2 8l5 4 5-7 5 7 5-4-2 11H4z" fill="#f4c542"/></svg>`;
   let S=null, recvAt=0, client=null, key=null, lastTs=0;
   $("#tvJoinUrl").textContent = join.replace(/#.*$/,"").replace(/^https?:\/\//,"");
   (async()=>{
@@ -818,59 +910,7 @@ else if(TVC){
     };
     addEventListener("beforeunload",()=>{try{sp?.disconnect()}catch(e){}});
   }
-  const pOf = id => (S?.players||[]).find(p=>p.id===id);
-  const membersOf = tid => (S?.players||[]).filter(p=>p.team===tid);
-  function render(){
-    if(!S) return;
-    const r=S.round||{}, game=S.game===true, over=S.game==="over";
-    $("#tvHead").textContent = game ? `Manche ${r.i+1} / ${r.n}` : over ? "Classement final" : "Blind test de Noël";
-    $("#tvTheme").textContent = game ? (r.theme||"") : ""; $("#tvTheme").hidden=!game||!r.theme;
-    const lobby=!game&&!over;
-    $("#tvLobby").hidden=!lobby; $("#tvPlay").hidden=lobby;
-    $("#tvSmallQr").hidden=lobby||over;
-    if(lobby){
-      const ps=S.players||[];
-      $("#tvPlayers").innerHTML = ps.length ? ps.map(p=>{const t=(S.teams||[]).find(x=>x.id===p.team);return `<span class="tvp">${avHTML(av[p.lutin]?.img,p.name,t?.color,"tvpav")}<b>${esc(p.name)}</b></span>`}).join("") : `<span class="none">En attente des joueurs…</span>`;
-    }
-    const teams=(S.teams||[]).slice().sort((a,b)=>b.score-a.score);
-    const st=$("#tvState"); let html="";
-    if(over){
-      const podium=[teams[1],teams[0],teams[2]].map((t,k)=>{
-        if(!t) return "";
-        const place=[2,1,3][k], mem=membersOf(t.id).slice(0,4);
-        const faces=mem.length?mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"podav")).join(""):avHTML("",t.name,t.color,"podav");
-        return `<div class="pod p${place}"><div class="podfaces">${place===1?CROWN:""}${faces}</div><b>${esc(t.name)}</b><div class="podstep" style="background:${esc(t.color)}">${place}<small>${+t.score||0} pts</small></div></div>`;
-      }).join("");
-      html=`<div class="podium">${podium}</div>`;
-    } else if(game && r.answer){
-      const a=r.answer, ok=/^https:\/\/i\.scdn\.co\//.test(a.img||"");
-      html=`<div class="tvans">${ok?`<img src="${esc(a.img)}" alt="">`:""}<div><p>La réponse</p><h2>${esc(a.main)}</h2><h3>${esc(a.sub)}</h3></div></div>`;
-    } else if(game && r.first){
-      const t=(S.teams||[]).find(x=>x.id===r.first.team), p=pOf(r.first.pid);
-      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}">${avHTML(av[p?.lutin]?.img,r.first.name,"rgba(0,0,0,.25)","tvhero")}<div><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}<div id="tvAnsT" class="tvcount"></div></div></div>`;
-    } else if(game){
-      const found=r.found||[];
-      html=`<div class="tvdisc${r.phase==="playing"?" spin":""}"><div class="disc"></div><div id="tvClipT" class="tvcount"></div></div>`+
-        (r.quote?`<p class="tvquote">« ${esc(r.quote)} »</p>`:"")+
-        (found.length?`<p class="tvfound">${found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?"}</p>`:
-         r.phase==="ready"?`<p class="tvfound">Préparez vos buzzers…</p>`:"");
-    }
-    st.innerHTML=html;
-    $("#tvYtWrap").classList.toggle("show", !!(game && r.answer && r.answer.video && audioOn));
-    const max=Math.max(1,...teams.map(t=>+t.score||0)), lead=teams[0]&&(+teams[0].score>0)&&!(teams[1]&&teams[1].score===teams[0].score);
-    $("#tvBoard").innerHTML = teams.map((t,i)=>{
-      const mem=membersOf(t.id).slice(0,4);
-      const faces=mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"tvbav")).join("");
-      return `<div class="tvrow${(r.locked||[]).includes(t.id)?" lock":""}${i===0&&lead?" lead":""}"><span class="tvrank">${i===0&&lead?CROWN:i+1}</span><div class="tvbar" style="width:${Math.max(18,(+t.score||0)/max*100)}%;background:${esc(t.color)}">${faces?`<span class="tvfaces">${faces}</span>`:""}${esc(t.name)}</div><span class="tvpts">${+t.score||0}</span></div>`}).join("");
-    tick();
-  }
-  function tick(){
-    if(!S) return;
-    const r=S.round||{}, el=Date.now()-recvAt;
-    const a=$("#tvAnsT"); if(a) a.textContent = r.ansLeft ? Math.max(0,Math.ceil((r.ansLeft-el)/1000)) : "";
-    const c=$("#tvClipT"); if(c) c.textContent = r.phase==="playing" ? Math.max(0,Math.ceil((r.clipLeft-el)/1000)) : r.phase==="stopped" ? "?" : "";
-  }
-  setInterval(tick,250);
+  const render = () => renderTv(S, av, {video:audioOn});
 }
 
 /* ================= MODE TÉLÉCOMMANDE (tablette) ================= */
@@ -1152,7 +1192,7 @@ const ytKey = () => $("#ytKey").value.trim();
 function ytInit(){
   return ytReady ||= new Promise((ok,ko)=>{
     window.onYouTubeIframeAPIReady = () => {
-      ytP = new YT.Player("yt",{width:"100%",height:"100%",playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},
+      ytP = new YT.Player(dmode==="tablet"?"tvYt":"yt",{width:"100%",height:"100%",playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},
         events:{onReady:()=>ok(ytP),onError:()=>{const r=G&&cur();if(r?.yt){toast("Cette vidéo ne peut pas être lue ici : voix de synthèse à la place.");r.yt=null;stopTick();G.phase="ready";ui();pub()}}}});
     };
     loadScript("https://www.youtube.com/iframe_api").catch(e=>{ytReady=null;ko(e)});
@@ -1321,6 +1361,9 @@ toastHook = msg => {lastToastR={id:uid(4),msg};pubRemote()};
 function pubRemote(){clearTimeout(rTimer);rTimer=setTimeout(pubRemoteNow,120)}
 function pubRemoteNow(){
   if(!room.on||!room.client?.connected||!room.rkey) return;
+  send("btnoel/"+room.code+"/r",buildRemote(),true,room.rkey);
+}
+function buildRemote(){
   const view = !$("#vGame").hidden && G?.rounds?.length ? "game" : !$("#vEnd").hidden ? "end" : "setup";
   const sel=new Set([...document.querySelectorAll("#themes input:checked")].map(x=>x.value));
   const R={ts:Date.now(),view,auto:$("#autoPlay").checked,nRounds:$("#nRounds").value,toast:lastToastR,
@@ -1337,7 +1380,7 @@ function pubRemoteNow(){
         left:G.buzz.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,
         btns:[...document.querySelectorAll("#bzBtns button")].map(b=>({l:b.textContent,p:+b.dataset.good||0,part:b.dataset.part||"",bad:!!b.dataset.bad}))}:null};
   }
-  send("btnoel/"+room.code+"/r",R,true,room.rkey);
+  return R;
 }
 function onRemoteCmd(m){
   if(!m||m.t!=="cmd") return;
@@ -1406,7 +1449,12 @@ function renderRoom(){
 setInterval(()=>{if(room.on)renderRoom()},20000);
 const currentTeams = () => inGame() ? G.teams : teams.map((t,i)=>({...t,color:COLORS[i%COLORS.length],score:0}));
 function pub(){
+  if(dmode==="tablet") applyTablet();
   if(!room.on || !room.client?.connected) return;
+  send("btnoel/"+room.code+"/s",buildState(),true);
+  pubRemote();
+}
+function buildState(){
   const tl=currentTeams().map(t=>({id:t.id,name:t.name,color:t.color,score:t.score||0}));
   const playing=inGame();
   const S={ts:Date.now(),mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
@@ -1418,9 +1466,74 @@ function pub(){
       quote:cur().kind==="quote"&&!cur().yt&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:""}:{i:-1,open:false,locked:[]},
     players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
-  send("btnoel/"+room.code+"/s",S,true);
-  pubRemote();
+  return S;
 }
+/* ---------- Mode tablette : un seul écran (écran TV + barre de pilotage) ---------- */
+let dmode = LS.get("bt_dmode","pc"), hostLobby=false, barMenu=false, barPts=false;
+document.querySelectorAll('input[name="dmode"]').forEach(x=>{x.checked=x.value===dmode;x.addEventListener("change",()=>{dmode=x.value;LS.set("bt_dmode",dmode);renderDmode()})});
+function renderDmode(){
+  $("#dmodeHint").textContent = dmode==="tablet"
+    ? "Tout le monde voit cet écran : la réponse n'apparaît qu'à la révélation. Son : ouvre l'appli Spotify sur la tablette, puis choisis-la dans « La musique sort sur… ». Diffuse ensuite l'écran de la tablette sur la télé (Google Home › Caster mon écran)."
+    : "L'écran TV s'ouvre dans un onglet à part, que tu diffuses sur le Chromecast ; tu pilotes depuis cet onglet-ci.";
+  $("#btnLobby").hidden = dmode!=="tablet";
+}
+renderDmode();
+function showHost(v){
+  hostLobby = v==="lobby";
+  show(hostLobby?"vSetup":v);
+  if(hostLobby) $("#vSetup").hidden=true;
+  barMenu=false; barPts=false;
+  applyTablet();
+}
+function applyTablet(){
+  const on = dmode==="tablet" && (hostLobby || !$("#vGame").hidden || !$("#vEnd").hidden);
+  document.body.classList.toggle("tabletmode", on);
+  document.body.classList.toggle("tvmode", on);
+  $("#vTv").hidden=!on; $("#hostBar").hidden=!on;
+  if(!on) return;
+  const S=buildState();
+  const av={}; for(const l of lutins) av[l.id]={img:l.img};
+  if(room.on && $("#qrImg").src){$("#tvQrBig").src=$("#qrImg").src;$("#tvQrSmall").src=$("#qrImg").src;$("#tvJoinUrl").textContent=$("#joinUrl").textContent}
+  renderTv(S, av, {video:true});
+  $("#tvConn").textContent = room.on ? "" : "Astuce : ouvre la salle de jeu (Options › QR code) pour que les joueurs puissent buzzer.";
+  renderBar();
+}
+function renderBar(){
+  const R=buildRemote(), g=R.view==="game", r=R.round||{}, b=g?r.buzz:null;
+  $("#hbStart").hidden = g; $("#hbStart").textContent = R.view==="end" ? "Nouvelle partie" : "Lancer la partie";
+  $("#hbPlay").hidden = !g||!r.play||!!b; $("#hbPlay").textContent=r.play||"";
+  $("#hbReveal").hidden = !g||!r.reveal||!!b;
+  $("#hbNext").hidden = !g||!!b; $("#hbNext").textContent=r.next||"Manche suivante";
+  $("#hbSpeak").hidden = !g||!r.speak||!!b;
+  $("#hbMore").hidden = !!b;
+  $("#hbBuzz").hidden=!b;
+  if(b) $("#hbBuzz").innerHTML=b.btns.map(x=>`<button type="button" class="${x.bad?"ko":""}" data-bad="${x.bad?1:""}" data-p="${x.p}" data-part="${esc(x.part)}">${esc(x.l)}</button>`).join("");
+  $("#hbAward").hidden=!(g&&r.award);
+  if(g&&r.award) $("#hbAward").innerHTML=R.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`).join("");
+  $("#hbMenu").hidden=!barMenu||!!b;
+  $("#hbAuto").textContent="Lecture auto : "+(R.auto?"oui":"non");
+  $("#hbEnd").hidden=!g;
+  $("#hbPts").hidden=!(barMenu&&barPts&&!b&&R.teams.length);
+  if(!$("#hbPts").hidden) $("#hbPts").innerHTML=R.teams.map((t,i)=>`<div class="sc" style="background:${esc(t.color)}"><span class="n">${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
+}
+const bar = (a,extra) => {barMenu=false;barPts=false;onRemoteCmd({t:"cmd",a,...(extra||{})})};
+const keepOn = () => {try{navigator.wakeLock?.request("screen")}catch(e){}};
+$("#btnLobby").addEventListener("click",async()=>{if(!room.on)await openRoom(false);showHost("lobby");keepOn()});
+$("#hbStart").addEventListener("click",()=>{keepOn();startGame()});
+$("#hbPlay").addEventListener("click",()=>{barMenu=false;barPts=false;$("#btnPlay").click()});
+$("#hbReveal").addEventListener("click",()=>bar("reveal"));
+$("#hbNext").addEventListener("click",()=>{activateSdk();bar("next")});
+$("#hbSpeak").addEventListener("click",()=>bar("speak"));
+$("#hbMore").addEventListener("click",()=>{barMenu=!barMenu;barPts=false;renderBar()});
+$("#hbPoints").addEventListener("click",()=>{barPts=!barPts;renderBar()});
+$("#hbAuto").addEventListener("click",()=>{$("#btnAuto").click();renderBar()});
+$("#hbQr").addEventListener("click",async()=>{if(!room.on)await openRoom(false);$("#qrModal").hidden=false;renderRoom()});
+$("#hbSetup").addEventListener("click",()=>{if(inGame())$("#btnSettings").click();else showHost("vSetup")});
+let hbEndArm=0;
+$("#hbEnd").addEventListener("click",()=>{if(Date.now()-hbEndArm>4000){hbEndArm=Date.now();$("#hbEnd").textContent="Confirmer";setTimeout(()=>{$("#hbEnd").textContent="Terminer"},4000);return}endGame()});
+$("#hbBuzz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.bad)bar("bad");else bar("good",{p:+b.dataset.p,part:b.dataset.part})});
+for(const id of ["#hbAward","#hbPts"]) $(id).addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)bar("award",{i:+b.dataset.adj,p:+b.dataset.p})});
+
 /* Chaque photo de lutin part chiffrée, une fois, sur son propre canal conservé par le relais */
 function pubLutins(){
   if(!room.on || !room.client?.connected) return;
@@ -1567,7 +1680,7 @@ async function startGame(){
   G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
      rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready"};
   if(themes.some(t=>t.kind==="quote") && (ytKey()||themes.some(t=>t.id==="myq"))) ytInit().catch(()=>{});
-  activateSdk(); show("vGame"); loadRound(true);
+  activateSdk(); showHost("vGame"); loadRound(true);
 }
 async function loadRound(auto){
   stopTick(); stopAns(); hush()
@@ -1693,7 +1806,7 @@ function endGame(){
   $("#winner").textContent = G.teams.length===1 ? `${top} point${top>1?"s":""} !` : winners.length>1 ? "Égalité au sommet !" : `Bravo ${ranked[0].name} !`;
   const max=Math.max(1,top);
   $("#ranking").innerHTML = ranked.map((t,i)=>`<div class="rk"><span class="p">${i+1}</span><div class="bar" style="width:${Math.max(30,t.score/max*100)}%;background:${t.color}">${esc(t.name)}</div><span class="v">${t.score}</span></div>`).join("");
-  show("vEnd"); pub();
+  showHost("vEnd"); pub();
 }
 function speak(){
   const r=cur(); if(r.kind!=="quote"||!r.it[0]) return;
@@ -1764,6 +1877,7 @@ function ui(){
   $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
   renderBoard();
   pubRemote();
+  if(dmode==="tablet") applyTablet();
 }
 $("#btnPlay").addEventListener("click",()=>{
   const ph=G.phase, r=cur();
@@ -1776,15 +1890,15 @@ $("#btnReveal").addEventListener("click",reveal);
 $("#btnNext").addEventListener("click",next);
 $("#btnSpeak").addEventListener("click",speak);
 $("#btnEnd").addEventListener("click",endGame);
-$("#btnSettings").addEventListener("click",()=>{stopTick();stopAns();if(G.phase==="buzzed")G.buzz=null;if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();show("vSetup");renderTeams();setupResume();fillDevices();pub()});
+$("#btnSettings").addEventListener("click",()=>{stopTick();stopAns();if(G.phase==="buzzed")G.buzz=null;if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();showHost("vSetup");renderTeams();setupResume();fillDevices();pub()});
 try{const bc=new BroadcastChannel("bt_host");bc.onmessage=e=>{if(e.data==="hello")bc.postMessage("here");else if(e.data==="here")toast("Le blind test est déjà ouvert dans un autre onglet : ferme l'un des deux pour éviter les conflits.")};bc.postMessage("hello")}catch(e){}
 $("#bzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||G.phase!=="buzzed")return;if(b.dataset.bad)buzzBad();else buzzGood(+b.dataset.good,b.dataset.part||"")});
 $("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)award(+b.dataset.aw,+b.dataset.p)});
 $("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)award(+b.dataset.adj,+b.dataset.p)});
 $("#btnStart").addEventListener("click",startGame);
-$("#btnResume").addEventListener("click",()=>{show("vGame");loadRound()});
+$("#btnResume").addEventListener("click",()=>{showHost("vGame");loadRound()});
 $("#btnAgain").addEventListener("click",startGame);
-$("#btnBack").addEventListener("click",()=>{show("vSetup");renderTeams();setupResume();pub()});
+$("#btnBack").addEventListener("click",()=>{showHost("vSetup");renderTeams();setupResume();pub()});
 const setupResume = () => {$("#btnResume").hidden=!(G && G.rounds?.length && G.i<G.rounds.length && G.phase!=="over")};
 document.addEventListener("keydown",e=>{
   if($("#vGame").hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
