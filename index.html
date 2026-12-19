@@ -400,6 +400,7 @@ body.tvmode main{max-width:none;padding:24px 32px}
 .tvans p{margin:0;font-size:24px;color:var(--mut)}
 .tvans h2{font-size:clamp(44px,5vw,84px);color:var(--gold)}
 .tvans h3{font-size:clamp(26px,2.6vw,44px);margin-top:8px}
+.tvbq{font:700 clamp(18px,2vw,30px)/1.2 "Baloo 2",sans-serif;margin:6px 0 0;opacity:.9}
 .tvquote{font:800 clamp(30px,3.4vw,54px)/1.15 "Baloo 2",sans-serif;max-width:1000px;margin:0}
 .tvfound{font:800 clamp(24px,2.4vw,40px) "Baloo 2",sans-serif;color:var(--gold);margin:0}
 .tvbig{font-size:clamp(56px,7vw,120px);color:var(--gold)}
@@ -685,7 +686,7 @@ function renderTv(S, av, opts){
       html=`<div class="tvans">${ok?`<img src="${esc(a.img)}" alt="">`:""}<div><p>La réponse</p><h2>${esc(a.main)}</h2><h3>${esc(a.sub)}</h3></div></div>`;
     } else if(game && r.first){
       const t=(S.teams||[]).find(x=>x.id===r.first.team), p=pOf(r.first.pid);
-      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}">${avHTML(av[p?.lutin]?.img,r.first.name,"rgba(0,0,0,.25)","tvhero")}<div><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}<div id="tvAnsT" class="tvcount"></div></div></div>`;
+      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}">${avHTML(av[p?.lutin]?.img,r.first.name,"rgba(0,0,0,.25)","tvhero")}<div><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}${r.quote?`<p class="tvbq">« ${esc(r.quote)} »</p>`:""}<div id="tvAnsT" class="tvcount"></div></div></div>`;
     } else if(game){
       const found=r.found||[];
       html=`<div class="tvdisc${r.phase==="playing"?" spin":""}"><div class="disc"></div><div id="tvClipT" class="tvcount"></div></div>`+
@@ -1465,7 +1466,7 @@ function buildState(){
       ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[],
       answer:(G.phase==="revealed"||G.phase==="listening")?answerOf(cur()):null,
       phase:G.phase, theme:cur().th, clipLeft:G.phase==="playing"?G.left:0,
-      quote:cur().kind==="quote"&&!cur().yt&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:""}:{i:-1,open:false,locked:[]},
+      quote:cur().kind==="quote"&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:""}:{i:-1,open:false,locked:[]},
     players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   return S;
@@ -1851,7 +1852,7 @@ function ui(){
   $("#themeLbl").textContent=r.th;
   const st=$("#stage"); st.classList.toggle("hasyt",vid); st.classList.toggle("vid",vid&&revealed);
   $("#discBox").hidden=loading||!media||revealed;
-  $("#quoteBox").hidden=loading||song||vid||revealed&&!r.it[0];
+  $("#quoteBox").hidden=loading||song||revealed&&(vid||!r.it[0]);
   $("#quote").textContent=song?"":r.it[0];
   $("#btnSpeak").hidden=revealed;
   $("#disc").classList.toggle("spin",ph==="playing"||ph==="listening");
