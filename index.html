@@ -201,6 +201,7 @@ ol li{margin:4px 0}
   <div class="start">
     <button id="btnStart" class="main" type="button">Lancer le blind test</button>
     <button id="btnLobby" class="gold" type="button" hidden>Écran d'accueil (QR code)</button>
+    <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
 </section>
@@ -551,7 +552,7 @@ body.tabletmode #vTv{padding-bottom:170px}
   <div id="hbMenu" class="row" hidden>
     <button id="hbPoints" type="button">Corriger les points</button>
     <button id="hbAuto" type="button">Lecture auto : non</button>
-    <button id="hbQr" type="button">QR code</button>
+    <button id="hbQr" type="button">QR code</button><button id="hbCast" type="button" hidden>Afficher sur la TV (Chromecast)</button>
     <button id="hbSetup" type="button">Réglages</button>
     <button id="hbEnd" type="button">Terminer</button>
   </div>
@@ -618,7 +619,9 @@ const every = (()=>{
     return ()=>{delete fns[id];w.postMessage({s:0,id})};
   };
 })();
-$("#snow").innerHTML = Array.from({length:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></i>`}).join("");
+const ON_CAST = new URLSearchParams(location.search).get("cc")==="1";
+if(ON_CAST) document.documentElement.classList.add("cc");
+$("#snow").innerHTML = Array.from({length:ON_CAST?0:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></i>`}).join("");
 /* ---------- Chiffrement de bout en bout (clé dans le # du QR code, jamais envoyée au relais) ---------- */
 const b64uEnc = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const b64uDec = s => {s=String(s||"").replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
@@ -1476,7 +1479,7 @@ let dmode = LS.get("bt_dmode","pc"), hostLobby=false, barMenu=false, barPts=fals
 document.querySelectorAll('input[name="dmode"]').forEach(x=>{x.checked=x.value===dmode;x.addEventListener("change",()=>{dmode=x.value;LS.set("bt_dmode",dmode);renderDmode()})});
 function renderDmode(){
   $("#dmodeHint").textContent = dmode==="tablet"
-    ? "Tout le monde voit cet écran : la réponse n'apparaît qu'à la révélation. Son : ouvre l'appli Spotify sur la tablette, puis choisis-la dans « La musique sort sur… ». Diffuse ensuite l'écran de la tablette sur la télé (Google Home › Caster mon écran)."
+    ? "Image : « Afficher sur la TV (Chromecast) » envoie l'écran du jeu sur la télé (ouvre le jeu dans Chrome). Son : ouvre l'appli Spotify sur la tablette et choisis-la dans « La musique sort sur… » ; pour plus de volume, connecte une enceinte Bluetooth à la tablette. La réponse n'apparaît qu'à la révélation."
     : "L'écran TV s'ouvre dans un onglet à part, que tu diffuses sur le Chromecast ; tu pilotes depuis cet onglet-ci.";
   $("#btnLobby").hidden = dmode!=="tablet";
 }
@@ -1536,6 +1539,46 @@ let hbEndArm=0;
 $("#hbEnd").addEventListener("click",()=>{if(Date.now()-hbEndArm>4000){hbEndArm=Date.now();$("#hbEnd").textContent="Confirmer";setTimeout(()=>{$("#hbEnd").textContent="Terminer"},4000);return}endGame()});
 $("#hbBuzz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.bad)bar("bad");else bar("good",{p:+b.dataset.p,part:b.dataset.part})});
 for(const id of ["#hbAward","#hbPts"]) $(id).addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)bar("award",{i:+b.dataset.adj,p:+b.dataset.p})});
+
+/* ---------- Écran TV lancé directement sur le Chromecast (sans partage d'écran) ----------
+   Récepteur gratuit « URL Cast Receiver » (open source) : il ouvre notre page écran TV sur le Chromecast. */
+const CAST_APP="5CB45E5A", CAST_NS="urn:x-cast:com.url.cast";
+let castCtx=null;
+const castSession = () => {try{return castCtx?.getCurrentSession()||null}catch(e){return null}};
+function renderCast(){
+  const on=!!castSession();
+  for(const id of ["#btnCast","#hbCast"]){const b=$(id); if(!b) continue; b.hidden=!castCtx; b.textContent=on?"TV : écran affiché ✓ (renvoyer)":"Afficher sur la TV (Chromecast)"}
+  const st=$("#castStop"); if(st) st.hidden=!on;
+}
+async function sendCastUrl(){
+  const s=castSession(); if(!s) return;
+  if(!room.on) await openRoom(false);
+  if(!room.on) return toast("Impossible d'ouvrir la salle de jeu pour la télé.");
+  const url=BASE+"?cc=1&tv="+room.code+"&b="+room.b+"#k="+room.keyStr;
+  try{await s.sendMessage(CAST_NS,{type:"iframe",url}); toast("L'écran du jeu s'affiche sur la télé.")}
+  catch(e){toast("Le Chromecast n'a pas reçu l'écran. Réessaie.")}
+}
+function castClick(){
+  if(!castCtx) return toast("Diffusion indisponible : ouvre le jeu dans Chrome.");
+  if(castSession()) return sendCastUrl();
+  castCtx.requestSession().catch(e=>{if(e!=="cancel")toast("Aucun Chromecast trouvé sur ce Wi-Fi.")});
+}
+window.__onGCastApiAvailable = ok => {
+  if(!ok) return;
+  try{
+    castCtx=cast.framework.CastContext.getInstance();
+    castCtx.setOptions({receiverApplicationId:CAST_APP,autoJoinPolicy:chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED});
+    castCtx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED,e=>{
+      if(e.sessionState==="SESSION_STARTED") sendCastUrl();
+      renderCast();
+    });
+  }catch(e){castCtx=null}
+  renderCast();
+};
+loadScript("https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1").catch(()=>{});
+$("#btnCast").addEventListener("click",castClick);
+$("#hbCast").addEventListener("click",()=>{barMenu=false;castClick();renderBar()});
+$("#castStop").addEventListener("click",()=>{try{castCtx?.endCurrentSession(true)}catch(e){}renderCast()});
 
 /* Chaque photo de lutin part chiffrée, une fois, sur son propre canal conservé par le relais */
 function pubLutins(){
