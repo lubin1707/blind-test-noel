@@ -267,7 +267,7 @@ ol li{margin:4px 0}
   <div id="board"></div>
   <div class="foot">
     <span class="mut">Clavier : Espace jouer/stop · R révéler · N suivant · 1 à 8 buzz d'une équipe</span>
-    <div class="row"><button id="btnQr" type="button" hidden>QR code</button><button id="btnEnd" type="button">Terminer la partie</button></div>
+    <div class="row"><button id="btnQr" type="button" hidden>QR code</button><button id="btnSettings" type="button">Réglages</button><button id="btnEnd" type="button">Terminer la partie</button></div>
   </div>
 </section>
 
@@ -549,11 +549,19 @@ function playErr(e){
   else if(e.status===429) toast("Spotify demande de ralentir : attends quelques secondes.");
   else toast("Erreur Spotify : "+e.message);
 }
-async function playAt(uri,pos){
+const waitFor = (fn,ms) => new Promise(ok=>{const t0=Date.now();const iv=setInterval(()=>{if(fn()||Date.now()-t0>ms){clearInterval(iv);ok(fn())}},150)});
+async function playAt(uri,pos,retry=true){
+  if(devSel==="sdk" && !sdkId && player) await waitFor(()=>sdkId,6000);
   const dev=deviceId();
-  if(!dev){toast("Choisis où la musique doit sortir (réglages Spotify).");return false}
+  if(!dev){toast("Choisis où la musique doit sortir (bouton Réglages).");return false}
   try{await api("/me/player/play?device_id="+encodeURIComponent(dev),{method:"PUT",body:JSON.stringify({uris:[uri],position_ms:Math.max(0,Math.round(pos))})});return true}
-  catch(e){playErr(e);return false}
+  catch(e){
+    if(e.status===404 && retry){
+      if(devSel!=="sdk" && sdkId){devSel="sdk";LS.set("bt_dev","sdk");fillDevices(false);toast("Appareil choisi introuvable : la musique passe par ce navigateur.");return playAt(uri,pos,false)}
+      if(player){toast("Reconnexion du lecteur Spotify…");sdkId=null;try{player.disconnect()}catch(x){}await player.connect();await waitFor(()=>sdkId,8000);if(sdkId){devSel="sdk";fillDevices(false);return playAt(uri,pos,false)}}
+    }
+    playErr(e);return false
+  }
 }
 async function spResume(){
   if(devSel==="sdk" && player){try{await player.resume();return true}catch(e){}}
@@ -985,6 +993,8 @@ $("#btnReveal").addEventListener("click",reveal);
 $("#btnNext").addEventListener("click",next);
 $("#btnSpeak").addEventListener("click",speak);
 $("#btnEnd").addEventListener("click",endGame);
+$("#btnSettings").addEventListener("click",()=>{stopTick();if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();show("vSetup");renderTeams();setupResume();fillDevices();pub()});
+try{const bc=new BroadcastChannel("bt_host");bc.onmessage=e=>{if(e.data==="hello")bc.postMessage("here");else if(e.data==="here")toast("Le blind test est déjà ouvert dans un autre onglet : ferme l'un des deux pour éviter les conflits.")};bc.postMessage("hello")}catch(e){}
 $("#bGood1").addEventListener("click",()=>buzzGood(1));
 $("#bGood2").addEventListener("click",()=>buzzGood(2));
 $("#bBad").addEventListener("click",buzzBad);
