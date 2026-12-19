@@ -302,6 +302,10 @@ ol li{margin:4px 0}
 .buzzer:disabled{opacity:.35}
 .pstatus{text-align:center;font:800 22px/1.2 "Baloo 2",sans-serif;min-height:2.6em;margin:18px 0}
 #pScores .sc{margin-top:8px}
+#pAnswer{display:flex;gap:14px;align-items:center;margin:0 0 14px;border-color:var(--gold)}
+#pAnswer img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}
+#pAnsMain{font-size:26px;color:var(--gold);margin:2px 0}
+#pAnsSub{margin:0;font-weight:700}
 </style>
 <section id="vPlayer" hidden>
   <div id="pJoin" class="card pcard">
@@ -314,6 +318,10 @@ ol li{margin:4px 0}
   </div>
   <div id="pBuzz" hidden>
     <div class="phead"><div><b id="pMe"></b> <span id="pTeamTag" class="tagc"></span></div><button id="pChange" type="button">Changer</button></div>
+    <div id="pAnswer" class="card" hidden>
+      <img id="pAnsImg" alt="" hidden>
+      <div><p class="mut" style="margin:0">La réponse</p><h3 id="pAnsMain"></h3><p id="pAnsSub"></p></div>
+    </div>
     <button id="pBtn" class="buzzer" type="button">BUZZ</button>
     <p id="pStatus" class="pstatus">En attente…</p>
     <div id="pScores"></div>
@@ -440,6 +448,13 @@ if(JOIN){
     const key=r.first?r.first.pid+"/"+r.i:"";
     if(key!==ansKey){ansKey=key;ansDeadline=r.first&&r.ansLeft?Date.now()+r.ansLeft:0}
     btn.disabled=!can; baseStatus=st; showStatus();
+    const a=S.game===true?r.answer:null;
+    $("#pAnswer").hidden=!a;
+    if(a){
+      $("#pAnsMain").textContent=a.main||""; $("#pAnsSub").textContent=a.sub||"";
+      const im=$("#pAnsImg"), ok=/^https:\/\/i\.scdn\.co\//.test(a.img||"");
+      im.hidden=!ok; if(ok && im.src!==a.img) im.src=a.img;
+    }
     const ranked=S.teams.slice().sort((a,b)=>b.score-a.score);
     $("#pScores").innerHTML = ranked.map(t=>`<div class="sc" style="background:${esc(t.color)}"><span class="n">${esc(t.name)}${t.id===tid?" (toi)":""}</span><span class="s">${+t.score||0}</span></div>`).join("");
   }
@@ -798,7 +813,8 @@ function pub(){
   const playing=inGame();
   const S={mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
     round:playing?{i:G.i,n:G.rounds.length,open:roundOpen(),first:G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.buzz.team}:null,
-      ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[]}:{i:-1,open:false,locked:[]}};
+      ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[],
+      answer:(G.phase==="revealed"||G.phase==="listening")?answerOf(cur()):null}:{i:-1,open:false,locked:[]}};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   room.client.publish("btnoel/"+room.code+"/s",JSON.stringify(S),{retain:true,qos:0});
 }
@@ -998,6 +1014,14 @@ function award(i,pts){
 function renderBoard(){
   $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc${G.locked?.includes(t.id)?" lock":""}" data-i="${i}" style="background:${t.color}"><span class="n">${i<9?(i+1)+". ":""}${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
 }
+/* Réponse à afficher (écran principal et téléphones) */
+function answerOf(r){
+  if(r.kind==="quote") return {main:r.it[1]||"",sub:r.it[0]?"« "+r.it[0]+" »":"",img:""};
+  const tr=r.track, ans=r.it[2];
+  return {main:ans||(tr?tr.name:r.it[0]), sub:tr?(ans?tr.name+" — ":"")+tr.artists:(r.it[1]||""), img:tr?.img||""};
+}
+/* Un seul point quand on cherche un film / dessin animé, deux pour titre + artiste */
+const twoParts = r => r.kind==="song" && !r.it[2];
 function ui(){
   if(!G || !G.rounds?.length) return;
   const r=cur(), song=r.kind==="song", ph=G.phase, media=isMedia(r), vid=!song&&!!r.yt;
@@ -1013,14 +1037,10 @@ function ui(){
   if(ph==="ready"){setRing(1);$("#timer").textContent=Math.round(clipMs(r)/1000)}
   $("#reveal").hidden=!revealed;
   if(revealed){
-    if(song){
-      const tr=r.track, ans=r.it[2];
-      $("#ansMain").textContent=ans||(tr?tr.name:r.it[0]);
-      $("#ansSub").textContent=tr?(ans?tr.name+" — ":"")+tr.artists:(r.it[1]||"");
-      $("#cover").hidden=!tr?.img; if(tr?.img) $("#cover").src=tr.img;
-    }else{
-      $("#ansMain").textContent=r.it[1]; $("#ansSub").textContent=vid&&r.it[0]?"« "+r.it[0]+" »":""; $("#cover").hidden=true;
-    }
+    const a=answerOf(r);
+    $("#ansMain").textContent=a.main;
+    $("#ansSub").textContent=r.kind==="quote"&&!vid?"":a.sub;
+    $("#cover").hidden=!a.img; if(a.img) $("#cover").src=a.img;
   }
   const bz=$("#buzzBanner"); bz.hidden=ph!=="buzzed";
   if(ph==="buzzed"&&G.buzz){
@@ -1028,7 +1048,7 @@ function ui(){
     $("#buzzWho").textContent=G.buzz.name+" a buzzé !";
     $("#buzzTeam").textContent=room.mode==="solo"||G.buzz.name===t?.name?"":t?.name||"";
     let btns;
-    if(!song || r.it[2]) btns=[["Bonne réponse +1",1,""]];
+    if(!twoParts(r)) btns=[["Bonne réponse +1",1,""]];
     else if(!G.found.length) btns=[["Titre + artiste +2",2,""],["Titre seul +1",1,"titre"],["Artiste seul +1",1,"artiste"]];
     else {const miss=G.found.includes("titre")?"artiste":"titre";btns=[[(miss==="titre"?"Titre":"Artiste")+" trouvé +1",1,miss]]}
     $("#bzBtns").innerHTML=btns.map(([l,p,part])=>`<button type="button" class="ok" data-good="${p}" data-part="${part}">${l}</button>`).join("")+`<button type="button" class="ko" data-bad="1">Mauvaise réponse</button>`;
@@ -1042,7 +1062,7 @@ function ui(){
   $("#btnNext").textContent=G.i+1>=G.rounds.length?"Voir le classement":"Manche suivante";
   $("#btnNext").className=revealed?"main":"";
   $("#award").hidden=!revealed;
-  $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${song?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
+  $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
   renderBoard();
 }
 $("#btnPlay").addEventListener("click",()=>{
