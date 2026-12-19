@@ -1166,6 +1166,31 @@ Back Door Santa|Clarence Carter
 Father Christmas|The Kinks
 The Christmas Waltz|Frank Sinatra
 `)},
+{id:"filmsnoel", name:"Films de Noël", kind:"song", items:L(`
+Somewhere in My Memory|John Williams|Maman, j'ai raté l'avion
+Carol of the Bells|John Williams|Maman, j'ai raté l'avion
+All Alone on Christmas|Darlene Love|Maman, j'ai encore raté l'avion
+This Is Halloween|The Citizens of Halloween|L'Étrange Noël de Monsieur Jack
+What's This?|Danny Elfman|L'Étrange Noël de Monsieur Jack
+Believe|Josh Groban|Le Pôle Express
+The Polar Express|Tom Hanks|Le Pôle Express
+Baby, It's Cold Outside|Zooey Deschanel|Elfe
+Christmas Is All Around||Love Actually|Christmas Is All Around Bill Nighy
+All I Want for Christmas Is You|Olivia Olson|Love Actually
+Both Sides Now|Joni Mitchell|Love Actually
+Where Are You Christmas?|Faith Hill|Le Grinch
+Je voudrais un bonhomme de neige||La Reine des neiges|Je voudrais un bonhomme de neige Reine des neiges
+Christmas Vacation|Mavis Staples|Le sapin a les boules
+Skating|Vince Guaraldi Trio|Joyeux Noël, Charlie Brown
+Gremlins Rag|Jerry Goldsmith|Gremlins
+Ice Dance|Danny Elfman|Edward aux mains d'argent
+Maestro|Hans Zimmer|The Holiday
+Put a Little Love in Your Heart|Annie Lennox|Fantômes en fête
+It Feels Like Christmas|The Muppets|Noël chez les Muppets
+Walking in the Air||Le Bonhomme de neige|Walking in the Air The Snowman
+Happy Holiday|Bing Crosby|L'Amour chante et danse (Holiday Inn)
+Sisters|Rosemary Clooney|Noël blanc (White Christmas)
+`)},
 {id:"fr", name:"Chanson française", kind:"song", items:L(`
 La bohème|Charles Aznavour
 Non, je ne regrette rien|Édith Piaf
