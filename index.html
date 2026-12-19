@@ -13,7 +13,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 18px;font-weight:800;background:var(--card);border:1px solid var(--line)}
+button{cursor:pointer;border-radius:14px;min-height:46px;padding:10px 18px;font-weight:800;background:var(--card);border:1px solid var(--line)}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.main{background:var(--red);border-color:var(--red);color:#fff}
 button.gold{background:var(--gold);border-color:var(--gold);color:#2b2100}
@@ -22,6 +22,7 @@ input,select,textarea{width:100%;font-size:16px;background:rgba(0,0,0,.25);borde
 select option{color:#111}
 label{font-weight:700;display:block;margin:12px 0 6px}
 code{overflow-wrap:anywhere;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px;font-size:14px}
+a{color:var(--gold)}
 .mut{color:var(--mut);font-size:14px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -31,7 +32,7 @@ code{overflow-wrap:anywhere;background:rgba(0,0,0,.3);padding:2px 6px;border-rad
 
 <style>
 #snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-#snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
+#snow i{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.5;animation:fall linear infinite}
 @keyframes fall{to{transform:translate3d(30px,105vh,0)}}
 .top{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,40px);background:var(--red)}
 .top h1{font-size:clamp(30px,6vw,48px);color:#fff}
@@ -58,9 +59,9 @@ summary{cursor:pointer;font-weight:800;color:var(--gold)}
 ol{padding-left:20px;margin:8px 0}
 ol li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chip{position:relative;margin:0}
+.chip{position:relative;margin:0;font-weight:700}
 .chip input{position:absolute;opacity:0;pointer-events:none}
-.chip span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.2);font-weight:700;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.2);cursor:pointer}
 .chip span small{opacity:.7;font-weight:400}
 .chip input:checked+span{background:var(--gold);color:#2b2100;border-color:var(--gold)}
 .chip input:focus-visible+span{outline:3px solid #fff}
@@ -70,15 +71,20 @@ ol li{margin:4px 0}
 .warn{background:rgba(215,38,61,.25);border:1px solid var(--red);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}
 .start{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
 .start button{font-size:20px;min-height:60px;padding:12px 28px}
+.qr{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:12px}
+.qr img{width:min(60vw,220px);aspect-ratio:1;background:#fff;border-radius:14px;padding:8px;image-rendering:pixelated}
+.plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.plist span{border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:#fff}
+.plist span.off{opacity:.45}
 </style>
-<section id="vSetup">
+<section id="vSetup" hidden>
   <div class="grid">
     <div class="card">
       <h2><b>1.</b> Spotify</h2>
-      <p class="mut">Une seule fois : crée ta « clé » Spotify (Client ID), puis connecte-toi.</p>
-      <div id="fileWarn" class="warn" hidden>Cette page est ouverte comme un simple fichier : la connexion Spotify ne peut pas marcher ainsi. Ouvre-la via son adresse en ligne (https://…) ou via http://127.0.0.1.</div>
+      <p class="mut">Une seule fois : colle ton Client ID Spotify, puis connecte-toi.</p>
+      <div id="fileWarn" class="warn" hidden>Cette page est ouverte comme un simple fichier : la connexion Spotify ne peut pas marcher ainsi. Ouvre-la via son adresse en ligne (https://…).</div>
       <label for="cid">Client ID</label>
-      <input id="cid" autocomplete="off" spellcheck="false" placeholder="ex. 3f9a1c…">
+      <input id="cid" autocomplete="off" spellcheck="false" placeholder="32 caractères, ex. 3f9a1c…">
       <label>Redirect URI à déclarer chez Spotify</label>
       <div class="row"><code id="redir"></code><button id="copyRedir" type="button">Copier</button></div>
       <div class="row" style="margin-top:14px">
@@ -91,34 +97,69 @@ ol li{margin:4px 0}
       <details>
         <summary>Comment obtenir le Client ID (5 min)</summary>
         <ol>
-          <li>Va sur <a href="https://developer.spotify.com/dashboard" style="color:var(--gold)">developer.spotify.com/dashboard</a> et connecte-toi avec ton compte Premium.</li>
-          <li>« Create app » : un nom (Blind test), une description.</li>
+          <li>Va sur <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a> avec ton compte Premium.</li>
+          <li>« Create app » : un nom, une description.</li>
           <li>Dans « Redirect URIs », colle exactement l'adresse affichée ci-dessus.</li>
-          <li>Coche « Web API » et « Web Playback SDK », accepte les conditions, enregistre.</li>
-          <li>Copie le « Client ID » de l'app et colle-le ici.</li>
+          <li>Accepte les conditions, enregistre, puis copie le « Client ID ».</li>
         </ol>
-        <p class="mut">Pas besoin du « Client secret ». Si Spotify refuse la connexion, ajoute ton adresse e-mail dans « User Management » de l'app.</p>
       </details>
     </div>
 
     <div class="card">
       <h2><b>2.</b> Équipes</h2>
-      <p class="mut">Une équipe par joueur ou par clan, comme vous voulez.</p>
+      <p class="mut" id="teamHint">Une équipe par clan. En mode « chacun pour soi », chaque joueur qui scanne le QR code crée la sienne.</p>
       <div id="teams"></div>
       <div class="row" style="margin-top:10px"><button id="addTeam" type="button">+ Ajouter une équipe</button></div>
 
       <h2 style="margin-top:22px"><b>3.</b> Réglages</h2>
       <label for="nRounds">Nombre de manches</label>
-      <select id="nRounds"><option>10</option><option selected>15</option><option>20</option><option>30</option><option>40</option></select>
+      <select id="nRounds"><option>10</option><option selected>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select>
       <label for="dur">Durée de l'extrait</label>
       <select id="dur"><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="20" selected>20 secondes</option><option value="30">30 secondes</option></select>
       <label for="startAt">L'extrait démarre…</label>
       <select id="startAt"><option value="debut">au début du morceau</option><option value="milieu" selected>au cœur du morceau</option><option value="hasard">n'importe où (difficile)</option></select>
     </div>
 
+    <div class="card">
+      <h2><b>4.</b> Buzzers sur téléphone</h2>
+      <p class="mut">Facultatif. Les joueurs scannent le QR code et buzzent depuis leur téléphone ; la musique se coupe au premier buzz. Sans téléphone, l'animateur peut buzzer pour une équipe avec les touches 1 à 8.</p>
+      <label>Les joueurs…</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="bmode" value="equipes"><span>rejoignent une équipe</span></label>
+        <label class="chip"><input type="radio" name="bmode" value="solo"><span>jouent chacun pour soi</span></label>
+      </div>
+      <div class="row" style="margin-top:12px"><button id="btnRoom" class="gold" type="button">Afficher le QR code</button><button id="btnRoomNew" type="button" hidden>Nouveau code</button></div>
+      <div id="roomBox" hidden>
+        <div class="qr"><img id="qrImg" alt="QR code pour rejoindre la partie"><div><p class="mut" style="margin:0">ou sur le téléphone :</p><code id="joinUrl"></code><p id="roomStatus" class="mut"></p></div></div>
+        <div id="players" class="plist"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><b>5.</b> Répliques en vidéo</h2>
+      <p class="mut">Sans réglage, les répliques sont lues par une voix de synthèse. Avec une clé YouTube gratuite, l'appli trouve l'extrait du film, le fait écouter sans l'image, puis montre la scène quand tu révèles la réponse.</p>
+      <label for="ytKey">Clé API YouTube (facultatif)</label>
+      <input id="ytKey" autocomplete="off" spellcheck="false" placeholder="AIza…">
+      <details>
+        <summary>Obtenir une clé (5 min)</summary>
+        <ol>
+          <li>Va sur <a href="https://console.cloud.google.com/">console.cloud.google.com</a> et crée un projet « Blind test ».</li>
+          <li>« API et services » › « Bibliothèque » : active « YouTube Data API v3 ».</li>
+          <li>« Identifiants » › « Créer des identifiants » › « Clé API ».</li>
+          <li>Conseillé : limite la clé à ton adresse github.io (référents HTTP) et à l'API YouTube.</li>
+        </ol>
+        <p class="mut">Gratuit, environ 100 recherches par jour ; chaque extrait trouvé est mémorisé.</p>
+      </details>
+      <details>
+        <summary>Mes répliques vidéo (liens YouTube)</summary>
+        <p class="mut">Une par ligne : « Film | lien YouTube ». Ajoute ?t=42 au lien pour démarrer à 42 s. Coche ensuite le thème « Mes répliques ».</p>
+        <textarea id="customQ" rows="5" placeholder="Les Tontons flingueurs (1963) | https://youtu.be/XXXXXXXXXXX?t=35"></textarea>
+      </details>
+    </div>
+
     <div class="card" style="grid-column:1/-1">
-      <h2><b>4.</b> Thèmes</h2>
-      <p class="mut">Coche un ou plusieurs thèmes : les manches seront mélangées. Les répliques fonctionnent même sans Spotify.</p>
+      <h2><b>6.</b> Thèmes</h2>
+      <p class="mut">Coche un ou plusieurs thèmes : les manches sont mélangées. Les répliques marchent même sans Spotify.</p>
       <div id="themes" class="chips"></div>
       <details>
         <summary>Ma liste perso</summary>
@@ -138,7 +179,14 @@ ol li{margin:4px 0}
 .ghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
 .ghead h2{font-size:clamp(28px,5vw,40px)}
 .tag{background:var(--gold);color:#2b2100;border-radius:999px;padding:6px 14px;font-weight:800}
-.stage{display:grid;place-items:center;min-height:clamp(260px,46vh,420px);background:var(--bg2);border-radius:28px;border:1px solid var(--line);padding:24px;text-align:center;position:relative;overflow:hidden}
+.stage{display:grid;place-items:center;gap:16px;min-height:clamp(260px,46vh,420px);background:var(--bg2);border-radius:28px;border:1px solid var(--line);padding:24px;text-align:center;position:relative;overflow:hidden}
+.stage>*{position:relative;z-index:2}
+#ytWrap{position:absolute;inset:0;z-index:0;display:none}
+#ytWrap iframe{width:100%;height:100%;border:0}
+#ytCover{position:absolute;inset:0;z-index:1;background:var(--bg2);display:none}
+.stage.hasyt #ytWrap,.stage.hasyt #ytCover{display:block}
+.stage.vid #ytCover{display:none}
+.stage.vid #ytWrap{position:relative;inset:auto;z-index:2;width:min(100%,760px);aspect-ratio:16/9;border-radius:16px;overflow:hidden}
 .discw{position:relative;width:min(70vw,300px);aspect-ratio:1}
 .disc{position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,var(--red) 0 16%,#111 17% 19%,#1a1a1a 20%,#0b0b0b 30%,#1c1c1c 31%,#0b0b0b 45%,#1c1c1c 46%,#0b0b0b 60%,#1a1a1a 61%,#0b0b0b 100%);box-shadow:0 10px 40px rgba(0,0,0,.5)}
 .disc.spin{animation:spin 2.2s linear infinite}
@@ -152,17 +200,26 @@ ol li{margin:4px 0}
 #reveal{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center}
 #cover{width:min(44vw,200px);aspect-ratio:1;border-radius:16px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #ansMain{font-size:clamp(28px,5vw,44px);color:var(--gold)}
-#ansSub{font-size:18px;margin-top:6px}
+#ansSub{font-size:18px;margin-top:6px;max-width:640px}
 #loading{font-weight:800;font-size:20px}
+#buzzBanner{border-radius:24px;padding:18px;text-align:center;color:#fff;animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#buzzBanner h3{font-size:clamp(30px,6vw,52px)}
+#buzzBanner p{margin:4px 0 14px;font-weight:700}
+#buzzBanner .row{justify-content:center}
+#buzzBanner button{min-height:54px;font-size:18px;color:#fff;background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.4)}
+#buzzBanner button.ok{background:#1b7f4b;border-color:#1b7f4b}
+#buzzBanner button.ko{background:#111;border-color:#111}
 .ctrls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .ctrls button{font-size:18px;min-height:56px;padding:10px 22px}
 #award{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .aw{display:flex;align-items:center;gap:6px;border-radius:16px;padding:6px 6px 6px 14px;background:var(--card);border:1px solid var(--line)}
 .aw b{margin-right:4px}
-.aw button{min-height:44px;padding:6px 14px;color:#fff}
+.aw button{min-height:44px;padding:6px 14px;color:#fff;border:0}
 #board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .sc{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;color:#fff;transition:transform .25s}
 .sc.bump{transform:scale(1.07)}
+.sc.lock{opacity:.45}
 .sc .n{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sc .s{font:800 30px "Baloo 2",sans-serif}
 .sc button{min-height:40px;min-width:40px;padding:0 10px;background:rgba(0,0,0,.25);border-color:transparent;color:#fff}
@@ -173,8 +230,10 @@ ol li{margin:4px 0}
     <h2 id="roundLbl">Manche 1 / 15</h2>
     <span id="themeLbl" class="tag">Thème</span>
   </div>
-  <div class="stage">
-    <div id="loading" hidden>Recherche du morceau…</div>
+  <div class="stage" id="stage">
+    <div id="ytWrap"><div id="yt"></div></div>
+    <div id="ytCover"></div>
+    <div id="loading" hidden>Recherche de l'extrait…</div>
     <div id="discBox" class="discw">
       <div id="disc" class="disc"></div>
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke="rgba(255,255,255,.12)"/><circle id="ringFg" cx="50" cy="50" r="46" stroke="#f4c542" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="0"/></svg>
@@ -190,17 +249,25 @@ ol li{margin:4px 0}
       <div><h3 id="ansMain"></h3><div id="ansSub"></div></div>
     </div>
   </div>
+  <div id="buzzBanner" hidden>
+    <h3 id="buzzWho"></h3>
+    <p id="buzzTeam"></p>
+    <div class="row">
+      <button id="bGood1" class="ok" type="button">Bonne réponse +1</button>
+      <button id="bGood2" class="ok" type="button">Titre + artiste +2</button>
+      <button id="bBad" class="ko" type="button">Mauvaise réponse</button>
+    </div>
+  </div>
   <div class="ctrls">
     <button id="btnPlay" class="main" type="button">Jouer l'extrait</button>
-    <button id="btnReplay" type="button">Rejouer l'extrait</button>
     <button id="btnReveal" class="gold" type="button">Révéler la réponse</button>
     <button id="btnNext" type="button">Manche suivante</button>
   </div>
   <div id="award"></div>
   <div id="board"></div>
   <div class="foot">
-    <span class="mut">Clavier : Espace jouer/stop · R révéler · N suivant</span>
-    <button id="btnEnd" type="button">Terminer la partie</button>
+    <span class="mut">Clavier : Espace jouer/stop · R révéler · N suivant · 1 à 8 buzz d'une équipe</span>
+    <div class="row"><button id="btnQr" type="button" hidden>QR code</button><button id="btnEnd" type="button">Terminer la partie</button></div>
   </div>
 </section>
 
@@ -208,7 +275,7 @@ ol li{margin:4px 0}
 #vEnd{max-width:760px;margin:0 auto;text-align:center}
 #vEnd h2{font-size:clamp(36px,7vw,56px);color:var(--gold);margin:10px 0 20px}
 .rk{display:grid;grid-template-columns:2.2em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:10px 0;text-align:left;font-weight:800}
-.rk .bar{height:40px;border-radius:12px;display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap;overflow:hidden;min-width:fit-content}
+.rk .bar{height:40px;border-radius:12px;display:flex;align-items:center;padding:0 12px;color:#fff;white-space:nowrap;overflow:hidden}
 .rk .p{font:800 26px "Baloo 2",sans-serif;color:var(--gold)}
 .rk .v{font:800 24px "Baloo 2",sans-serif;text-align:right}
 </style>
@@ -220,121 +287,65 @@ ol li{margin:4px 0}
     <button id="btnBack" type="button">Retour aux réglages</button>
   </div>
 </section>
+
+<style>
+#vPlayer{max-width:520px;margin:0 auto}
+.pcard h2{font-size:30px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.phead b{font:800 24px "Baloo 2",sans-serif}
+.phead .tagc{border-radius:999px;padding:4px 12px;font-weight:800;color:#fff}
+.buzzer{display:block;width:min(78vw,340px);aspect-ratio:1;margin:10px auto;border-radius:50%;border:10px solid rgba(255,255,255,.85);font:800 clamp(40px,12vw,64px) "Baloo 2",sans-serif;color:#fff;box-shadow:0 14px 0 rgba(0,0,0,.35),0 20px 40px rgba(0,0,0,.4);touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.buzzer:active:not(:disabled){transform:translateY(8px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.buzzer:disabled{opacity:.35}
+.pstatus{text-align:center;font:800 22px/1.2 "Baloo 2",sans-serif;min-height:2.6em;margin:18px 0}
+#pScores .sc{margin-top:8px}
+</style>
+<section id="vPlayer" hidden>
+  <div id="pJoin" class="card pcard">
+    <h2>Rejoindre le blind test</h2>
+    <label for="pName">Ton prénom</label>
+    <input id="pName" maxlength="20" autocomplete="given-name">
+    <div id="pTeamBox"><label>Ton équipe</label><div id="pTeams" class="chips"></div></div>
+    <div class="start"><button id="pGo" class="main" type="button">C'est parti !</button></div>
+    <p id="pConn" class="mut">Connexion à la partie…</p>
+  </div>
+  <div id="pBuzz" hidden>
+    <div class="phead"><div><b id="pMe"></b> <span id="pTeamTag" class="tagc"></span></div><button id="pChange" type="button">Changer</button></div>
+    <button id="pBtn" class="buzzer" type="button">BUZZ</button>
+    <p id="pStatus" class="pstatus">En attente…</p>
+    <div id="pScores"></div>
+    <p id="pConn2" class="mut" style="text-align:center"></p>
+  </div>
+</section>
 </main>
 
 <style>
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:9;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
 #toast.on{transform:translate(-50%,0)}
+#qrModal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
+#qrModal .card{background:var(--bg);max-width:560px;width:100%;text-align:center}
+#qrModal img{width:min(80vw,360px);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;image-rendering:pixelated}
 </style>
+<div id="qrModal" hidden>
+  <div class="card">
+    <h2>Scannez pour jouer</h2>
+    <img id="qrBig" alt="QR code pour rejoindre la partie">
+    <p><code id="joinUrl2"></code></p>
+    <div id="players2" class="plist" style="justify-content:center"></div>
+    <div class="start" style="justify-content:center"><button id="qrClose" class="main" type="button">Fermer</button></div>
+  </div>
+</div>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<script src="data.js"></script>
 <script>
 {
-/* ---------- Données des thèmes ----------
-   Chansons : [titre, artiste, réponse à deviner (film…) facultative, recherche Spotify libre facultative]
-   Répliques : [réplique, film (année), "en" si en anglais] */
-const THEMES = [
- {id:"facile", name:"Facile (pour tous)", kind:"song", items:[
-  ["Dancing Queen","ABBA"],["Billie Jean","Michael Jackson"],["Happy","Pharrell Williams"],["I Will Survive","Gloria Gaynor"],
-  ["Bohemian Rhapsody","Queen"],["Alexandrie Alexandra","Claude François"],["Macarena","Los Del Rio"],["Shape of You","Ed Sheeran"],
-  ["Y.M.C.A.","Village People"],["Despacito","Luis Fonsi"],["Uptown Funk","Mark Ronson"],["Les Champs-Élysées","Joe Dassin"],
-  ["We Will Rock You","Queen"],["Hey Jude","The Beatles"],["Wake Me Up","Avicii"],["Freed from Desire","Gala"],
-  ["Papaoutai","Stromae"],["Le lion est mort ce soir","Henri Salvador"],["Africa","Toto"],["Gangnam Style","PSY"],
-  ["Rolling in the Deep","Adele"],["La Bamba","Ritchie Valens"]]},
- {id:"80", name:"Années 80", kind:"song", items:[
-  ["Take On Me","a-ha"],["Thriller","Michael Jackson"],["Girls Just Want to Have Fun","Cyndi Lauper"],["Sweet Dreams (Are Made of This)","Eurythmics"],
-  ["Like a Virgin","Madonna"],["Livin' on a Prayer","Bon Jovi"],["Don't You (Forget About Me)","Simple Minds"],["Eye of the Tiger","Survivor"],
-  ["Footloose","Kenny Loggins"],["Never Gonna Give You Up","Rick Astley"],["Wake Me Up Before You Go-Go","Wham!"],["Another One Bites the Dust","Queen"],
-  ["Tainted Love","Soft Cell"],["The Final Countdown","Europe"],["Ella, elle l'a","France Gall"],["Les démons de minuit","Images"],
-  ["Femme libérée","Cookie Dingler"],["L'Aziza","Daniel Balavoine"],["Marcia Baïla","Les Rita Mitsouko"],["Joe le taxi","Vanessa Paradis"],
-  ["Words","F.R. David"],["Jump","Van Halen"],["Every Breath You Take","The Police"],["Smalltown Boy","Bronski Beat"],
-  ["Voyage, voyage","Desireless"],["Toute première fois","Jeanne Mas"]]},
- {id:"films", name:"Musiques de films", kind:"song", items:[
-  ["My Heart Will Go On","Céline Dion","Titanic"],["Gonna Fly Now","Bill Conti","Rocky"],
-  ["Main Title","John Williams","Star Wars","Star Wars Main Title John Williams"],["He's a Pirate","Klaus Badelt","Pirates des Caraïbes"],
-  ["Hedwig's Theme","John Williams","Harry Potter"],["Time","Hans Zimmer","Inception"],["Ghostbusters","Ray Parker Jr.","SOS Fantômes"],
-  ["(I've Had) The Time of My Life","Bill Medley","Dirty Dancing"],["Stayin' Alive","Bee Gees","La Fièvre du samedi soir"],
-  ["I Will Always Love You","Whitney Houston","Bodyguard"],["Mission: Impossible Theme","Lalo Schifrin","Mission impossible"],
-  ["James Bond Theme","Monty Norman","James Bond"],["Theme From Jurassic Park","John Williams","Jurassic Park"],
-  ["Back to the Future","Alan Silvestri","Retour vers le futur"],["Comptine d'un autre été, l'après-midi","Yann Tiersen","Le Fabuleux Destin d'Amélie Poulain"],
-  ["The Good, the Bad and the Ugly","Ennio Morricone","Le Bon, la Brute et le Truand"],["Lose Yourself","Eminem","8 Mile"],
-  ["Shallow","Lady Gaga","A Star Is Born"],["Skyfall","Adele","Skyfall (James Bond)"],["Oh, Pretty Woman","Roy Orbison","Pretty Woman"],
-  ["Misirlou","Dick Dale","Pulp Fiction"],["The Pink Panther Theme","Henry Mancini","La Panthère rose"],
-  ["Axel F","Harold Faltermeyer","Le Flic de Beverly Hills"],["Chariots of Fire","Vangelis","Les Chariots de feu"],
-  ["Vois sur ton chemin","Les Petits Chanteurs de Saint-Marc","Les Choristes"],["Jaws","John Williams","Les Dents de la mer","Jaws main title John Williams"]]},
- {id:"repliques", name:"Répliques de films", kind:"quote", items:[
-  ["Non, je suis ton père.","Star Wars : L'Empire contre-attaque (1980)"],
-  ["Houston, on a un problème.","Apollo 13 (1995)"],
-  ["Vous ne passerez pas !","Le Seigneur des anneaux : La Communauté de l'anneau (2001)"],
-  ["Je vais lui faire une offre qu'il ne pourra pas refuser.","Le Parrain (1972)"],
-  ["I'll be back.","Terminator (1984)","en"],
-  ["Je m'appelle Bond. James Bond.","James Bond 007 contre Dr. No (1962)"],
-  ["Atmosphère, atmosphère… Est-ce que j'ai une gueule d'atmosphère ?","Hôtel du Nord (1938)"],
-  ["Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.","Les Tontons flingueurs (1963)"],
-  ["You talkin' to me?","Taxi Driver (1976)","en"],
-  ["Il s'appelle Juste Leblanc.","Le Dîner de cons (1998)"],
-  ["Okayyyy !","Les Visiteurs (1993)"],
-  ["Barrez-vous, cons de mimes !","La Cité de la peur (1994)"],
-  ["Comment est votre blanquette ?","OSS 117 : Le Caire, nid d'espions (2006)"],
-  ["Vous savez, moi je ne crois pas qu'il y ait de bonne ou de mauvaise situation.","Astérix & Obélix : Mission Cléopâtre (2002)"],
-  ["C'est c'la, oui…","Le père Noël est une ordure (1982)"],
-  ["Keep the change, ya filthy animal.","Maman, j'ai raté l'avion (1990)","en"],
-  ["Maman disait toujours : la vie, c'est comme une boîte de chocolats, on ne sait jamais sur quoi on va tomber.","Forrest Gump (1994)"],
-  ["Je suis le roi du monde !","Titanic (1997)"],
-  ["E.T. téléphone maison.","E.T. l'extra-terrestre (1982)"],
-  ["Nom de Zeus !","Retour vers le futur (1985)"],
-  ["Sur un malentendu, ça peut marcher.","Les Bronzés font du ski (1979)"],
-  ["Jusqu'ici tout va bien…","La Haine (1995)"],
-  ["Il n'y a pas de cuillère.","Matrix (1999)"],
-  ["Vers l'infini et au-delà !","Toy Story (1995)"],
-  ["Here's Johnny!","Shining (1980)","en"],
-  ["Ah ben maintenant elle va marcher beaucoup moins bien, forcément !","Le Corniaud (1965)"],
-  ["Il n'y a pas d'hélice, hélas ! — C'est là qu'est l'os.","La Grande Vadrouille (1966)"]]},
- {id:"rnb", name:"RnB", kind:"song", items:[
-  ["No Scrubs","TLC"],["Crazy in Love","Beyoncé"],["Umbrella","Rihanna"],["Yeah!","Usher"],["Say My Name","Destiny's Child"],
-  ["No Diggity","Blackstreet"],["Waterfalls","TLC"],["Family Affair","Mary J. Blige"],["Fallin'","Alicia Keys"],
-  ["Cry Me a River","Justin Timberlake"],["We Belong Together","Mariah Carey"],["Let Me Love You","Mario"],["Burn","Usher"],
-  ["Irreplaceable","Beyoncé"],["Leave the Door Open","Silk Sonic"],["Kill Bill","SZA"],["Ordinary People","John Legend"],
-  ["Lady Marmalade","Christina Aguilera"],["Doo Wop (That Thing)","Ms. Lauryn Hill"],["Un-Break My Heart","Toni Braxton"],
-  ["Pony","Ginuwine"],["The Boy Is Mine","Brandy"],["Ma philosophie","Amel Bent"],["Femme Like U","K-Maro"],["The Hills","The Weeknd"]]},
- {id:"noel", name:"Noël", kind:"song", items:[
-  ["All I Want for Christmas Is You","Mariah Carey"],["Last Christmas","Wham!"],["Jingle Bell Rock","Bobby Helms"],
-  ["Rockin' Around the Christmas Tree","Brenda Lee"],["Petit papa Noël","Tino Rossi"],["Let It Snow! Let It Snow! Let It Snow!","Dean Martin"],
-  ["Feliz Navidad","José Feliciano"],["It's Beginning to Look a Lot Like Christmas","Michael Bublé"],["Santa Tell Me","Ariana Grande"],
-  ["Happy Xmas (War Is Over)","John Lennon"],["Driving Home for Christmas","Chris Rea"],["Do They Know It's Christmas?","Band Aid"],
-  ["White Christmas","Bing Crosby"],["Underneath the Tree","Kelly Clarkson"],["Mistletoe","Justin Bieber"],
-  ["Jingle Bells","Frank Sinatra"],["Fairytale of New York","The Pogues"],["Christmas (Baby Please Come Home)","Darlene Love"]]},
- {id:"fr", name:"Chanson française", kind:"song", items:[
-  ["La bohème","Charles Aznavour"],["Non, je ne regrette rien","Édith Piaf"],["Ne me quitte pas","Jacques Brel"],["Le sud","Nino Ferrer"],
-  ["Comme d'habitude","Claude François"],["L'aventurier","Indochine"],["Foule sentimentale","Alain Souchon"],["Allumer le feu","Johnny Hallyday"],
-  ["Mistral gagnant","Renaud"],["Andalouse","Kendji Girac"],["Dernière danse","Indila"],["Alors on danse","Stromae"],["Je veux","ZAZ"],
-  ["Résiste","France Gall"],["Le chanteur","Daniel Balavoine"],["Mourir sur scène","Dalida"],["Les lacs du Connemara","Michel Sardou"],
-  ["Casser la voix","Patrick Bruel"],["Balance ton quoi","Angèle"],["Djadja","Aya Nakamura"],["Elle me dit","MIKA"],
-  ["Ma préférence","Julien Clerc"],["Une belle histoire","Michel Fugain"]]},
- {id:"90", name:"Années 90-2000", kind:"song", items:[
-  ["Wannabe","Spice Girls"],["...Baby One More Time","Britney Spears"],["Smells Like Teen Spirit","Nirvana"],["I Want It That Way","Backstreet Boys"],
-  ["Blue (Da Ba Dee)","Eiffel 65"],["Mr. Brightside","The Killers"],["Hey Ya!","Outkast"],["Seven Nation Army","The White Stripes"],
-  ["Bye Bye Bye","NSYNC"],["Rhythm Is a Dancer","SNAP!"],["What Is Love","Haddaway"],["Barbie Girl","Aqua"],
-  ["Mambo No. 5 (a Little Bit of...)","Lou Bega"],["Californication","Red Hot Chili Peppers"],["Wonderwall","Oasis"],["Poker Face","Lady Gaga"],
-  ["Hips Don't Lie","Shakira"],["Dragostea Din Tei","O-Zone"],["Pump It","Black Eyed Peas"],["Aserejé","Las Ketchup"],
-  ["Bring Me to Life","Evanescence"],["Saturday Night","Whigfield"]]},
- {id:"dessins", name:"Dessins animés & Disney", kind:"song", items:[
-  ["Libérée, délivrée","Anaïs Delva","La Reine des neiges"],
-  ["Il en faut peu pour être heureux","","Le Livre de la jungle","Il en faut peu pour être heureux Livre de la jungle"],
-  ["Ce rêve bleu","","Aladdin","Ce rêve bleu Aladdin"],["Sous l'océan","","La Petite Sirène","Sous l'océan La Petite Sirène"],
-  ["Hakuna Matata","","Le Roi lion","Hakuna Matata Le Roi lion"],["On ne parle pas de Bruno","","Encanto","On ne parle pas de Bruno Encanto"],
-  ["Le bleu lumière","","Vaiana","Le bleu lumière Vaiana"],["Je suis ton ami","","Toy Story","Je suis ton ami Toy Story"],
-  ["Tout le monde veut devenir un cat","","Les Aristochats","Tout le monde veut devenir un cat Aristochats"],
-  ["Ne m'oublie pas","","Coco","Ne m'oublie pas Coco"],
-  ["Pokémon, attrapez-les tous","","Pokémon (générique)","Pokémon attrapez-les tous générique"],
-  ["Dragon Ball Z","Bernard Minet","Dragon Ball Z (générique)"],["Goldorak le grand","Noam","Goldorak (générique)"],
-  ["Capitaine Flam","Jean-Jacques Debout","Capitaine Flam (générique)"],
-  ["Les Mystérieuses Cités d'or","","Les Mystérieuses Cités d'or (générique)","Mystérieuses Cités d'or générique"],
-  ["Bob l'éponge","","Bob l'éponge (générique)","Bob l'éponge générique"],["La chanson des Schtroumpfs","","Les Schtroumpfs","La chanson des Schtroumpfs"]]}
-];
-const COLORS = ["#d7263d","#1f8a70","#c99a06","#3d63dd","#e0672b","#9b4fd6","#c2185b","#00838f"];
-
-/* ---------- Outils ---------- */
+/* ================= Outils communs ================= */
+const THEMES = window.BT_THEMES || [];
+const COLORS = ["#d7263d","#1f8a70","#c99a06","#3d63dd","#e0672b","#9b4fd6","#c2185b","#00838f","#5d8a1f","#8d6e63"];
+const BROKERS = ["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"];
+const MQTT_JS = "https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js";
+const QR_JS = "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";
 const $ = s => document.querySelector(s);
 const LS = {
   get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -344,33 +355,104 @@ const LS = {
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle = a => {a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm = s => String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const uid = (n=8) => Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"abcdefghjkmnpqrstuvwxyz23456789"[b%31]).join("");
+const loaded = {};
+function loadScript(src){return loaded[src] ||= new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];ko(new Error("load"))};document.head.appendChild(s)})}
 let toastT;
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4200)}
-
-/* ---------- Neige ---------- */
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500)}
 $("#snow").innerHTML = Array.from({length:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></i>`}).join("");
+function show(v){for(const id of ["vSetup","vGame","vEnd","vPlayer"]) $("#"+id).hidden = id!==v; window.scrollTo({top:0})}
+const params = new URLSearchParams(location.search);
+const JOIN = (params.get("join")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
+const BASE = location.origin + location.pathname;
 
+/* ================= MODE JOUEUR (téléphone) ================= */
+if(JOIN){
+  show("vPlayer");
+  $("#spStatus").textContent = "Partie " + JOIN.toUpperCase();
+  const pid = LS.get("bt_pid",null) || uid(10); LS.set("bt_pid",pid);
+  const me = LS.get("bt_me_"+JOIN,{name:LS.get("bt_pname",""),team:null});
+  const T = "btnoel/" + JOIN;
+  const bi = Math.min(BROKERS.length-1, Math.max(0, +(params.get("b")||0)));
+  let S = null, client = null, joined = false, lastBuzz = 0, wake = null;
+  $("#pName").value = me.name || "";
+  const setConn = t => {$("#pConn").textContent=t;$("#pConn2").textContent=t};
+  const myTeam = () => S?.mode==="solo" ? pid : me.team;
+  const hello = () => client?.connected && client.publish(T+"/p", JSON.stringify({t:"hello",pid,name:me.name,team:me.team}));
+  loadScript(MQTT_JS).then(()=>{
+    client = mqtt.connect(BROKERS[bi],{clientId:"p_"+pid+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
+    client.on("connect",()=>{setConn(joined?"":"Connecté : entre ton prénom.");client.subscribe(T+"/s");if(joined)hello()});
+    client.on("reconnect",()=>setConn("Reconnexion…"));
+    client.on("offline",()=>setConn("Hors ligne : vérifie le Wi-Fi."));
+    client.on("message",(topic,msg)=>{try{S=JSON.parse(msg.toString())}catch(e){return}render()});
+  }).catch(()=>setConn("Impossible de charger la connexion. Recharge la page."));
+  setInterval(()=>{if(joined)hello()},15000);
+  async function keepAwake(){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&joined){keepAwake();hello()}});
+  $("#pTeams").addEventListener("change",e=>{me.team=e.target.value});
+  $("#pGo").addEventListener("click",()=>{
+    const name=$("#pName").value.trim().slice(0,20);
+    if(!name) return toast("Entre ton prénom.");
+    if(S?.mode!=="solo" && !(S?.teams||[]).some(t=>t.id===me.team)) return toast("Choisis ton équipe.");
+    me.name=name; LS.set("bt_pname",name); LS.set("bt_me_"+JOIN,me);
+    joined=true; hello(); keepAwake(); render();
+  });
+  $("#pChange").addEventListener("click",()=>{joined=false;render()});
+  const buzz = e => {
+    e.preventDefault();
+    if($("#pBtn").disabled || Date.now()-lastBuzz<800) return;
+    lastBuzz=Date.now();
+    client.publish(T+"/p",JSON.stringify({t:"buzz",pid,r:S.round.i,team:myTeam(),name:me.name}));
+    try{navigator.vibrate?.(120)}catch(err){}
+    $("#pStatus").textContent="Buzz envoyé…";
+  };
+  $("#pBtn").addEventListener("pointerdown",buzz);
+  $("#pBtn").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")buzz(e)});
+  function render(){
+    $("#pJoin").hidden = joined; $("#pBuzz").hidden = !joined;
+    if(!S){$("#pTeams").innerHTML="";return}
+    const solo = S.mode==="solo";
+    $("#pTeamBox").hidden = solo;
+    if(!solo) $("#pTeams").innerHTML = S.teams.map(t=>`<label class="chip"><input type="radio" name="pteam" value="${esc(t.id)}" ${t.id===me.team?"checked":""}><span style="border-color:${esc(t.color)}">${esc(t.name)}</span></label>`).join("");
+    if(!joined) return;
+    const tid = myTeam(), team = S.teams.find(t=>t.id===tid), r = S.round||{};
+    $("#pMe").textContent = me.name;
+    const tag=$("#pTeamTag"); tag.hidden=solo||!team; if(team){tag.textContent=team.name;tag.style.background=team.color}
+    const btn=$("#pBtn"); btn.style.background = team?.color || "#d7263d";
+    let st, can=false;
+    if(S.game==="over") st="Partie terminée !";
+    else if(!S.game) st="La partie va commencer…";
+    else if(r.first) st = r.first.pid===pid ? "À toi de répondre !" : r.first.team===tid ? r.first.name+" répond pour ton équipe !" : r.first.name+" a buzzé";
+    else if((r.locked||[]).includes(tid)) st="Raté : ton équipe ne peut plus buzzer sur cet extrait";
+    else if(r.open){st="Buzze dès que tu sais !";can=true}
+    else st="Attends le prochain extrait…";
+    btn.disabled=!can; $("#pStatus").textContent=st;
+    const ranked=S.teams.slice().sort((a,b)=>b.score-a.score);
+    $("#pScores").innerHTML = ranked.map(t=>`<div class="sc" style="background:${esc(t.color)}"><span class="n">${esc(t.name)}${t.id===tid?" (toi)":""}</span><span class="s">${+t.score||0}</span></div>`).join("");
+  }
+}
+
+/* ================= MODE ANIMATEUR ================= */
+else {
+show("vSetup");
 /* ---------- Spotify : connexion PKCE ---------- */
 const SCOPES = "streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
-const REDIRECT = location.origin + location.pathname;
+const REDIRECT = BASE;
 const TOKEN_URL = "https://accounts.spotify.com/api/token";
 let cid = LS.get("bt_cid","");
 let tok = LS.get("bt_tok",null);
 let me = null;
 const isFile = location.protocol === "file:";
-
 $("#redir").textContent = isFile ? "(ouvre la page en ligne pour voir l'adresse)" : REDIRECT;
 $("#cid").value = cid;
 $("#fileWarn").hidden = !isFile;
-
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 
 async function login(){
   if(isFile) return toast("Ouvre la page via son adresse en ligne pour te connecter.");
   const m = $("#cid").value.match(/[0-9a-f]{32}/i);
   if(!m) return toast("Client ID invalide : il fait 32 caractères (chiffres et lettres a à f).");
-  cid = m[0].toLowerCase(); $("#cid").value = cid;
-  LS.set("bt_cid",cid);
+  cid = m[0].toLowerCase(); $("#cid").value = cid; LS.set("bt_cid",cid);
   const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
   const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
   const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
@@ -380,22 +462,19 @@ async function login(){
   location.href = "https://accounts.spotify.com/authorize?" + p;
 }
 function logout(){tok=null;me=null;LS.del("bt_tok");if(player){player.disconnect();player=null}sdkId=null;sdkLoaded=false;renderSp();fillDevices(false)}
-
 async function handleRedirect(){
-  const u = new URL(location.href);
-  const code = u.searchParams.get("code"), err = u.searchParams.get("error");
+  const code = params.get("code"), err = params.get("error");
   if(!code && !err) return;
   history.replaceState(null,"",REDIRECT);
   if(err) return toast("Connexion Spotify annulée ("+err+").");
   const pk = LS.get("bt_pkce",null); LS.del("bt_pkce");
-  if(!pk || pk.state !== u.searchParams.get("state")) return toast("Connexion interrompue, réessaie.");
+  if(!pk || pk.state !== params.get("state")) return toast("Connexion interrompue, réessaie.");
   try{
     const r = await fetch(TOKEN_URL,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},
       body:new URLSearchParams({grant_type:"authorization_code",code,redirect_uri:REDIRECT,client_id:cid,code_verifier:pk.verifier})});
     const j = await r.json().catch(()=>({}));
     if(!r.ok) return toast("Spotify a refusé : "+(j.error_description||j.error||r.status));
-    saveTok(j);
-    toast("Connecté à Spotify !");
+    saveTok(j); toast("Connecté à Spotify !");
   }catch(e){toast("Impossible de joindre Spotify.")}
 }
 function saveTok(j){tok={access:j.access_token,refresh:j.refresh_token||tok?.refresh,exp:Date.now()+((j.expires_in||3600)-60)*1000};LS.set("bt_tok",tok)}
@@ -421,7 +500,7 @@ async function api(path,opt={},retry=true){
   if(r.status===401 && retry){tok.exp=0;return api(path,opt,false)}
   if(r.status===204 || r.status===202) return null;
   const txt = await r.text(); let j=null; try{j=txt?JSON.parse(txt):null}catch(e){}
-  if(!r.ok){const e=new Error(j?.error?.message||("HTTP "+r.status));e.status=r.status;e.reason=j?.error?.reason;throw e}
+  if(!r.ok){const e=new Error(j?.error?.message||("HTTP "+r.status));e.status=r.status;throw e}
   return j;
 }
 async function renderSp(){
@@ -433,7 +512,7 @@ async function renderSp(){
   if(me?.display_name) st.textContent="Spotify : "+me.display_name;
 }
 
-/* ---------- Lecture : navigateur (Web Playback SDK) ou autre appareil Spotify Connect ---------- */
+/* ---------- Lecture Spotify ---------- */
 let player=null, sdkId=null, sdkLoaded=false, sdkNote="";
 let devices=[], devSel=LS.get("bt_dev","sdk");
 function loadSdk(){
@@ -447,9 +526,7 @@ function loadSdk(){
     player.addListener("account_error",()=>{sdkNote="Spotify Premium est requis pour la lecture.";fillDevices(false)});
     player.connect();
   };
-  const s=document.createElement("script");s.src="https://sdk.scdn.co/spotify-player.js";
-  s.onerror=()=>{sdkNote="Lecteur Spotify du navigateur indisponible : choisis un autre appareil.";fillDevices(false)};
-  document.head.appendChild(s);
+  loadScript("https://sdk.scdn.co/spotify-player.js").catch(()=>{sdkNote="Lecteur Spotify du navigateur indisponible : choisis un autre appareil.";fillDevices(false)});
 }
 const TYPES={Computer:"ordinateur",Smartphone:"téléphone",Speaker:"enceinte",TV:"TV",Tablet:"tablette",CastVideo:"Chromecast",CastAudio:"Chromecast",GameConsole:"console",AVR:"ampli"};
 async function fillDevices(fetchList=true){
@@ -461,9 +538,10 @@ async function fillDevices(fetchList=true){
   devices.filter(d=>d.id!==sdkId).forEach(d=>opts.push({id:d.id,name:d.name+" · "+(TYPES[d.type]||d.type)}));
   sel.innerHTML = opts.length ? opts.map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("") : `<option value="">${tok?"Aucun appareil trouvé":"Connecte-toi d'abord"}</option>`;
   if(opts.some(o=>o.id===devSel)) sel.value=devSel; else if(opts.length){devSel=opts[0].id;sel.value=devSel}
-  $("#devNote").textContent = sdkNote || (tok ? "Pour jouer sur la TV, une enceinte ou le téléphone : ouvre Spotify dessus, lance n'importe quel titre une seconde, puis « Actualiser »." : "");
+  $("#devNote").textContent = sdkNote || (tok ? "Pour jouer sur la TV, une enceinte ou un téléphone : ouvre Spotify dessus, lance un titre une seconde, puis « Actualiser »." : "");
 }
 const deviceId = () => devSel==="sdk" ? sdkId : devSel;
+const activateSdk = () => {if(devSel==="sdk" && player) player.activateElement?.()?.catch?.(()=>{})};
 function playErr(e){
   if(e.status===404) toast("Appareil introuvable : ouvre Spotify dessus, puis « Actualiser » dans les réglages.");
   else if(e.status===403) toast("Spotify refuse la lecture (Premium requis ou appareil non pilotable).");
@@ -477,19 +555,19 @@ async function playAt(uri,pos){
   try{await api("/me/player/play?device_id="+encodeURIComponent(dev),{method:"PUT",body:JSON.stringify({uris:[uri],position_ms:Math.max(0,Math.round(pos))})});return true}
   catch(e){playErr(e);return false}
 }
-async function resume(){
+async function spResume(){
+  if(devSel==="sdk" && player){try{await player.resume();return true}catch(e){}}
   const dev=deviceId(); if(!dev) return false;
   try{await api("/me/player/play?device_id="+encodeURIComponent(dev),{method:"PUT"});return true}catch(e){playErr(e);return false}
 }
-function pausePlayback(){
+function spPause(){
   if(devSel==="sdk" && player){player.pause().catch(()=>{});return}
   const dev=deviceId(); if(dev) api("/me/player/pause?device_id="+encodeURIComponent(dev),{method:"PUT"}).catch(()=>{});
 }
 
-/* ---------- Recherche des morceaux ---------- */
+/* ---------- Recherche Spotify ---------- */
 const cache = LS.get("bt_cache",{});
-async function resolve(r){
-  if(r.kind!=="song") return null;
+async function resolveSong(r){
   if(r.track) return r.track;
   const [t,a,,q] = r.it;
   const ck = norm(q||(t+"|"+a));
@@ -508,6 +586,50 @@ async function resolve(r){
   }
   return null;
 }
+
+/* ---------- YouTube (répliques en vidéo) ---------- */
+const ytCache = LS.get("bt_ytcache",{});
+let ytP=null, ytReady=null, ytQuotaWarned=false;
+const ytKey = () => $("#ytKey").value.trim();
+function ytInit(){
+  return ytReady ||= new Promise((ok,ko)=>{
+    window.onYouTubeIframeAPIReady = () => {
+      ytP = new YT.Player("yt",{width:"100%",height:"100%",playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},
+        events:{onReady:()=>ok(ytP),onError:()=>{const r=G&&cur();if(r?.yt){toast("Cette vidéo ne peut pas être lue ici : voix de synthèse à la place.");r.yt=null;stopTick();G.phase="ready";ui();pub()}}}});
+    };
+    loadScript("https://www.youtube.com/iframe_api").catch(e=>{ytReady=null;ko(e)});
+  });
+}
+const filmName = f => String(f||"").replace(/\s*\(\d{4}[^)]*\)\s*$/,"");
+async function resolveQuote(r){
+  if(r.yt!==undefined) return r.yt;
+  const [q,film,lang,id,start] = r.it;
+  if(id) return r.yt={id,start:+start||0};
+  const key=ytKey(); if(!key) return r.yt=null;
+  const ck=norm(film+"|"+q);
+  if(ytCache[ck]) return r.yt=ytCache[ck];
+  try{
+    const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"1",q:filmName(film)+" "+q,relevanceLanguage:lang==="en"?"en":"fr",key});
+    const res=await fetch("https://www.googleapis.com/youtube/v3/search?"+u);
+    const j=await res.json().catch(()=>({}));
+    if(!res.ok){if(!ytQuotaWarned){ytQuotaWarned=true;toast(res.status===403?"Clé YouTube refusée ou quota du jour atteint : voix de synthèse.":"Recherche YouTube impossible : voix de synthèse.")}return r.yt=null}
+    const vid=j.items?.[0]?.id?.videoId;
+    if(!vid) return r.yt=null;
+    ytCache[ck]={id:vid,start:0}; LS.set("bt_ytcache",ytCache);
+    return r.yt=ytCache[ck];
+  }catch(e){return r.yt=null}
+}
+
+/* ---------- Lecture commune (Spotify ou YouTube) ---------- */
+const isMedia = r => r.kind==="song" ? !!r.track : !!r.yt;
+const clipMs = r => (r.kind==="quote" ? Math.max(G.dur,25) : G.dur)*1000;
+async function mediaPlay(r){
+  if(r.kind==="song") return playAt(r.track.uri,r.pos);
+  try{const p=await ytInit();p.loadVideoById({videoId:r.yt.id,startSeconds:r.yt.start||0});return true}
+  catch(e){toast("YouTube indisponible : voix de synthèse.");r.yt=null;ui();return false}
+}
+function mediaPause(r){if(!r)return;if(r.kind==="song")spPause();else try{ytP?.pauseVideo()}catch(e){}}
+async function mediaResume(r){if(r.kind==="song")return spResume();try{ytP?.playVideo();return true}catch(e){return false}}
 function clipStart(tr){
   const d=tr.dur, clip=G.dur*1000, max=Math.max(0,d-clip-2000);
   const m=G.startAt==="debut"?0:G.startAt==="milieu"?d*0.35:d*(0.15+Math.random()*0.5);
@@ -515,137 +637,288 @@ function clipStart(tr){
 }
 
 /* ---------- Réglages : équipes, thèmes ---------- */
-let teams = LS.get("bt_teams",[{name:"Équipe Rouge"},{name:"Équipe Verte"}]);
+let teams = LS.get("bt_teams",null) || [{name:"Équipe Rouge",auto:true},{name:"Équipe Verte",auto:true}];
+teams.forEach(t=>{if(!t.id)t.id=uid(6)});
+const saveTeams = () => LS.set("bt_teams",teams);
 function renderTeams(){
-  $("#teams").innerHTML = teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><input id="team${i}" data-i="${i}" value="${esc(t.name)}" aria-label="Nom de l'équipe ${i+1}"><button type="button" data-del="${i}" aria-label="Supprimer l'équipe">✕</button></div>`).join("");
+  $("#teams").innerHTML = teams.length ? teams.map((t,i)=>`<div class="team"><span class="dot" style="background:${COLORS[i%COLORS.length]}"></span><input id="team_${t.id}" data-id="${t.id}" value="${esc(t.name)}" aria-label="Nom de l'équipe ${i+1}"><button type="button" data-del="${t.id}" aria-label="Supprimer l'équipe">✕</button></div>`).join("") : `<p class="mut">Aucune équipe pour l'instant : ajoute-en, ou fais scanner le QR code.</p>`;
 }
-$("#teams").addEventListener("input",e=>{const i=e.target.dataset.i;if(i!=null){teams[i].name=e.target.value;saveSetup()}});
-$("#teams").addEventListener("click",e=>{const i=e.target.dataset.del;if(i!=null){if(teams.length<=1)return toast("Il faut au moins une équipe.");teams.splice(i,1);renderTeams();saveSetup()}});
-$("#addTeam").addEventListener("click",()=>{if(teams.length>=8)return toast("8 équipes maximum.");teams.push({name:"Équipe "+(teams.length+1)});renderTeams();saveSetup();$("#team"+(teams.length-1)).select()});
+$("#teams").addEventListener("input",e=>{const t=teams.find(x=>x.id===e.target.dataset.id);if(t){t.name=e.target.value;delete t.auto;saveTeams();pub()}});
+$("#teams").addEventListener("click",e=>{const id=e.target.dataset.del;if(id){teams=teams.filter(t=>t.id!==id);renderTeams();saveTeams();pub()}});
+$("#addTeam").addEventListener("click",()=>{if(teams.length>=10)return toast("10 équipes maximum.");const t={id:uid(6),name:"Équipe "+(teams.length+1)};teams.push(t);renderTeams();saveTeams();pub();$("#team_"+t.id).select()});
 
-function customTheme(){
+function customSongs(){
   const items=$("#custom").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
     const m=l.split(/\s+[-–—]\s+/); return m.length>1?[m[0],m.slice(1).join(" - ")]:[l,"",undefined,l];
   });
   return {id:"custom",name:"Ma liste",kind:"song",items};
 }
-const allThemes = () => [...THEMES, customTheme()];
+function customQuotes(){
+  const items=$("#customQ").value.split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{
+    const [film,url=""]=l.split("|").map(x=>x.trim());
+    const id=(url.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[])[1];
+    const t=(url.match(/[?&#](?:t|start)=(\d+)/)||[])[1];
+    return id?["",film,"",id,t||0]:null;
+  }).filter(Boolean);
+  return {id:"myq",name:"Mes répliques",kind:"quote",items};
+}
+const allThemes = () => [...THEMES, customSongs(), customQuotes()];
 const setup = LS.get("bt_setup",{themes:["facile","noel","repliques"]});
 function renderThemes(){
-  $("#themes").innerHTML = allThemes().map(t=>`<label class="chip"><input type="checkbox" value="${t.id}" ${setup.themes?.includes(t.id)?"checked":""}><span>${esc(t.name)} <small>${t.items.length}</small></span></label>`).join("");
+  const sel=new Set(document.querySelectorAll("#themes input").length?[...document.querySelectorAll("#themes input:checked")].map(x=>x.value):setup.themes||[]);
+  $("#themes").innerHTML = allThemes().map(t=>`<label class="chip"><input type="checkbox" value="${t.id}" ${sel.has(t.id)?"checked":""}><span>${esc(t.name)} <small>${t.items.length}</small></span></label>`).join("");
 }
 function saveSetup(){
-  LS.set("bt_teams",teams);
-  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,custom:$("#custom").value});
+  saveTeams();
+  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,custom:$("#custom").value,customQ:$("#customQ").value});
+  LS.set("bt_ytkey",$("#ytKey").value.trim());
 }
 if(setup.n) $("#nRounds").value=setup.n;
 if(setup.dur) $("#dur").value=setup.dur;
 if(setup.startAt) $("#startAt").value=setup.startAt;
 if(setup.custom) $("#custom").value=setup.custom;
-$("#custom").addEventListener("input",()=>{const keep=[...document.querySelectorAll("#themes input:checked")].map(x=>x.value);setup.themes=keep;renderThemes();saveSetup()});
+if(setup.customQ) $("#customQ").value=setup.customQ;
+$("#ytKey").value = LS.get("bt_ytkey","");
+for(const id of ["#custom","#customQ"]) $(id).addEventListener("input",()=>{renderThemes();saveSetup()});
 document.addEventListener("change",e=>{if(e.target.closest("#vSetup"))saveSetup()});
 $("#device").addEventListener("change",e=>{devSel=e.target.value;LS.set("bt_dev",devSel)});
 $("#btnDevices").addEventListener("click",()=>{if(!tok)return toast("Connecte-toi d'abord à Spotify.");fillDevices()});
 $("#btnLogin").addEventListener("click",login);
-$("#cid").addEventListener("input",e=>{const m=e.target.value.match(/[0-9a-f]{32}/i);if(m){cid=m[0].toLowerCase();LS.set("bt_cid",cid)}});
 $("#btnLogout").addEventListener("click",logout);
+$("#cid").addEventListener("input",e=>{const m=e.target.value.match(/[0-9a-f]{32}/i);if(m){cid=m[0].toLowerCase();LS.set("bt_cid",cid)}});
 $("#copyRedir").addEventListener("click",()=>{navigator.clipboard?.writeText(REDIRECT).then(()=>toast("Adresse copiée !"),()=>toast("Copie impossible : sélectionne l'adresse à la main."))});
+
+/* ---------- Salle de jeu : buzzers sur téléphone (MQTT) ---------- */
+const room = {code:LS.get("bt_room",null), b:LS.get("bt_roomb",0), client:null, players:{}, mode:LS.get("bt_bmode","equipes"), on:false, connecting:false};
+document.querySelectorAll('input[name="bmode"]').forEach(x=>{x.checked=x.value===room.mode});
+document.querySelectorAll('input[name="bmode"]').forEach(x=>x.addEventListener("change",()=>{room.mode=x.value;LS.set("bt_bmode",room.mode);pub();renderRoom()}));
+const joinUrl = () => BASE+"?join="+room.code+"&b="+room.b;
+function connectBroker(i){
+  return new Promise((ok,ko)=>{
+    const c = mqtt.connect(BROKERS[i],{clientId:"h_"+room.code+"_"+uid(4),reconnectPeriod:2000,connectTimeout:8000,clean:true,keepalive:30});
+    let done=false;
+    const fail = () => {if(done)return;done=true;try{c.end(true)}catch(e){};ko()};
+    const timer=setTimeout(fail,9000);
+    c.once("connect",()=>{if(done)return;done=true;clearTimeout(timer);ok(c)});
+  });
+}
+async function openRoom(fresh){
+  if(room.connecting) return;
+  if(fresh || !room.code){room.code=uid(6);LS.set("bt_room",room.code);room.players={}}
+  room.connecting=true; $("#roomBox").hidden=false; $("#roomStatus").textContent="Connexion au relais de buzz…";
+  try{await Promise.all([loadScript(MQTT_JS),loadScript(QR_JS)])}catch(e){room.connecting=false;$("#roomStatus").textContent="Impossible de charger le module de buzz.";return}
+  if(room.client){try{room.client.end(true)}catch(e){};room.client=null}
+  const order=[room.b,...BROKERS.keys()].filter((v,i,a)=>a.indexOf(v)===i&&v<BROKERS.length);
+  for(const i of order){
+    try{room.client=await connectBroker(i);room.b=i;LS.set("bt_roomb",i);break}catch(e){}
+  }
+  room.connecting=false;
+  if(!room.client){$("#roomStatus").textContent="Relais de buzz injoignable. Réessaie dans un instant.";return}
+  room.on=true;
+  const T="btnoel/"+room.code;
+  room.client.subscribe(T+"/p");
+  room.client.on("message",(topic,msg)=>{let m;try{m=JSON.parse(msg.toString())}catch(e){return}onPlayerMsg(m)});
+  room.client.on("connect",()=>{room.client.subscribe(T+"/p");pub();renderRoom()});
+  room.client.on("offline",renderRoom);
+  const qr=qrcode(0,"M"); qr.addData(joinUrl()); qr.make();
+  const img=qr.createDataURL(8,2);
+  $("#qrImg").src=img; $("#qrBig").src=img;
+  $("#joinUrl").textContent=joinUrl(); $("#joinUrl2").textContent=joinUrl();
+  $("#btnRoom").textContent="QR code affiché"; $("#btnRoomNew").hidden=false;
+  pub(); renderRoom();
+}
+function onPlayerMsg(m){
+  if(!m || typeof m.pid!=="string" || m.pid.length>40) return;
+  const name=String(m.name||"?").slice(0,20);
+  if(m.t==="hello"){
+    const p=room.players[m.pid], changed=!p||p.name!==name||p.team!==m.team;
+    room.players[m.pid]={name,team:m.team,seen:Date.now()};
+    if(room.mode==="solo") ensureSoloTeam(m.pid,name);
+    if(changed){renderRoom();pub()}
+  } else if(m.t==="buzz"){
+    if(!inGame() || m.r!==G.i) return;
+    if(room.players[m.pid]) room.players[m.pid].seen=Date.now();
+    const tid = room.mode==="solo" ? m.pid : (room.players[m.pid]?.team || m.team);
+    const idx = G.teams.findIndex(t=>t.id===tid);
+    if(idx>=0) handleBuzz(idx, room.players[m.pid]?.name||name, m.pid);
+  }
+}
+function ensureSoloTeam(pid,name){
+  let changed=false;
+  if(teams.some(t=>t.auto)){teams=teams.filter(t=>!t.auto);changed=true}
+  const t=teams.find(x=>x.id===pid);
+  if(!t){teams.push({id:pid,name});changed=true} else if(t.name!==name){t.name=name;changed=true}
+  if(changed){saveTeams();renderTeams()}
+  if(inGame()){
+    const g=G.teams.find(x=>x.id===pid);
+    if(!g){G.teams.push({id:pid,name,color:COLORS[G.teams.length%COLORS.length],score:0});save();ui()}
+    else if(g.name!==name){g.name=name;save();ui()}
+  }
+}
+function renderRoom(){
+  const list=Object.entries(room.players), now=Date.now();
+  const tl=currentTeams();
+  const html=list.length?list.map(([pid,p])=>{const tid=room.mode==="solo"?pid:p.team;const i=tl.findIndex(t=>t.id===tid);const col=i>=0?(tl[i].color||COLORS[i%COLORS.length]):"#555";return `<span style="background:${col}" class="${now-p.seen>45000?"off":""}">${esc(p.name)}</span>`}).join(""):`<span style="background:#555">Personne n'a encore rejoint</span>`;
+  $("#players").innerHTML=html; $("#players2").innerHTML=html;
+  $("#roomStatus").textContent = room.client?.connected ? `Salle ${room.code.toUpperCase()} ouverte · ${list.length} joueur${list.length>1?"s":""}` : "Reconnexion au relais…";
+  $("#btnQr").hidden=!room.on;
+}
+setInterval(()=>{if(room.on)renderRoom()},20000);
+const currentTeams = () => inGame() ? G.teams : teams.map((t,i)=>({...t,color:COLORS[i%COLORS.length],score:0}));
+function pub(){
+  if(!room.on || !room.client?.connected) return;
+  const tl=currentTeams().map(t=>({id:t.id,name:t.name,color:t.color,score:t.score||0}));
+  const playing=inGame();
+  const S={mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
+    round:playing?{i:G.i,n:G.rounds.length,open:roundOpen(),first:G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.buzz.team}:null,locked:G.locked||[]}:{i:-1,open:false,locked:[]}};
+  if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
+  room.client.publish("btnoel/"+room.code+"/s",JSON.stringify(S),{retain:true,qos:0});
+}
+$("#btnRoom").addEventListener("click",()=>openRoom(false));
+$("#btnRoomNew").addEventListener("click",()=>openRoom(true));
+$("#btnQr").addEventListener("click",()=>{$("#qrModal").hidden=false;renderRoom()});
+$("#qrClose").addEventListener("click",()=>{$("#qrModal").hidden=true});
+$("#qrModal").addEventListener("click",e=>{if(e.target.id==="qrModal")$("#qrModal").hidden=true});
+
+/* ---------- Son du buzzer ---------- */
+let ac=null;
+function beep(){
+  try{
+    ac ||= new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+    o.type="square"; o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(660,t+0.12);
+    g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.36);
+  }catch(e){}
+}
 
 /* ---------- Partie ---------- */
 let G = LS.get("bt_game",null);
 const save = () => LS.set("bt_game",G);
 const cur = () => G.rounds[G.i];
+const inGame = () => !!(G && G.phase!=="over" && !$("#vGame").hidden);
 let tick=null;
+const stopTick = () => {clearInterval(tick);tick=null};
+function roundOpen(){
+  if(!inGame() || G.buzz) return false;
+  const r=cur();
+  if(G.phase==="playing"||G.phase==="stopped") return true;
+  return G.phase==="ready" && r.kind==="quote" && !r.yt && $("#loading").hidden;
+}
 
 async function startGame(){
   saveSetup();
+  try{ac ||= new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   const sel=[...document.querySelectorAll("#themes input:checked")].map(x=>x.value);
   if(!sel.length) return toast("Choisis au moins un thème.");
   const themes=allThemes().filter(t=>sel.includes(t.id)&&t.items.length);
-  if(!themes.length) return toast("Ta liste perso est vide.");
+  if(!themes.length) return toast("Les thèmes choisis sont vides.");
+  if(!teams.length) return toast("Ajoute au moins une équipe (ou fais scanner le QR code).");
   const needSpotify=themes.some(t=>t.kind==="song");
-  if(needSpotify && !tok) return toast("Connecte Spotify, ou garde seulement les « Répliques de films ».");
+  if(needSpotify && !tok) return toast("Connecte Spotify, ou garde seulement des thèmes de répliques.");
   if(needSpotify && !deviceId()) return toast("Choisis où la musique doit sortir.");
   const n=+$("#nRounds").value;
   const played=new Set(LS.get("bt_played",[]));
-  const pool=[]; themes.forEach(t=>t.items.forEach(it=>pool.push({th:t.name,kind:t.kind,it,key:t.id+":"+norm(it[0])})));
+  const pool=[]; themes.forEach(t=>t.items.forEach(it=>pool.push({th:t.name,kind:t.kind,it,key:t.id+":"+norm(it[0]||it[3])})));
   const fresh=shuffle(pool.filter(p=>!played.has(p.key))).concat(shuffle(pool.filter(p=>played.has(p.key))));
-  G={teams:teams.map((t,i)=>({name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
+  G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
      rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready"};
-  show("game"); loadRound();
-}
-function show(v){
-  $("#vSetup").hidden=v!=="setup"; $("#vGame").hidden=v!=="game"; $("#vEnd").hidden=v!=="end";
-  window.scrollTo({top:0});
-  if(v==="setup") $("#btnResume").hidden=!(G && G.i<G.rounds.length && G.phase!=="over");
+  if(themes.some(t=>t.kind==="quote") && (ytKey()||themes.some(t=>t.id==="myq"))) ytInit().catch(()=>{});
+  show("vGame"); loadRound();
 }
 async function loadRound(){
-  stopTick(); G.phase="ready"; save();
-  const r=cur(); ui();
-  if(r.kind==="song" && !r.track){
-    $("#loading").hidden=false; $("#discBox").hidden=true;
-    let tr=null; try{tr=await resolve(r)}catch(e){if(e.status===401){toast("Reconnecte-toi à Spotify.");}}
+  stopTick(); try{speechSynthesis.cancel()}catch(e){}
+  Object.assign(G,{phase:"ready",buzz:null,locked:[],started:false,left:0}); save();
+  const r=cur();
+  $("#loading").hidden=false; ui();
+  let ok=true;
+  if(r.kind==="song"){
+    let tr=null; try{tr=await resolveSong(r)}catch(e){if(e.status===401)toast("Reconnecte-toi à Spotify.")}
     if(!tr){
       if(G.spare.length){toast("« "+r.it[0]+" » introuvable sur Spotify : on passe à un autre.");G.rounds[G.i]=G.spare.shift();return loadRound()}
-      toast("Morceau introuvable sur Spotify."); 
+      toast("Morceau introuvable sur Spotify."); ok=false;
     }
-    $("#loading").hidden=true;
+    if(tr && r.pos==null) r.pos=clipStart(tr);
+  } else {
+    await resolveQuote(r);
+    if(!r.yt && !r.it[0]){ if(G.spare.length){G.rounds[G.i]=G.spare.shift();return loadRound()} }
   }
-  if(r.track && r.pos==null) r.pos=clipStart(r.track);
-  save(); ui();
-  const nx=G.rounds[G.i+1]; if(nx && nx.kind==="song") resolve(nx).then(()=>save()).catch(()=>{});
+  $("#loading").hidden=true;
+  save(); ui(); pub();
+  const nx=G.rounds[G.i+1];
+  if(nx) (nx.kind==="song"?resolveSong(nx):resolveQuote(nx)).then(()=>save()).catch(()=>{});
 }
 function setRing(f){$("#ringFg").style.strokeDashoffset=String(289*(1-f))}
-function stopTick(){clearInterval(tick);tick=null}
 async function playClip(){
-  const r=cur(); if(!r.track) return;
-  if(devSel==="sdk" && player) player.activateElement?.().catch?.(()=>{});
+  const r=cur(); if(!isMedia(r)) return;
+  activateSdk();
   $("#btnPlay").disabled=true;
-  const ok=await playAt(r.track.uri,r.pos);
+  const ok=await mediaPlay(r);
   $("#btnPlay").disabled=false;
   if(!ok) return;
-  G.phase="playing"; ui();
-  const total=G.dur*1000, end=Date.now()+total;
-  stopTick();
-  const step=()=>{const left=Math.max(0,end-Date.now());setRing(left/total);$("#timer").textContent=Math.ceil(left/1000);if(left<=0)stopClip()};
-  step(); tick=setInterval(step,100);
+  G.started=true; countdown(clipMs(r));
 }
-function stopClip(){
-  stopTick(); pausePlayback();
-  if(G.phase==="playing"){G.phase="stopped";setRing(0);$("#timer").textContent="?"}
-  else if(G.phase==="listening"){G.phase="revealed"}
-  ui();
+function countdown(ms){
+  stopTick(); G.phase="playing";
+  const total=clipMs(cur()), end=Date.now()+ms;
+  const step=()=>{G.left=Math.max(0,end-Date.now());setRing(G.left/total);$("#timer").textContent=Math.ceil(G.left/1000);if(G.left<=0)endClip()};
+  step(); tick=setInterval(step,100); ui(); pub();
+}
+function endClip(){
+  stopTick(); mediaPause(cur());
+  G.phase="stopped"; G.left=0; setRing(0); $("#timer").textContent="?"; ui(); pub();
+}
+function handleBuzz(idx,name,pid){
+  if(!roundOpen()) return;
+  const team=G.teams[idx]; if(!team || G.locked.includes(team.id)) return;
+  const prev=G.phase;
+  if(prev==="playing"){stopTick();mediaPause(cur())}
+  try{speechSynthesis.cancel()}catch(e){}
+  G.buzz={pid,name,team:team.id,idx,prev,left:G.left||0};
+  G.phase="buzzed"; beep(); save(); ui(); pub();
+}
+function buzzGood(pts){const b=G.buzz;if(!b)return;award(b.idx,pts);reveal()}
+async function buzzBad(){
+  const b=G.buzz; if(!b) return;
+  G.locked.push(b.team); G.buzz=null;
+  if(G.teams.every(t=>G.locked.includes(t.id))) toast("Toutes les équipes se sont trompées : révèle la réponse !");
+  if(b.prev==="playing" && b.left>400){
+    G.phase="stopped"; ui(); pub();
+    if(await mediaResume(cur())) countdown(b.left);
+  } else {G.phase=b.prev; ui(); pub()}
 }
 async function reveal(){
-  const r=cur(); stopTick();
+  const r=cur(); stopTick(); try{speechSynthesis.cancel()}catch(e){}
   const wasPlaying=G.phase==="playing";
-  G.phase="revealed";
-  const played=LS.get("bt_played",[]); if(!played.includes(r.key)){played.push(r.key);LS.set("bt_played",played.slice(-500))}
-  save(); ui();
-  if(r.kind==="song" && r.track){
-    if(devSel==="sdk" && player) player.activateElement?.().catch?.(()=>{});
-    const ok = wasPlaying ? true : await playAt(r.track.uri,r.pos);
-    if(ok){G.phase="listening";ui()}
-  }
+  G.buzz=null; G.phase="revealed";
+  const played=LS.get("bt_played",[]); if(!played.includes(r.key)){played.push(r.key);LS.set("bt_played",played.slice(-800))}
+  save(); ui(); pub();
+  if(!isMedia(r)) return;
+  activateSdk();
+  let ok;
+  if(r.kind==="quote") ok=await mediaPlay(r);
+  else if(wasPlaying) ok=true;
+  else if(G.started) ok=await mediaResume(r);
+  else ok=await mediaPlay(r);
+  if(ok && G.phase==="revealed"){G.phase="listening";ui()}
 }
 function next(){
-  if(G.phase==="playing"||G.phase==="listening") pausePlayback();
-  try{speechSynthesis.cancel()}catch(e){}
+  stopTick(); mediaPause(cur());
   if(G.i+1>=G.rounds.length) return endGame();
   G.i++; loadRound();
 }
 function endGame(){
-  stopTick(); if(G.phase==="playing"||G.phase==="listening") pausePlayback();
+  stopTick(); mediaPause(cur()); try{speechSynthesis.cancel()}catch(e){}
   G.phase="over"; save();
-  const ranked=G.teams.map(t=>t).sort((a,b)=>b.score-a.score);
-  const top=ranked[0].score, winners=ranked.filter(t=>t.score===top);
+  const ranked=G.teams.slice().sort((a,b)=>b.score-a.score);
+  const top=ranked[0]?.score||0, winners=ranked.filter(t=>t.score===top);
   $("#winner").textContent = G.teams.length===1 ? `${top} point${top>1?"s":""} !` : winners.length>1 ? "Égalité au sommet !" : `Bravo ${ranked[0].name} !`;
   const max=Math.max(1,top);
   $("#ranking").innerHTML = ranked.map((t,i)=>`<div class="rk"><span class="p">${i+1}</span><div class="bar" style="width:${Math.max(30,t.score/max*100)}%;background:${t.color}">${esc(t.name)}</div><span class="v">${t.score}</span></div>`).join("");
-  show("end");
+  show("vEnd"); pub();
 }
 function speak(){
-  const r=cur(); if(r.kind!=="quote") return;
+  const r=cur(); if(r.kind!=="quote"||!r.it[0]) return;
   if(!("speechSynthesis" in window)) return toast("Pas de voix sur cet appareil : lisez-la à voix haute !");
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(r.it[0]); u.lang=r.it[2]==="en"?"en-US":"fr-FR"; u.rate=.95;
@@ -653,23 +926,26 @@ function speak(){
   speechSynthesis.speak(u);
 }
 function award(i,pts){
-  G.teams[i].score=Math.max(0,G.teams[i].score+pts); save(); renderBoard();
+  const t=G.teams[i]; if(!t) return;
+  t.score=Math.max(0,t.score+pts); save(); renderBoard(); pub();
   const el=document.querySelector(`#board .sc[data-i="${i}"]`); if(el){el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),300)}
 }
 function renderBoard(){
-  $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc" data-i="${i}" style="background:${t.color}"><span class="n">${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
+  $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc${G.locked?.includes(t.id)?" lock":""}" data-i="${i}" style="background:${t.color}"><span class="n">${i<9?(i+1)+". ":""}${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
 }
 function ui(){
-  if(!G) return;
-  const r=cur(), song=r.kind==="song", ph=G.phase;
+  if(!G || !G.rounds?.length) return;
+  const r=cur(), song=r.kind==="song", ph=G.phase, media=isMedia(r), vid=!song&&!!r.yt;
+  const revealed=ph==="revealed"||ph==="listening", loading=!$("#loading").hidden;
   $("#roundLbl").textContent=`Manche ${G.i+1} / ${G.rounds.length}`;
   $("#themeLbl").textContent=r.th;
-  const revealed=ph==="revealed"||ph==="listening";
-  $("#discBox").hidden=!song||revealed||!$("#loading").hidden;
-  $("#quoteBox").hidden=song;
+  const st=$("#stage"); st.classList.toggle("hasyt",vid); st.classList.toggle("vid",vid&&revealed);
+  $("#discBox").hidden=loading||!media||revealed;
+  $("#quoteBox").hidden=loading||song||vid||revealed&&!r.it[0];
   $("#quote").textContent=song?"":r.it[0];
+  $("#btnSpeak").hidden=revealed;
   $("#disc").classList.toggle("spin",ph==="playing"||ph==="listening");
-  if(ph==="ready"){setRing(1);$("#timer").textContent=G.dur}
+  if(ph==="ready"){setRing(1);$("#timer").textContent=Math.round(clipMs(r)/1000)}
   $("#reveal").hidden=!revealed;
   if(revealed){
     if(song){
@@ -678,14 +954,20 @@ function ui(){
       $("#ansSub").textContent=tr?(ans?tr.name+" — ":"")+tr.artists:(r.it[1]||"");
       $("#cover").hidden=!tr?.img; if(tr?.img) $("#cover").src=tr.img;
     }else{
-      $("#ansMain").textContent=r.it[1]; $("#ansSub").textContent=""; $("#cover").hidden=true;
+      $("#ansMain").textContent=r.it[1]; $("#ansSub").textContent=vid&&r.it[0]?"« "+r.it[0]+" »":""; $("#cover").hidden=true;
     }
   }
+  const bz=$("#buzzBanner"); bz.hidden=ph!=="buzzed";
+  if(ph==="buzzed"&&G.buzz){
+    const t=G.teams[G.buzz.idx]; bz.style.background=t?.color||"#d7263d";
+    $("#buzzWho").textContent=G.buzz.name+" a buzzé !";
+    $("#buzzTeam").textContent=room.mode==="solo"||G.buzz.name===t?.name?"":t?.name||"";
+    $("#bGood2").hidden=!song;
+  }
   const bp=$("#btnPlay");
-  bp.hidden=!song||!r.track;
-  bp.textContent= ph==="playing"?"Stop !": ph==="listening"?"Couper la musique": ph==="revealed"?"Écouter la suite": ph==="stopped"?"Reprendre l'extrait":"Jouer l'extrait";
-  $("#btnReplay").hidden=!song||!r.track||ph!=="stopped";
-  $("#btnReveal").hidden=revealed;
+  bp.hidden=!media||ph==="buzzed"||loading;
+  bp.textContent= ph==="playing"?"Stop !": ph==="listening"?(vid?"Couper la vidéo":"Couper la musique"): ph==="revealed"?(vid?"Revoir la scène":"Écouter la suite"): ph==="stopped"?"Rejouer l'extrait":"Jouer l'extrait";
+  $("#btnReveal").hidden=revealed||loading;
   $("#btnNext").textContent=G.i+1>=G.rounds.length?"Voir le classement":"Manche suivante";
   $("#btnNext").className=revealed?"main":"";
   $("#award").hidden=!revealed;
@@ -693,37 +975,44 @@ function ui(){
   renderBoard();
 }
 $("#btnPlay").addEventListener("click",()=>{
-  const ph=G.phase;
-  if(ph==="playing"||ph==="listening") return stopClip();
-  if(ph==="revealed"){if(devSel==="sdk"&&player)player.activateElement?.().catch?.(()=>{});resume().then(ok=>{if(ok){G.phase="listening";ui()}});return}
-  playClip();
+  const ph=G.phase, r=cur();
+  if(ph==="playing") return endClip();
+  if(ph==="listening"){mediaPause(r);G.phase="revealed";return ui()}
+  if(ph==="revealed"){activateSdk();(r.kind==="quote"?mediaPlay(r):mediaResume(r)).then(ok=>{if(ok){G.phase="listening";ui()}});return}
+  if(ph==="ready"||ph==="stopped") playClip();
 });
-$("#btnReplay").addEventListener("click",playClip);
 $("#btnReveal").addEventListener("click",reveal);
 $("#btnNext").addEventListener("click",next);
 $("#btnSpeak").addEventListener("click",speak);
 $("#btnEnd").addEventListener("click",endGame);
+$("#bGood1").addEventListener("click",()=>buzzGood(1));
+$("#bGood2").addEventListener("click",()=>buzzGood(2));
+$("#bBad").addEventListener("click",buzzBad);
 $("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)award(+b.dataset.aw,+b.dataset.p)});
 $("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)award(+b.dataset.adj,+b.dataset.p)});
 $("#btnStart").addEventListener("click",startGame);
-$("#btnResume").addEventListener("click",()=>{show("game");loadRound()});
+$("#btnResume").addEventListener("click",()=>{show("vGame");loadRound()});
 $("#btnAgain").addEventListener("click",startGame);
-$("#btnBack").addEventListener("click",()=>show("setup"));
+$("#btnBack").addEventListener("click",()=>{show("vSetup");renderTeams();setupResume();pub()});
+const setupResume = () => {$("#btnResume").hidden=!(G && G.rounds?.length && G.i<G.rounds.length && G.phase!=="over")};
 document.addEventListener("keydown",e=>{
-  if($("#vGame").hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat) return;
+  if($("#vGame").hidden||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.repeat||e.ctrlKey||e.metaKey||e.altKey) return;
   const k=e.key.toLowerCase();
-  if(k===" "){e.preventDefault(); if(cur().kind==="quote") speak(); else if(!$("#btnPlay").hidden) $("#btnPlay").click()}
+  if(k===" "){e.preventDefault(); if(!$("#btnPlay").hidden) $("#btnPlay").click(); else if(cur().kind==="quote") speak()}
   else if(k==="r"&&!$("#btnReveal").hidden) reveal();
   else if(k==="n") next();
+  else if(/^[1-9]$/.test(k)){const i=+k-1;if(G.teams[i])handleBuzz(i,G.teams[i].name,"clavier")}
 });
 
 /* ---------- Démarrage ---------- */
-renderTeams(); renderThemes();
+renderTeams(); renderThemes(); setupResume();
 (async()=>{
   await handleRedirect();
   renderSp(); fillDevices(); loadSdk();
-  show("setup");
+  if(LS.get("bt_roomauto",false)) openRoom(false);
 })();
+$("#btnRoom").addEventListener("click",()=>LS.set("bt_roomauto",true));
+}
 }
 </script>
 </body>
