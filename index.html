@@ -154,7 +154,7 @@ ol li{margin:4px 0}
       <div id="roomBox" hidden>
         <div class="qr"><img id="qrImg" alt="QR code pour rejoindre la partie"><div><p class="mut" style="margin:0">ou sur le téléphone :</p><code id="joinUrl"></code><p id="roomStatus" class="mut"></p></div></div>
         <div id="players" class="plist"></div>
-        <div class="row" style="margin-top:14px"><button id="btnTv" type="button">Ouvrir l'écran TV</button></div>
+        <div class="row" style="margin-top:14px"><button id="btnTv" type="button">Ouvrir l'écran TV</button><button id="btnRemote" type="button">Télécommande (tablette)</button></div>
         <p class="mut">Scores en direct, compte à rebours, buzz et réponses en grand : diffuse cet onglet sur le Chromecast, ou ouvre <code id="tvUrl"></code> dans le navigateur de la télé.</p>
       </div>
     </div>
@@ -439,9 +439,72 @@ body.tvmode main{max-width:none;padding:24px 32px}
 #tvYtWrap.show{position:relative;opacity:1;z-index:1;width:min(100%,1100px);height:auto;aspect-ratio:16/9;margin:18px auto 0;border-radius:24px;overflow:hidden}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
 #toast.on{transform:translate(-50%,0)}
-#qrModal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
-#qrModal .card{background:var(--bg);max-width:560px;width:100%;text-align:center}
-#qrModal img{width:min(80vw,360px);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;image-rendering:pixelated}
+#rmModal,#qrModal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
+#rmModal .card,#qrModal .card{background:var(--bg);max-width:560px;width:100%;text-align:center}
+#rmModal img,#qrModal img{width:min(80vw,360px);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;image-rendering:pixelated}
+</style>
+<section id="vRemote" hidden>
+  <div class="rhead"><h2 id="rRound">Télécommande</h2><span id="rTheme" class="tag" hidden></span></div>
+  <p id="rConn" class="mut">Connexion à la partie…</p>
+  <div id="rSetup" class="card" hidden>
+    <h3>Nouvelle partie</h3>
+    <p class="mut">Coche les thèmes, puis lance : la partie démarre sur le PC et la télé.</p>
+    <div id="rThemes" class="chips"></div>
+    <label for="rN">Nombre de manches</label>
+    <select id="rN"><option>10</option><option>15</option><option>20</option><option>30</option><option>40</option><option>50</option></select>
+    <div class="start"><button id="rStart" class="main" type="button">Lancer la partie</button></div>
+    <h3 style="margin-top:18px">Joueurs connectés</h3>
+    <div id="rPlayers" class="plist"></div>
+  </div>
+  <div id="rGame" hidden>
+    <div class="card ransbox">
+      <div class="row" style="justify-content:space-between"><b>Réponse (toi seul la vois)</b><button id="rAnsToggle" type="button">Afficher</button></div>
+      <div id="rAns" hidden><h3 id="rAnsMain"></h3><p id="rAnsSub"></p></div>
+      <p id="rPhase" class="mut" style="margin:8px 0 0"></p>
+    </div>
+    <div id="rBuzz" hidden>
+      <div id="rBuzzAv"></div>
+      <h3 id="rBuzzWho"></h3><p id="rBuzzTeam"></p>
+      <div id="rBuzzT" class="bztime"></div>
+      <div id="rBzBtns" class="row"></div>
+    </div>
+    <div class="rctrls">
+      <button id="rPlay" class="main" type="button">Jouer l'extrait</button>
+      <button id="rReveal" class="gold" type="button">Révéler la réponse</button>
+      <button id="rNext" type="button">Manche suivante</button>
+    </div>
+    <div id="rAward"></div>
+    <div id="rBoard"></div>
+    <div class="row" style="margin-top:14px">
+      <button id="rSpeak" type="button" hidden>Lire la réplique</button>
+      <button id="rAuto" type="button">Lecture auto : non</button>
+      <button id="rEnd" type="button">Terminer la partie</button>
+    </div>
+  </div>
+  <div id="rEndBox" class="card" hidden>
+    <h3>Partie terminée</h3>
+    <div id="rFinal"></div>
+    <div class="start"><button id="rAgain" class="main" type="button">Rejouer avec les mêmes thèmes</button><button id="rBack" type="button">Changer de thèmes</button></div>
+  </div>
+</section>
+<style>
+#vRemote{max-width:760px;margin:0 auto}
+.rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.rhead h2{font-size:clamp(28px,6vw,40px)}
+.ransbox{margin-bottom:14px}
+#rAnsMain{font-size:28px;color:var(--gold);margin-top:8px}
+#rAnsSub{margin:4px 0 0;font-weight:700}
+#rBuzz{border-radius:24px;padding:18px;text-align:center;color:#fff;margin-bottom:14px;animation:pop .25s ease-out}
+#rBuzz h3{font-size:clamp(28px,6vw,44px)}
+#rBuzz p{margin:4px 0 10px;font-weight:700}
+#rBzBtns{justify-content:center}
+#rBzBtns button{min-height:58px;font-size:18px;color:#fff;background:#1b7f4b;border-color:#1b7f4b}
+#rBzBtns button.ko{background:#111;border-color:#111}
+.rctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin-bottom:14px}
+.rctrls button{min-height:72px;font-size:20px}
+#rAward{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:12px}
+#rBoard{display:grid;gap:10px}
+#rFinal .sc{margin:8px 0}
 </style>
 <div id="tvAudio" hidden><div class="card"><h2>Son sur la télé</h2><p>Clique une fois ici avant de diffuser cet onglet : la musique, les extraits de films et le buzz sortiront de cet onglet, donc de la télé.</p><button id="tvAudioBtn" class="main" type="button" disabled>Préparation du son…</button><p class="mut"><a href="#" id="tvAudioSkip">Non merci, le son reste sur le PC</a></p></div></div>
 <section id="vTv" hidden>
@@ -462,6 +525,15 @@ body.tvmode main{max-width:none;padding:24px 32px}
     <div id="tvSmallQr" hidden><img id="tvQrSmall" alt="QR code pour rejoindre"><p>Un retardataire ?<br>Scanne pour jouer</p></div>
   </div>
 </section>
+<div id="rmModal" hidden>
+  <div class="card">
+    <h2>Télécommande</h2>
+    <p>Scanne ce QR code avec l'appareil photo de la tablette pour piloter la partie depuis la tablette.</p>
+    <img id="rmQr" alt="QR code de la télécommande">
+    <p class="warn">Ne le montre pas aux joueurs : il donne accès aux réponses et aux commandes.</p>
+    <div class="start" style="justify-content:center"><button id="rmClose" class="main" type="button">Fermer</button></div>
+  </div>
+</div>
 <div id="qrModal" hidden>
   <div class="card">
     <h2>Scannez pour jouer</h2>
@@ -495,7 +567,18 @@ const uid = (n=8) => Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>"ab
 const loaded = {};
 function loadScript(src){return loaded[src] ||= new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];ko(new Error("load"))};document.head.appendChild(s)})}
 let toastT;
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500)}
+let toastHook=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500);try{toastHook?.(msg)}catch(e){}}
+/* Minuteries dans un worker : elles continuent même si l'onglet de l'animateur passe en arrière-plan */
+const every = (()=>{
+  let w=null, n=0; const fns={};
+  try{w=new Worker(URL.createObjectURL(new Blob(["const t={};onmessage=e=>{const d=e.data;if(d.s)t[d.id]=setInterval(()=>postMessage(d.id),d.ms);else{clearInterval(t[d.id]);delete t[d.id]}}"],{type:"text/javascript"})));w.onmessage=e=>fns[e.data]?.()}catch(e){w=null}
+  return (ms,fn)=>{
+    if(!w){const iv=setInterval(fn,ms);return ()=>clearInterval(iv)}
+    const id=++n; fns[id]=fn; w.postMessage({s:1,id,ms});
+    return ()=>{delete fns[id];w.postMessage({s:0,id})};
+  };
+})();
 $("#snow").innerHTML = Array.from({length:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></i>`}).join("");
 /* ---------- Chiffrement de bout en bout (clé dans le # du QR code, jamais envoyée au relais) ---------- */
 const b64uEnc = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -525,10 +608,11 @@ function avHTML(img,name,color,cls){
   return okImg(img) ? `<img class="av ${cls}" src="${img}" alt="${esc(name||"")}">`
     : `<span class="av avi ${cls}" style="background:${esc(color||"#555")}">${esc(String(name||"?").trim().charAt(0).toUpperCase()||"?")}</span>`;
 }
-function show(v){for(const id of ["vSetup","vGame","vEnd","vPlayer","vTv"]) $("#"+id).hidden = id!==v; window.scrollTo({top:0})}
+function show(v){for(const id of ["vSetup","vGame","vEnd","vPlayer","vTv","vRemote"]) $("#"+id).hidden = id!==v; window.scrollTo({top:0})}
 const params = new URLSearchParams(location.search);
 const JOIN = (params.get("join")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
 const TVC = (params.get("tv")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
+const RMC = (params.get("remote")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
 const BASE = location.origin + location.pathname;
 
 /* ================= MODE JOUEUR (téléphone) ================= */
@@ -787,6 +871,106 @@ else if(TVC){
     const c=$("#tvClipT"); if(c) c.textContent = r.phase==="playing" ? Math.max(0,Math.ceil((r.clipLeft-el)/1000)) : r.phase==="stopped" ? "?" : "";
   }
   setInterval(tick,250);
+}
+
+/* ================= MODE TÉLÉCOMMANDE (tablette) ================= */
+else if(RMC){
+  show("vRemote");
+  $("#spStatus").textContent = "Télécommande · partie " + RMC.toUpperCase();
+  const hp=new URLSearchParams(location.hash.slice(1)), ks=hp.get("k")||"", rs=hp.get("r")||"";
+  const bi = Math.min(BROKERS.length-1, Math.max(0, +(params.get("b")||0)));
+  const T = "btnoel/" + RMC;
+  const av = {};
+  let S=null, R=null, key=null, rkey=null, client=null, lastS=0, lastR=0, recvR=0, ansShown=false, ansRound=-1, lastToast="", themeSel=null;
+  const setConn = t => {$("#rConn").textContent=t};
+  async function cmd(a,extra){
+    if(!client?.connected||!rkey) return toast("Pas connecté à la partie.");
+    client.publish(T+"/c", await sealMsg(rkey,{t:"cmd",a,...(extra||{})}));
+  }
+  (async()=>{
+    if(!ks||!rs) return setConn("Lien incomplet : rescanne le QR code « Télécommande » sur le PC.");
+    try{key=await importKey(ks);rkey=await importKey(rs)}catch(e){return setConn("Lien abîmé : rescanne le QR code.")}
+    try{await loadScript(MQTT_JS)}catch(e){return setConn("Impossible de charger la connexion. Recharge la page.")}
+    client = mqtt.connect(BROKERS[bi],{clientId:"r_"+RMC+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
+    client.on("connect",()=>{setConn("");client.subscribe([T+"/s",T+"/a/+",T+"/r"])});
+    client.on("reconnect",()=>setConn("Reconnexion…"));
+    client.on("offline",()=>setConn("Hors ligne : vérifie le Wi-Fi."));
+    client.on("message",async(topic,msg)=>{
+      if(topic.startsWith(T+"/a/")){
+        const id=topic.slice(T.length+3);
+        if(!msg.length){delete av[id];return render()}
+        const a=await openMsg(key,msg); if(a&&a.id===id&&okImg(a.img)){av[id]={img:a.img};render()}
+        return;
+      }
+      if(topic===T+"/r"){const r=await openMsg(rkey,msg);if(!r||r.ts<lastR)return;lastR=r.ts;R=r;recvR=Date.now();return render()}
+      const s=await openMsg(key,msg); if(!s||(s.ts&&s.ts<lastS)) return; lastS=s.ts||lastS; S=s; render();
+    });
+    setTimeout(()=>{if(!R)setConn("En attente du PC : la partie doit être ouverte sur le PC (onglet de l'animateur).")},6000);
+  })();
+  try{navigator.wakeLock?.request("screen")}catch(e){}
+  document.addEventListener("click",()=>{try{navigator.wakeLock?.request("screen")}catch(e){}},{once:true});
+  const lutOf = name => {const p=(S?.players||[]).find(x=>x.name===name);return av[p?.lutin]?.img||""};
+  function render(){
+    if(!R) return;
+    if(R.toast && R.toast.id!==lastToast){lastToast=R.toast.id; if(Date.now()-recvR<3000) toast(R.toast.msg)}
+    $("#rSetup").hidden=R.view!=="setup"; $("#rGame").hidden=R.view!=="game"; $("#rEndBox").hidden=R.view!=="end";
+    $("#rAuto").textContent="Lecture auto : "+(R.auto?"oui":"non");
+    const board = (withBtns) => R.teams.map((t,i)=>`<div class="sc" style="background:${esc(t.color)}">${(S?.players||[]).filter(p=>p.team===(S.teams||[])[i]?.id).slice(0,4).map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"avs")).join("")}<span class="n">${esc(t.name)}</span>${withBtns?`<button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button>`:""}<span class="s">${+t.score||0}</span>${withBtns?`<button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button>`:""}</div>`).join("");
+    if(R.view==="setup"){
+      $("#rRound").textContent="Télécommande"; $("#rTheme").hidden=true;
+      if(!themeSel) themeSel=new Set(R.themes.filter(t=>t.sel).map(t=>t.id));
+      $("#rThemes").innerHTML=R.themes.map(t=>`<label class="chip"><input type="checkbox" value="${esc(t.id)}" ${themeSel.has(t.id)?"checked":""}><span>${esc(t.name)} <small>${t.n}</small></span></label>`).join("");
+      if(document.activeElement!==$("#rN")) $("#rN").value=R.nRounds;
+      const ps=S?.players||[];
+      $("#rPlayers").innerHTML=ps.length?ps.map(p=>`<span style="background:#1f8a70">${avHTML(av[p.lutin]?.img,p.name,"#555","avs")}${esc(p.name)}</span>`).join(""):`<span style="background:#555">Personne n'a encore rejoint</span>`;
+    }
+    if(R.view==="game"){
+      const r=R.round||{};
+      $("#rRound").textContent=`Manche ${r.i+1} / ${r.n}`; $("#rTheme").textContent=r.theme||""; $("#rTheme").hidden=!r.theme;
+      if(ansRound!==r.i){ansRound=r.i;ansShown=false}
+      $("#rAns").hidden=!ansShown; $("#rAnsToggle").textContent=ansShown?"Masquer":"Afficher";
+      $("#rAnsMain").textContent=r.answer?.main||"Recherche de l'extrait…"; $("#rAnsSub").textContent=r.answer?.sub||"";
+      const ph={ready:"Prêt à lancer l'extrait",playing:"Extrait en cours",stopped:"Extrait terminé : on attend un buzz",buzzed:"Quelqu'un a buzzé !",revealed:"Réponse révélée",listening:"Réponse révélée, la musique continue"}[r.phase]||"";
+      const found=(r.found||[]).length?(r.found.includes("titre")?" · titre trouvé, reste l'artiste":" · artiste trouvé, reste le titre"):"";
+      $("#rPhase").textContent=ph+found;
+      const b=r.buzz;
+      $("#rBuzz").hidden=!b;
+      if(b){
+        $("#rBuzz").style.background=b.color;
+        $("#rBuzzAv").innerHTML=avHTML(lutOf(b.name),b.name,"rgba(0,0,0,.25)","bzav");
+        $("#rBuzzWho").textContent=b.name+" a buzzé !"; $("#rBuzzTeam").textContent=b.team&&b.team!==b.name?b.team:"";
+        $("#rBzBtns").innerHTML=(b.btns||[]).map(x=>`<button type="button" class="${x.bad?"ko":""}" data-bad="${x.bad?1:""}" data-p="${x.p}" data-part="${esc(x.part)}">${esc(x.l)}</button>`).join("");
+      }
+      $("#rPlay").hidden=!r.play||!!b; $("#rPlay").textContent=r.play||"";
+      $("#rReveal").hidden=!r.reveal||!!b;
+      $("#rNext").textContent=r.next||"Manche suivante";
+      $("#rSpeak").hidden=!r.speak;
+      $("#rAward").innerHTML=r.award?R.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`).join(""):"";
+      $("#rBoard").innerHTML=board(true);
+    }
+    if(R.view==="end"){$("#rRound").textContent="Classement final";$("#rTheme").hidden=true;$("#rFinal").innerHTML=board(false)}
+    tick();
+  }
+  function tick(){
+    const b=R?.round?.buzz, el=$("#rBuzzT");
+    if(!b||!b.left){el.textContent="";return}
+    el.textContent=Math.max(0,Math.ceil((b.left-(Date.now()-recvR))/1000));
+  }
+  setInterval(tick,250);
+  $("#rThemes").addEventListener("change",e=>{if(!themeSel)return;if(e.target.checked)themeSel.add(e.target.value);else themeSel.delete(e.target.value)});
+  $("#rStart").addEventListener("click",()=>{if(!themeSel?.size)return toast("Choisis au moins un thème.");cmd("start",{themes:[...themeSel],n:+$("#rN").value})});
+  $("#rAnsToggle").addEventListener("click",()=>{ansShown=!ansShown;render()});
+  $("#rPlay").addEventListener("click",()=>cmd("play"));
+  $("#rReveal").addEventListener("click",()=>cmd("reveal"));
+  $("#rNext").addEventListener("click",()=>cmd("next"));
+  $("#rSpeak").addEventListener("click",()=>cmd("speak"));
+  $("#rAuto").addEventListener("click",()=>cmd("auto"));
+  let endArm=0;
+  $("#rEnd").addEventListener("click",()=>{if(Date.now()-endArm>4000){endArm=Date.now();$("#rEnd").textContent="Confirmer : terminer";setTimeout(()=>{$("#rEnd").textContent="Terminer la partie"},4000);return}cmd("end")});
+  $("#rAgain").addEventListener("click",()=>cmd("again"));
+  $("#rBack").addEventListener("click",()=>{themeSel=null;cmd("back")});
+  $("#rBzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.bad)cmd("bad");else cmd("good",{p:+b.dataset.p,part:b.dataset.part})});
+  for(const id of ["#rBoard","#rAward"]) $(id).addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)cmd("award",{i:+b.dataset.adj,p:+b.dataset.p})});
 }
 
 /* ================= MODE ANIMATEUR ================= */
@@ -1048,6 +1232,7 @@ function saveSetup(){
   LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,ansTime:$("#ansTime").value,autoPlay:$("#autoPlay").checked,custom:$("#custom").value,customQ:$("#customQ").value});
   renderAuto();
   LS.set("bt_ytkey",$("#ytKey").value.trim());
+  try{pubRemote()}catch(e){}
 }
 if(setup.n) $("#nRounds").value=setup.n;
 if(setup.dur) $("#dur").value=setup.dur;
@@ -1096,9 +1281,9 @@ async function openRoom(fresh){
   const saved=LS.get("bt_roomkey",null);
   if(fresh || !room.code || !saved || saved.code!==room.code){
     if(fresh || !room.code){room.code=uid(6);LS.set("bt_room",room.code);room.players={}}
-    room.keyStr=newKeyStr(); LS.set("bt_roomkey",{code:room.code,k:room.keyStr});
-  } else room.keyStr=saved.k;
-  room.key=await importKey(room.keyStr);
+    room.keyStr=newKeyStr(); room.rkeyStr=newKeyStr(); LS.set("bt_roomkey",{code:room.code,k:room.keyStr,r:room.rkeyStr});
+  } else {room.keyStr=saved.k; room.rkeyStr=saved.r||newKeyStr(); if(!saved.r) LS.set("bt_roomkey",{...saved,r:room.rkeyStr})}
+  room.key=await importKey(room.keyStr); room.rkey=await importKey(room.rkeyStr);
   room.connecting=true; $("#roomBox").hidden=false; $("#roomStatus").textContent="Connexion au relais de buzz…";
   try{await Promise.all([loadScript(MQTT_JS),loadScript(QR_JS)])}catch(e){room.connecting=false;$("#roomStatus").textContent="Impossible de charger le module de buzz.";return}
   if(room.client){if(fresh)clearRetained(room.client,oldCode,oldAv);try{room.client.end(false)}catch(e){};room.client=null}
@@ -1110,9 +1295,11 @@ async function openRoom(fresh){
   if(!room.client){$("#roomStatus").textContent="Relais de buzz injoignable. Réessaie dans un instant.";return}
   room.on=true;
   const T="btnoel/"+room.code;
-  room.client.subscribe(T+"/p");
-  room.client.on("message",async(topic,msg)=>{const m=await openMsg(room.key,msg);if(m)onPlayerMsg(m)});
-  room.client.on("connect",()=>{room.client.subscribe(T+"/p");pubLutins();pub();renderRoom()});
+  room.client.subscribe([T+"/p",T+"/c"]);
+  room.client.on("message",async(topic,msg)=>{
+    if(topic===T+"/c"){const c=await openMsg(room.rkey,msg);if(c)onRemoteCmd(c);return}
+    const m=await openMsg(room.key,msg);if(m)onPlayerMsg(m)});
+  room.client.on("connect",()=>{room.client.subscribe([T+"/p",T+"/c"]);pubLutins();pub();renderRoom()});
   room.client.on("offline",renderRoom);
   const qr=qrcode(0,"M"); qr.addData(joinUrl()); qr.make();
   const img=qr.createDataURL(6,2);
@@ -1122,10 +1309,59 @@ async function openRoom(fresh){
   $("#btnRoom").textContent="QR code affiché"; $("#btnRoomNew").hidden=false;
   pubLutins(); pub(); renderRoom();
 }
-async function send(topic,obj,retain){
-  if(!room.on||!room.client?.connected||!room.key) return;
-  room.client.publish(topic, await sealMsg(room.key,obj), {retain:!!retain,qos:0});
+async function send(topic,obj,retain,key){
+  key ||= room.key;
+  if(!room.on||!room.client?.connected||!key) return;
+  room.client.publish(topic, await sealMsg(key,obj), {retain:!!retain,qos:0});
 }
+const remoteUrl = () => BASE+"?remote="+room.code+"&b="+room.b+"#k="+room.keyStr+"&r="+room.rkeyStr;
+/* ---- Télécommande (tablette) : état détaillé, réponse comprise, chiffré avec une clé à part ---- */
+let rTimer=null, lastToastR=null;
+toastHook = msg => {lastToastR={id:uid(4),msg};pubRemote()};
+function pubRemote(){clearTimeout(rTimer);rTimer=setTimeout(pubRemoteNow,120)}
+function pubRemoteNow(){
+  if(!room.on||!room.client?.connected||!room.rkey) return;
+  const view = !$("#vGame").hidden && G?.rounds?.length ? "game" : !$("#vEnd").hidden ? "end" : "setup";
+  const sel=new Set([...document.querySelectorAll("#themes input:checked")].map(x=>x.value));
+  const R={ts:Date.now(),view,auto:$("#autoPlay").checked,nRounds:$("#nRounds").value,toast:lastToastR,
+    themes:allThemes().filter(t=>t.items.length).map(t=>({id:t.id,name:t.name,n:t.items.length,sel:sel.has(t.id)})),
+    teams:(view==="setup"?currentTeams():G.teams).map(t=>({name:t.name,color:t.color,score:t.score||0}))};
+  if(view==="game"){
+    const r=cur(), loaded=$("#loading").hidden;
+    R.round={i:G.i,n:G.rounds.length,theme:r.th,phase:G.phase,clipLeft:G.phase==="playing"?G.left:0,found:G.found||[],
+      answer:loaded&&(r.kind==="quote"||r.track)?answerOf(r):null,
+      play:$("#btnPlay").hidden?null:$("#btnPlay").textContent, reveal:!$("#btnReveal").hidden&&loaded, next:$("#btnNext").textContent,
+      speak:r.kind==="quote"&&!r.yt&&!!r.it[0]&&G.phase!=="revealed"&&G.phase!=="listening",
+      award:G.phase==="revealed"||G.phase==="listening"?(r.kind==="song"&&!r.it[2]?2:1):0,
+      buzz:G.phase==="buzzed"&&G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.teams[G.buzz.idx]?.name||"",color:G.teams[G.buzz.idx]?.color||"#d7263d",
+        left:G.buzz.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,
+        btns:[...document.querySelectorAll("#bzBtns button")].map(b=>({l:b.textContent,p:+b.dataset.good||0,part:b.dataset.part||"",bad:!!b.dataset.bad}))}:null};
+  }
+  send("btnoel/"+room.code+"/r",R,true,room.rkey);
+}
+function onRemoteCmd(m){
+  if(!m||m.t!=="cmd") return;
+  const vis=id=>{const b=$(id);return b&&!b.hidden&&!b.disabled};
+  switch(m.a){
+    case "play": if(inGame()&&vis("#btnPlay")) $("#btnPlay").click(); break;
+    case "reveal": if(inGame()&&vis("#btnReveal")) reveal(); break;
+    case "next": if(inGame()) next(); break;
+    case "good": if(inGame()&&G.phase==="buzzed") buzzGood(Math.min(2,Math.max(1,+m.p||1)),m.part==="titre"||m.part==="artiste"?m.part:""); break;
+    case "bad": if(inGame()&&G.phase==="buzzed") buzzBad(); break;
+    case "award": if(G?.teams?.[m.i]) award(+m.i,Math.max(-2,Math.min(2,Math.round(+m.p)||0))); break;
+    case "auto": $("#btnAuto").click(); break;
+    case "speak": if(inGame()) speak(); break;
+    case "end": if(inGame()) endGame(); break;
+    case "start":
+      if(Array.isArray(m.themes)) document.querySelectorAll("#themes input").forEach(i=>{i.checked=m.themes.includes(i.value)});
+      if([10,15,20,30,40,50].includes(+m.n)) $("#nRounds").value=String(+m.n);
+      saveSetup(); if($("#vGame").hidden) startGame(); break;
+    case "again": if(!$("#vEnd").hidden) startGame(); break;
+    case "back": if(!$("#vEnd").hidden) $("#btnBack").click(); break;
+  }
+  pubRemote();
+}
+
 function lutinTaken(lid,pid){return !!lid && Object.entries(room.players).some(([p,x])=>p!==pid&&x.lutin===lid&&Date.now()-x.seen<90000)}
 function onPlayerMsg(m){
   if(!m || typeof m.pid!=="string" || m.pid.length>40) return;
@@ -1183,6 +1419,7 @@ function pub(){
     players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   send("btnoel/"+room.code+"/s",S,true);
+  pubRemote();
 }
 /* Chaque photo de lutin part chiffrée, une fois, sur son propre canal conservé par le relais */
 function pubLutins(){
@@ -1200,6 +1437,13 @@ async function openTv(){
   if(w) w.location.href=tvUrl(); else toast("Ton navigateur a bloqué l'ouverture de l'écran TV.");
 }
 $("#btnTv").addEventListener("click",openTv);
+$("#btnRemote").addEventListener("click",async()=>{
+  if(!room.on) await openRoom(false);
+  if(!room.on) return toast("Impossible d'ouvrir la salle de jeu.");
+  const qr=qrcode(0,"M"); qr.addData(remoteUrl()); qr.make(); $("#rmQr").src=qr.createDataURL(6,2);
+  $("#rmModal").hidden=false; pubRemote();
+});
+$("#rmClose").addEventListener("click",()=>{$("#rmModal").hidden=true});
 $("#btnTv2").addEventListener("click",openTv);
 $("#btnRoomNew").addEventListener("click",()=>openRoom(true));
 $("#btnQr").addEventListener("click",()=>{$("#qrModal").hidden=false;renderRoom()});
@@ -1297,7 +1541,7 @@ const save = () => LS.set("bt_game",G);
 const cur = () => G.rounds[G.i];
 const inGame = () => !!(G && G.phase!=="over" && !$("#vGame").hidden);
 let tick=null;
-const stopTick = () => {clearInterval(tick);tick=null};
+const stopTick = () => {if(tick)tick();tick=null};
 function roundOpen(){
   if(!inGame() || G.buzz) return false;
   const r=cur();
@@ -1364,7 +1608,7 @@ function countdown(ms){
   stopTick(); G.phase="playing";
   const total=clipMs(cur()), end=Date.now()+ms;
   const step=()=>{G.left=Math.max(0,end-Date.now());setRing(G.left/total);$("#timer").textContent=Math.ceil(G.left/1000);if(G.left<=0)endClip()};
-  step(); tick=setInterval(step,100); ui(); pub();
+  step(); tick=every(100,step); ui(); pub();
 }
 function endClip(){
   stopTick(); mediaPause(cur());
@@ -1382,7 +1626,7 @@ function handleBuzz(idx,name,pid){
 }
 /* Décompte pour répondre après un buzz */
 let aTick=null;
-function stopAns(){clearInterval(aTick);aTick=null}
+function stopAns(){if(aTick)aTick();aTick=null}
 function startAns(){
   stopAns();
   const el=$("#bzTime"), dl=G.buzz?.deadline;
@@ -1392,7 +1636,7 @@ function startAns(){
     el.textContent=s; el.classList.toggle("low",s<=3);
     if(left<=0){stopAns();if(G.phase==="buzzed"&&G.buzz?.deadline===dl){beep(true);toast("Temps écoulé !");buzzBad()}}
   };
-  step(); aTick=setInterval(step,200);
+  step(); aTick=every(200,step);
 }
 /* part : "titre" ou "artiste" quand une seule moitié est trouvée */
 function buzzGood(pts,part){
@@ -1519,6 +1763,7 @@ function ui(){
   $("#award").hidden=!revealed;
   $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
   renderBoard();
+  pubRemote();
 }
 $("#btnPlay").addEventListener("click",()=>{
   const ph=G.phase, r=cur();
