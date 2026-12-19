@@ -248,6 +248,8 @@ ol li{margin:4px 0}
 #award{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .aw{display:flex;align-items:center;gap:6px;border-radius:16px;padding:6px 6px 6px 14px;background:var(--card);border:1px solid var(--line)}
 .aw b{margin-right:4px}
+.awfaces{display:flex;margin-left:-6px}.awfaces .av{width:40px;height:40px;font-size:17px;border:2px solid rgba(255,255,255,.85);margin-left:-8px}.awfaces .av:first-child{margin-left:0}.awfaces .more{align-self:center;font-weight:800;margin-left:4px;font-size:14px}
+#board .sc .awfaces{margin:0 8px 0 0}#board .sc .awfaces .av{width:34px;height:34px;font-size:15px}
 .aw button{min-height:44px;padding:6px 14px;color:#fff;border:0}
 #board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .sc{display:flex;align-items:center;gap:10px;border-radius:16px;padding:10px 12px;color:#fff;transition:transform .25s}
@@ -985,7 +987,7 @@ else if(RMC){
       $("#rReveal").hidden=!r.reveal||!!b;
       $("#rNext").textContent=r.next||"Manche suivante";
       $("#rSpeak").hidden=!r.speak;
-      $("#rAward").innerHTML=r.award?R.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`).join(""):"";
+      $("#rAward").innerHTML=r.award?R.teams.map((t,i)=>{const mem=(S?.players||[]).filter(p=>p.team===(S.teams||[])[i]?.id);return `<div class="aw">${mem.length?`<span class="awfaces">${mem.slice(0,4).map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"")).join("")}${mem.length>4?`<span class="more">+${mem.length-4}</span>`:""}</span>`:""}<b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`}).join(""):"";
       $("#rBoard").innerHTML=board(true);
     }
     if(R.view==="end"){$("#rRound").textContent="Classement final";$("#rTheme").hidden=true;$("#rFinal").innerHTML=board(false)}
@@ -1509,7 +1511,7 @@ function renderBar(){
   $("#hbBuzz").hidden=!b;
   if(b) $("#hbBuzz").innerHTML=b.btns.map(x=>`<button type="button" class="${x.bad?"ko":""}" data-bad="${x.bad?1:""}" data-p="${x.p}" data-part="${esc(x.part)}">${esc(x.l)}</button>`).join("");
   $("#hbAward").hidden=!(g&&r.award);
-  if(g&&r.award) $("#hbAward").innerHTML=R.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`).join("");
+  if(g&&r.award) $("#hbAward").innerHTML=R.teams.map((t,i)=>`<div class="aw">${teamFaces(i)}<b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`).join("");
   $("#hbMenu").hidden=!barMenu||!!b;
   $("#hbAuto").textContent="Lecture auto : "+(R.auto?"oui":"non");
   $("#hbEnd").hidden=!g;
@@ -1822,8 +1824,16 @@ function award(i,pts){
   t.score=Math.max(0,t.score+pts); save(); renderBoard(); pub();
   const el=document.querySelector(`#board .sc[data-i="${i}"]`); if(el){el.classList.add("bump");setTimeout(()=>el.classList.remove("bump"),300)}
 }
+/* Visages (lutins) des joueurs d'une équipe */
+function teamFaces(i,max){
+  const t=G?.teams?.[i]; if(!t) return "";
+  const mem=Object.entries(room.players).filter(([pid,p])=>(room.mode==="solo"?pid:p.team)===t.id);
+  if(!mem.length) return "";
+  max=max||4;
+  return `<span class="awfaces">${mem.slice(0,max).map(([,p])=>avHTML(lutinImg(p.lutin),p.name,t.color,"")).join("")}${mem.length>max?`<span class="more">+${mem.length-max}</span>`:""}</span>`;
+}
 function renderBoard(){
-  $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc${G.locked?.includes(t.id)?" lock":""}" data-i="${i}" style="background:${t.color}"><span class="n">${i<9?(i+1)+". ":""}${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
+  $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc${G.locked?.includes(t.id)?" lock":""}" data-i="${i}" style="background:${t.color}">${teamFaces(i,3)}<span class="n">${i<9?(i+1)+". ":""}${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
 }
 /* Réponse à afficher (écran principal et téléphones) */
 function answerOf(r){
@@ -1874,7 +1884,7 @@ function ui(){
   $("#btnNext").textContent=G.i+1>=G.rounds.length?"Voir le classement":"Manche suivante";
   $("#btnNext").className=revealed?"main":"";
   $("#award").hidden=!revealed;
-  $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw"><b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
+  $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw">${teamFaces(i)}<b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
   renderBoard();
   pubRemote();
   if(dmode==="tablet") applyTablet();
