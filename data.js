@@ -55,6 +55,57 @@ Highway to Hell|AC/DC
 Smoke on the Water|Deep Purple
 (I Can't Get No) Satisfaction|The Rolling Stones
 Superstition|Stevie Wonder
+Sweet Caroline|Neil Diamond
+Can't Help Falling in Love|Elvis Presley
+Respect|Aretha Franklin
+Ain't No Mountain High Enough|Marvin Gaye
+I Got You (I Feel Good)|James Brown
+Shout|The Isley Brothers
+Waterloo|ABBA
+Gimme! Gimme! Gimme! (A Man After Midnight)|ABBA
+Daddy Cool|Boney M.
+Rasputin|Boney M.
+Sunny|Boney M.
+Viens boire un p'tit coup à la maison|Licence IV
+La chenille|La Bande à Basile
+Pata Pata|Miriam Makeba
+Volare|Gipsy Kings
+Djobi Djoba|Gipsy Kings
+The Lion Sleeps Tonight|The Tokens
+Don't Worry Be Happy|Bobby McFerrin
+Three Little Birds|Bob Marley & The Wailers
+Could You Be Loved|Bob Marley & The Wailers
+Hit the Road Jack|Ray Charles
+Fly Me to the Moon|Frank Sinatra
+My Way|Frank Sinatra
+Feeling Good|Nina Simone
+Rock Around the Clock|Bill Haley & His Comets
+Tutti Frutti|Little Richard
+Great Balls of Fire|Jerry Lee Lewis
+Blue Suede Shoes|Elvis Presley
+Il est cinq heures, Paris s'éveille|Jacques Dutronc
+Les cactus|Jacques Dutronc
+Aline|Christophe
+Le téléphone pleure|Claude François
+Cette année-là|Claude François
+Tata Yoyo|Annie Cordy
+La bonne du curé|Annie Cordy
+Le bal masqué|La Compagnie Créole
+C'est bon pour le moral|La Compagnie Créole
+Tic Tic Tac|Carrapicho
+Lambada|Kaoma
+Ai Se Eu Te Pego|Michel Teló
+Danza Kuduro|Don Omar
+Bailando|Enrique Iglesias
+Mr. Blue Sky|Electric Light Orchestra
+Dancing in the Moonlight|Toploader
+Walking on Sunshine|Katrina & The Waves
+I'm a Believer|The Monkees
+Sugar, Sugar|The Archies
+Get Down On It|Kool & The Gang
+Celebration|Kool & The Gang
+Boogie Wonderland|Earth, Wind & Fire
+Night Fever|Bee Gees
 `)},
 {id:"80", name:"Années 80", kind:"song", items:L(`
 Take On Me|a-ha
@@ -108,6 +159,60 @@ Macumba|Jean-Pierre Mader
 Il tape sur des bambous|Philippe Lavil
 Bamboléo|Gipsy Kings
 With or Without You|U2
+Bad|Michael Jackson
+Like a Prayer|Madonna
+Everybody Wants to Rule the World|Tears for Fears
+Shout|Tears for Fears
+Don't You Want Me|The Human League
+Sweet Child O' Mine|Guns N' Roses
+Here I Go Again|Whitesnake
+Pour Some Sugar on Me|Def Leppard
+Rosanna|Toto
+Hungry Like the Wolf|Duran Duran
+True|Spandau Ballet
+Time After Time|Cyndi Lauper
+I Wanna Dance with Somebody (Who Loves Me)|Whitney Houston
+Faith|George Michael
+Club Tropicana|Wham!
+Kids in America|Kim Wilde
+99 Luftballons|Nena
+Major Tom (Völlig losgelöst)|Peter Schilling
+Rock Me Amadeus|Falco
+Big in Japan|Alphaville
+Maniac|Michael Sembello
+Walk Like an Egyptian|The Bangles
+Heaven Is a Place on Earth|Belinda Carlisle
+Running Up That Hill (A Deal with God)|Kate Bush
+Down Under|Men At Work
+Mickey|Toni Basil
+Video Killed the Radio Star|The Buggles
+It's a Sin|Pet Shop Boys
+Blue Monday|New Order
+Love Shack|The B-52's
+Back in Black|AC/DC
+I Just Called to Say I Love You|Stevie Wonder
+Hello|Lionel Richie
+Never Tear Us Apart|INXS
+Encore et encore|Francis Cabrel
+Ouragan|Stéphanie de Monaco
+Mise au point|Jakie Quartz
+Les bêtises|Sabine Paturel
+Comment ça va|The Shorts
+On va s'aimer|Gilbert Montagné
+Vacances j'oublie tout|Elegance
+Banana Split|Lio
+Hélène|Roch Voisine
+Pump Up the Jam|Technotronic
+Ride on Time|Black Box
+Wonderful Life|Black
+Mon mec à moi|Patricia Kaas
+Sledgehammer|Peter Gabriel
+Take My Breath Away|Berlin
+The Power of Love|Huey Lewis & The News
+Dancing in the Dark|Bruce Springsteen
+Summer of '69|Bryan Adams
+In the Air Tonight|Phil Collins
+Uptown Girl|Billy Joel
 `)},
 {id:"90", name:"Années 90", kind:"song", items:L(`
 Wannabe|Spice Girls
@@ -160,6 +265,55 @@ Two Princes|Spin Doctors
 Don't Speak|No Doubt
 Lemon Tree|Fools Garden
 Wind of Change|Scorpions
+Vogue|Madonna
+Black or White|Michael Jackson
+Back for Good|Take That
+Angels|Robbie Williams
+Song 2|Blur
+Creep|Radiohead
+Enter Sandman|Metallica
+November Rain|Guns N' Roses
+I'll Be There for You|The Rembrandts
+Cotton Eye Joe|Rednex
+Scatman (ski-ba-bop-ba-dop-bop)|Scatman John
+Boom, Boom, Boom, Boom!!|Vengaboys
+Better Off Alone|Alice Deejay
+Insomnia|Faithless
+Born Slippy .NUXX|Underworld
+Firestarter|The Prodigy
+Missing|Everything But The Girl
+Another Night|Real McCoy
+What's Up?|4 Non Blondes
+Truly Madly Deeply|Savage Garden
+Smooth|Santana
+Free|Ultra Naté
+Everybody's Free (To Feel Good)|Rozalla
+Ecuador|Sash!
+9 PM (Till I Come)|ATB
+L'amour toujours|Gigi D'Agostino
+Un homme heureux|William Sheller
+Savoir aimer|Florent Pagny
+Au nom de la rose|Moos
+Juste quelqu'un de bien|Enzo Enzo
+Je t'aime|Lara Fabian
+Partir un jour|2Be3
+Dieu m'a donné la foi|Ophélie Winter
+Common People|Pulp
+Iris|Goo Goo Dolls
+Semi-Charmed Life|Third Eye Blind
+Kiss Me|Sixpence None The Richer
+Self Esteem|The Offspring
+Basket Case|Green Day
+Freestyler|Bomfunk MC's
+Samba de Janeiro|Bellini
+Feel It|The Tamperer
+One of Us|Joan Osborne
+Jump|Kris Kross
+Fantasy|Mariah Carey
+Stay (I Missed You)|Lisa Loeb
+Teardrop|Massive Attack
+Glory Box|Portishead
+Sing It Back|Moloko
 `)},
 {id:"2000", name:"2000-2010", kind:"song", items:L(`
 Hey Ya!|Outkast
@@ -212,6 +366,57 @@ Moi... Lolita|Alizée
 Respire|Mickey 3D
 Ces soirées-là|Yannick
 Tout le bonheur du monde|Sinsemilia
+Oops!...I Did It Again|Britney Spears
+It's My Life|Bon Jovi
+Whenever, Wherever|Shakira
+Beautiful Day|U2
+In the End|Linkin Park
+Chop Suey!|System Of A Down
+How You Remind Me|Nickelback
+Take Me Out|Franz Ferdinand
+Last Nite|The Strokes
+Valerie|Amy Winehouse
+Clocks|Coldplay
+Don't Stop The Music|Rihanna
+Just Dance|Lady Gaga
+Hey, Soul Sister|Train
+I'm Yours|Jason Mraz
+Love Story|Taylor Swift
+Hollaback Girl|Gwen Stefani
+Don't Cha|The Pussycat Dolls
+Halo|Beyoncé
+SexyBack|Justin Timberlake
+Kids|MGMT
+Paper Planes|M.I.A.
+D.A.N.C.E.|Justice
+Satisfaction|Benny Benassi
+Infinity 2008|Guru Josh Project
+Stereo Love|Edward Maya
+Gasolina|Daddy Yankee
+La Camisa Negra|Juanes
+Obsesión|Aventura
+Unwritten|Natasha Bedingfield
+Starlight|Muse
+Smile|Lily Allen
+Chasing Pavements|Adele
+Ruby|Kaiser Chiefs
+I Bet You Look Good on the Dancefloor|Arctic Monkeys
+Tu trouveras|Natasha St-Pier
+La lettre|Renan Luce
+Comme des enfants|Cœur de pirate
+Hey oh|Tragédie
+Fous ta cagoule|Fatal Bazooka
+Caravane|Raphaël
+Manhattan-Kaboul|Renaud
+Si seulement je pouvais lui manquer|Calogero
+C'est une belle journée|Mylène Farmer
+Mon cœur, mon amour|Anaïs
+This Love|Maroon 5
+Where Is The Love?|Black Eyed Peas
+Beautiful|Christina Aguilera
+Love Generation|Bob Sinclar
+Put Your Hands Up for Detroit|Fedde Le Grand
+Lola's Theme|Shapeshifters
 `)},
 {id:"2010", name:"2010-2020", kind:"song", items:L(`
 Someone Like You|Adele
@@ -264,6 +469,50 @@ Sweet but Psycho|Ava Max
 Someone You Loved|Lewis Capaldi
 Rude|MAGIC!
 Price Tag|Jessie J
+Set Fire to the Rain|Adele
+Grenade|Bruno Mars
+Levels|Avicii
+Clarity|Zedd
+Summer|Calvin Harris
+We Found Love|Rihanna
+Love Me Like You Do|Ellie Goulding
+Starboy|The Weeknd
+Happier|Marshmello
+Closer|The Chainsmokers
+Take Me to Church|Hozier
+Budapest|George Ezra
+Ho Hey|The Lumineers
+Little Talks|Of Monsters and Men
+Home|Edward Sharpe & The Magnetic Zeros
+We Are Young|fun.
+Safe and Sound|Capital Cities
+Midnight City|M83
+Do I Wanna Know?|Arctic Monkeys
+Feel It Still|Portugal. The Man
+Mi Gente|J Balvin
+Taki Taki|DJ Snake
+Chantaje|Shakira
+Sign of the Times|Harry Styles
+Attention|Charlie Puth
+Cake By The Ocean|DNCE
+Waves|Mr. Probz
+Are You With Me|Lost Frequencies
+Stolen Dance|Milky Chance
+Don't You Worry Child|Swedish House Mafia
+J'ai cherché|Amir
+La grenade|Clara Luciani
+Le sens de la vie|Tal
+Lost on You|LP
+Habits (Stay High)|Tove Lo
+Lush Life|Zara Larsson
+Problem|Ariana Grande
+On The Floor|Jennifer Lopez
+Mr. Saxobeat|Alexandra Stan
+TiK ToK|Kesha
+Hall of Fame|The Script
+Love Me Again|John Newman
+Latch|Disclosure
+Stay With Me|Sam Smith
 `)},
 {id:"2020", name:"Après 2020", kind:"song", items:L(`
 Blinding Lights|The Weeknd
@@ -318,6 +567,57 @@ Where Are You Now|Lost Frequencies
 Head & Heart|Joel Corry
 Padam Padam|Kylie Minogue
 A Bar Song (Tipsy)|Shaboozey
+Save Your Tears|The Weeknd
+good 4 u|Olivia Rodrigo
+Houdini|Dua Lipa
+Shivers|Ed Sheeran
+Watermelon Sugar|Harry Styles
+Kiss Me More|Doja Cat
+INDUSTRY BABY|Lil Nas X
+Butter|BTS
+Cruel Summer|Taylor Swift
+Enemy|Imagine Dragons
+abcdefu|GAYLE
+Bad Habit|Steve Lacy
+About Damn Time|Lizzo
+Escapism.|RAYE
+Please Please Please|Sabrina Carpenter
+Million Dollar Baby|Tommy Richman
+Stargazing|Myles Smith
+I Had Some Help|Post Malone
+TEXAS HOLD 'EM|Beyoncé
+Last Last|Burna Boy
+Rush|Ayra Starr
+love nwantiti (ah ah ah)|CKay
+DESPECHÁ|ROSALÍA
+Ella Baila Sola|Eslabon Armado
+Rain On Me|Lady Gaga
+Astronaut In The Ocean|Masked Wolf
+Glimpse of Us|Joji
+Until I Found You|Stephen Sanchez
+Like Crazy|Jimin
+Super Shy|NewJeans
+Pink Venom|BLACKPINK
+Bruxelles je t'aime|Angèle
+Maman|Louane
+Dégaine|Aya Nakamura
+Le dernier jour du disco|Juliette Armanet
+I'm Good (Blue)|David Guetta
+Ordinary|Alex Warren
+Golden|HUNTR/X
+The Emptiness Machine|Linkin Park
+Columbia|Quevedo
+La Bachata|Manuel Turizo
+HAWÁI|Maluma
+Tacones Rojos|Sebastián Yatra
+Good Days|SZA
+UNAVAILABLE|Davido
+Prada|cassö
+Pepas|Farruko
+Lil Boo Thang|Paul Russell
+Pedro|Jaxomy
+Gata Only|FloyyMenor
+Mwaki|Zerb
 `)},
 {id:"films", name:"Musiques de films", kind:"song", items:L(`
 My Heart Will Go On|Céline Dion|Titanic
@@ -372,6 +672,53 @@ See You Again|Wiz Khalifa|Fast & Furious 7
 Lux Aeterna|Clint Mansell|Requiem for a Dream
 The Entertainer|Scott Joplin|L'Arnaque
 Un homme et une femme|Francis Lai|Un homme et une femme|Un homme et une femme Francis Lai
+Can You Feel the Love Tonight|Elton John|Le Roi lion
+Theme from Shaft|Isaac Hayes|Shaft
+Stuck in the Middle with You|Stealers Wheel|Reservoir Dogs
+Bang Bang (My Baby Shot Me Down)|Nancy Sinatra|Kill Bill
+Raindrops Keep Fallin' on My Head|B.J. Thomas|Butch Cassidy et le Kid
+Moon River|Audrey Hepburn|Diamants sur canapé
+Singin' in the Rain|Gene Kelly|Chantons sous la pluie
+Over the Rainbow|Judy Garland|Le Magicien d'Oz
+As Time Goes By|Dooley Wilson|Casablanca
+I Don't Want to Miss a Thing|Aerosmith|Armageddon
+Up Where We Belong|Joe Cocker|Officier et Gentleman
+Nothing's Gonna Stop Us Now|Starship|Mannequin
+St. Elmo's Fire (Man in Motion)|John Parr|St. Elmo's Fire
+Goldfinger|Shirley Bassey|Goldfinger (James Bond)
+Live and Let Die|Paul McCartney|Vivre et laisser mourir (James Bond)
+GoldenEye|Tina Turner|GoldenEye (James Bond)
+No Time To Die|Billie Eilish|Mourir peut attendre (James Bond)
+I'm Just Ken|Ryan Gosling|Barbie
+This Is Me|Keala Settle|The Greatest Showman
+Gabriel's Oboe|Ennio Morricone|Mission
+Cinema Paradiso|Ennio Morricone|Cinema Paradiso
+Les parapluies de Cherbourg|Michel Legrand|Les Parapluies de Cherbourg
+Thème de Camille|Georges Delerue|Le Mépris
+Fly|Ludovico Einaudi|Intouchables
+Theme From Schindler's List|John Williams|La Liste de Schindler
+Hold My Hand|Lady Gaga|Top Gun : Maverick
+For the Love of a Princess|James Horner|Braveheart
+The Batman Theme|Danny Elfman|Batman
+Forrest Gump Suite|Alan Silvestri|Forrest Gump
+You're the One That I Want|John Travolta|Grease
+Fame|Irene Cara|Fame
+Wild Wild West|Will Smith|Wild Wild West
+Conquest of Paradise|Vangelis|1492 : Christophe Colomb
+Zorba|Mikis Theodorakis|Zorba le Grec
+Lara's Theme|Maurice Jarre|Le Docteur Jivago
+Also sprach Zarathustra|Richard Strauss|2001 : L'Odyssée de l'espace
+Ride of the Valkyries|Richard Wagner|Apocalypse Now
+Where Is My Mind?|Pixies|Fight Club
+Holding Out for a Hero|Bonnie Tyler|Footloose
+Old Time Rock & Roll|Bob Seger|Risky Business
+Jump in the Line|Harry Belafonte|Beetlejuice
+Bad to the Bone|George Thorogood & The Destroyers|Terminator 2
+Hooked on a Feeling|Blue Swede|Les Gardiens de la Galaxie
+The John Dunbar Theme|John Barry|Danse avec les loups
+Le grand blond avec une chaussure noire|Vladimir Cosma|Le Grand Blond avec une chaussure noire
+Les aventures de Rabbi Jacob|Vladimir Cosma|Les Aventures de Rabbi Jacob
+Your Eyes|Cook da Books|La Boum 2
 `)},
 {id:"repliques", name:"Répliques de films (VF)", kind:"quote", items:L(`
 Non, je suis ton père.|Star Wars : L'Empire contre-attaque (1980)|vf
@@ -484,6 +831,57 @@ Essence|Wizkid
 Sobri (notre destin)|Leslie
 Reine|Dadju
 Le temps|Tayc
+Rude Boy|Rihanna
+No One|Alicia Keys
+Return of the Mack|Mark Morrison
+My Prerogative|Bobby Brown
+Poison|Bell Biv DeVoe
+I'm Every Woman|Whitney Houston
+Foolish|Ashanti
+Dilemma|Nelly
+Beautiful|Akon
+Beautiful Girls|Sean Kingston
+No Air|Jordin Sparks
+Buy U a Drank|T-Pain
+Untitled (How Does It Feel)|D'Angelo
+On & On|Erykah Badu
+Golden|Jill Scott
+Signed, Sealed, Delivered (I'm Yours)|Stevie Wonder
+What's Going On|Marvin Gaye
+Ain't No Sunshine|Bill Withers
+Just the Two of Us|Grover Washington, Jr.
+Human Nature|Michael Jackson
+Never Too Much|Luther Vandross
+Kiss|Prince
+Snooze|SZA
+Sure Thing|Miguel
+Pink + White|Frank Ocean
+Hrs and Hrs|Muni Long
+Pick Up Your Feelings|Jazmine Sullivan
+Damage|H.E.R.
+Wild Thoughts|DJ Khaled
+Exchange|Bryson Tiller
+Femme de couleur|Shy'm
+Où je vais|Amel Bent
+Hommes... Femmes|Lynnsha
+N'y pense plus|Tayc
+Jaloux|Dadju
+Copines|Aya Nakamura
+4 Kampé|Joé Dwèt Filé
+Juste une photo de toi|M. Pokora
+Parce qu'on vient de loin|Corneille
+Il avait les mots|Sheryfa Luna
+Love|Keyshia Cole
+Goodies|Ciara
+Me & U|Cassie
+7 Days|Craig David
+Case of the Ex|Mýa
+1 Thing|Amerie
+Milkshake|Kelis
+Girls Need Love|Summer Walker
+On My Mama|Victoria Monét
+Free Mind|Tems
+Heartbreak Anniversary|Giveon
 `)},
 {id:"rapus", name:"Rap US", kind:"song", items:L(`
 The Real Slim Shady|Eminem
@@ -537,6 +935,55 @@ Ridin'|Chamillionaire
 Hustlin'|Rick Ross
 First Class|Jack Harlow
 Praise The Lord (Da Shine)|A$AP Rocky
+Hypnotize|The Notorious B.I.G.
+Changes|2Pac
+Nuthin' But A "G" Thang|Dr. Dre
+The Next Episode|Dr. Dre
+Drop It Like It's Hot|Snoop Dogg
+99 Problems|JAY-Z
+Stronger|Kanye West
+Hotline Bling|Drake
+One Dance|Drake
+goosebumps|Travis Scott
+Sunflower|Post Malone
+Mo Bamba|Sheck Wes
+Gucci Gang|Lil Pump
+21 Questions|50 Cent
+Ride Wit Me|Nelly
+Roses|Outkast
+Paid in Full|Eric B. & Rakim
+It Takes Two|Rob Base & DJ E-Z Rock
+Push It|Salt-N-Pepa
+Funky Cold Medina|Tone-Loc
+Bust a Move|Young MC
+The Humpty Dance|Digital Underground
+Insane in the Brain|Cypress Hill
+Hip Hop Hooray|Naughty By Nature
+Can I Kick It?|A Tribe Called Quest
+Rebirth of Slick (Cool Like Dat)|Digable Planets
+Shimmy Shimmy Ya|Ol' Dirty Bastard
+Get Low|Lil Jon & The East Side Boyz
+Tipsy|J-Kwon
+Lean Back|Terror Squad
+Hey Ma|Cam'ron
+Black and Yellow|Wiz Khalifa
+Airplanes|B.o.B
+Fancy|Iggy Azalea
+Trap Queen|Fetty Wap
+I Like It|Cardi B
+The Box|Roddy Ricch
+ROCKSTAR|DaBaby
+Savage|Megan Thee Stallion
+Tuesday|ILOVEMAKONNEN
+Big Energy|Latto
+Lovin On Me|Jack Harlow
+Like That|Future
+Thuggish Ruggish Bone|Bone Thugs-N-Harmony
+Bring Em Out|T.I.
+Whatever You Like|T.I.
+Kiss Me Thru The Phone|Soulja Boy
+Work It|Missy Elliott
+Teach Me How to Dougie|Cali Swag District
 `)},
 {id:"rapfr", name:"Rap FR", kind:"song", items:L(`
 Je danse le Mia|IAM
@@ -589,6 +1036,46 @@ Bolide allemand|SDM
 Petit frère|IAM
 Laisse pas traîner ton fils|Suprême NTM
 Basique|Orelsan
+Caroline|MC Solaar
+La boulette|Diam's
+Wati by Night|Sexion d'Assaut
+J'me tire|GIMS
+Je suis chez moi|Black M
+On m'appelle l'ovni|JUL
+DA|PNL
+Le monde ou rien|PNL
+Validée|Booba
+Jefe|Ninho
+Princesse|Nekfeu
+Bruxelles vie|Damso
+Mwaka Moon|Kalash
+En feu|Soprano
+Du ferme|La Fouine
+Les princes de la ville|113
+Pour ceux|Mafia K'1 Fry
+Le son des bandits|Psy 4 De La Rime
+Je zappe et je mate|Passi
+Nirvana|Doc Gynéco
+Mon papa à moi est un gangster|Stomy Bugsy
+Le bilan|Neg' Marrons
+Dreamin'|Youssoupha
+Saint-Denis|Grand Corps Malade
+Gibraltar|Abd al Malik
+Petit pays|Gaël Faye
+Yeux disent|Lomepal
+Malade|Roméo Elvis
+Commando|Niska
+Tout va bien|Alonzo
+Pas les mêmes|PLK
+Chocolat|Lartiste
+Suavemente|Soolking
+Bazardée|KeBlack
+Anissa|Wejdene
+Les menottes|L'Algérino
+Notre Dame|Gazo
+Dybala|Maes
+Best Life|Naps
+Banlieusards|Kery James
 `)},
 {id:"noel", name:"Noël", kind:"song", items:L(`
 All I Want for Christmas Is You|Mariah Carey
@@ -641,6 +1128,43 @@ Wonderful Dream (Holidays Are Coming)|Melanie Thornton
 Christmas Time Is Here|Vince Guaraldi Trio
 It's the Most Wonderful Time of the Year|Andy Williams
 Winter Wonderland|||Winter Wonderland Michael Bublé
+Silent Night|Bing Crosby
+O Holy Night|Céline Dion
+Little Drummer Boy|Pentatonix
+Joy to the World|Whitney Houston
+Here Comes Santa Claus|Gene Autry
+Someday at Christmas|Stevie Wonder
+This Christmas|Donny Hathaway
+Please Come Home for Christmas|Eagles
+Christmas Wrapping|The Waitresses
+Merry Christmas|Ed Sheeran
+Hard Candy Christmas|Dolly Parton
+Carol of the Bells|||Carol of the Bells
+Stop the Cavalry|Jona Lewie
+Lonely This Christmas|Mud
+I Wish It Could Be Christmas Everyday|Wizzard
+2000 Miles|Pretenders
+A Spaceman Came Travelling|Chris de Burgh
+Merry Christmas, Happy Holidays|NSYNC
+Santa Claus Is Comin' to Town|Bruce Springsteen
+Christmas Time|Bryan Adams
+Douce nuit|||Douce nuit, sainte nuit
+Il est né le divin enfant|||Il est né le divin enfant
+Les anges dans nos campagnes|||Les anges dans nos campagnes
+Minuit, chrétiens|||Minuit chrétiens
+Noël blanc|||Noël blanc
+Le petit renne au nez rouge|||Le petit renne au nez rouge
+L'enfant au tambour|Nana Mouskouri
+You're a Mean One, Mr. Grinch|Thurl Ravenscroft
+Christmas Eve / Sarajevo 12/24|Trans-Siberian Orchestra
+Linus and Lucy|Vince Guaraldi Trio
+Christmas in Hollis|Run–D.M.C.
+Mi burrito sabanero|||Mi burrito sabanero
+Santa Claus Is Back in Town|Elvis Presley
+Pretty Paper|Roy Orbison
+Back Door Santa|Clarence Carter
+Father Christmas|The Kinks
+The Christmas Waltz|Frank Sinatra
 `)},
 {id:"fr", name:"Chanson française", kind:"song", items:L(`
 La bohème|Charles Aznavour
@@ -693,6 +1217,55 @@ Les rois du monde|||Les rois du monde Roméo et Juliette
 Elle a les yeux revolver|Marc Lavoine
 La groupie du pianiste|Michel Berger
 La montagne|Jean Ferrat
+Emmenez-moi|Charles Aznavour
+Amsterdam|Jacques Brel
+À bicyclette|Yves Montand
+Le poinçonneur des Lilas|Serge Gainsbourg
+Le gorille|Georges Brassens
+Göttingen|Barbara
+Je suis malade|Serge Lama
+Douce France|Charles Trenet
+Le temps de l'amour|Françoise Hardy
+Laisse tomber les filles|France Gall
+Siffler sur la colline|Joe Dassin
+Petite Marie|Francis Cabrel
+En chantant|Michel Sardou
+Que je t'aime|Johnny Hallyday
+SOS d'un terrien en détresse|Daniel Balavoine
+Mirza|Nino Ferrer
+Laisse béton|Renaud
+J'ai dix ans|Alain Souchon
+Rockollection|Laurent Voulzy
+Je marche seul|Jean-Jacques Goldman
+Il me dit que je suis belle|Patricia Kaas
+Mon vieux|Daniel Guichard
+Vertige de l'amour|Alain Bashung
+J't'emmène au vent|Louise Attaque
+Les nuits d'une demoiselle|Colette Renard
+Le tourbillon|Jeanne Moreau
+Nathalie|Gilbert Bécaud
+Lettre à France|Michel Polnareff
+Elle est d'ailleurs|Pierre Bachelet
+Ce n'est rien|Julien Clerc
+Gigi l'amoroso|Dalida
+Syracuse|Henri Salvador
+Un autre monde|Téléphone
+Je te survivrai|Jean-Pierre François
+Né quelque part|Maxime Le Forestier
+Tombe la neige|Salvatore Adamo
+C'est extra|Léo Ferré
+Le coup de soleil|Richard Cocciante
+Le temps des cathédrales|Bruno Pelletier
+Fais comme l'oiseau|Michel Fugain
+La complainte du phoque en Alaska|Beau Dommage
+Cœur de loup|Philippe Lafontaine
+Chacun sa route|Tonton David
+Déshabillez-moi|Juliette Gréco
+Laisse-moi t'aimer|Mike Brant
+Mon truc en plumes|Zizi Jeanmaire
+J'ai deux amours|Joséphine Baker
+Il est libre Max|Hervé Cristiani
+Mexico|Luis Mariano
 `)},
 {id:"dessins", name:"Dessins animés & Disney", kind:"song", items:L(`
 Libérée, délivrée|Anaïs Delva|La Reine des neiges
@@ -746,6 +1319,55 @@ Les Razmoket||Les Razmoket (générique)|Razmoket générique
 Tom-Tom et Nana||Tom-Tom et Nana (générique)|Tom-Tom et Nana générique
 Winnie l'ourson||Winnie l'ourson (générique)|Winnie l'ourson générique
 Casimir||L'Île aux enfants|L'île aux enfants Casimir générique
+Je voudrais déjà être roi||Le Roi lion|Je voudrais déjà être roi Le Roi lion
+L'histoire de la vie||Le Roi lion|L'histoire de la vie Le Roi lion
+Prince Ali||Aladdin|Prince Ali Aladdin
+Partir là-bas||La Petite Sirène|Partir là-bas La Petite Sirène
+Histoire éternelle||La Belle et la Bête|Histoire éternelle La Belle et la Bête
+Être un homme comme vous||Le Livre de la jungle|Être un homme comme vous Livre de la jungle
+Réflexion||Mulan|Réflexion Mulan
+Où est la vraie vie ?||Raiponce|Où est la vraie vie Raiponce
+J'ai un rêve||Raiponce|J'ai un rêve Raiponce
+Un jour mon prince viendra||Blanche-Neige et les Sept Nains|Un jour mon prince viendra Blanche-Neige
+Un morceau de sucre||Mary Poppins|Un morceau de sucre Mary Poppins
+Chem Cheminée||Mary Poppins|Chem Cheminée Mary Poppins
+La famille Madrigal||Encanto|La famille Madrigal Encanto
+Sous pression||Encanto|Sous pression Encanto
+Un poco loco||Coco|Un poco loco Coco
+I'm a Believer|Smash Mouth|Shrek
+Despicable Me|Pharrell Williams|Moi, moche et méchant
+Real Gone|Sheryl Crow|Cars
+Kung Fu Fighting|CeeLo Green|Kung Fu Panda
+I'm Still Standing|Taron Egerton|Tous en scène
+Tu t'envoles||Peter Pan|Tu t'envoles Peter Pan
+Quand on prie la bonne étoile||Pinocchio|Quand on prie la bonne étoile Pinocchio
+Cruella d'Enfer||Les 101 Dalmatiens|Cruella d'Enfer 101 Dalmatiens
+Les cloches de Notre-Dame||Le Bossu de Notre-Dame|Les cloches de Notre-Dame Bossu
+J'en ai rêvé||La Belle au bois dormant|J'en ai rêvé La Belle au bois dormant
+Bouba||Bouba (générique)|Bouba le petit ourson générique
+Les Bisounours||Les Bisounours (générique)|Bisounours générique
+Jayce et les Conquérants de la Lumière||Jayce (générique)|Jayce et les conquérants de la lumière générique
+Les Maîtres de l'univers||Les Maîtres de l'univers (générique)|Les Maîtres de l'univers générique
+Les Tortues Ninja||Les Tortues Ninja (générique)|Tortues Ninja générique
+Bioman||Bioman (générique)|Bioman générique
+Lady Oscar||Lady Oscar (générique)|Lady Oscar générique
+Clémentine||Clémentine (générique)|Clémentine générique dessin animé
+Rémi sans famille||Rémi sans famille (générique)|Rémi sans famille générique
+Heidi||Heidi (générique)|Heidi générique
+Maya l'abeille||Maya l'abeille (générique)|Maya l'abeille générique
+Tom Sawyer||Tom Sawyer (générique)|Tom Sawyer générique
+Digimon||Digimon (générique)|Digimon générique français
+Hamtaro||Hamtaro (générique)|Hamtaro générique
+Bob le bricoleur||Bob le bricoleur (générique)|Bob le bricoleur générique
+Oui-Oui||Oui-Oui (générique)|Oui-Oui générique
+Babar||Babar (générique)|Babar générique
+Les aventures de Tintin||Tintin (générique)|Les aventures de Tintin générique
+Lucky Luke||Lucky Luke (générique)|Lucky Luke générique
+Denver, le dernier dinosaure||Denver (générique)|Denver le dernier dinosaure générique
+Dragon Ball||Dragon Ball (générique)|Dragon Ball générique français
+Yakari||Yakari (générique)|Yakari générique
+Kirikou||Kirikou et la Sorcière|Kirikou Youssou N'Dour
+Belleville Rendez-vous||Les Triplettes de Belleville|Belleville Rendez-vous
 `)}
 ];
 })();
