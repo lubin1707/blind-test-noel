@@ -76,6 +76,18 @@ ol li{margin:4px 0}
 .plist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .plist span{border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px;color:#fff}
 .plist span.off{opacity:.45}
+.plist span{display:inline-flex;align-items:center;gap:6px}
+.av{display:inline-grid;place-items:center;border-radius:50%;object-fit:cover;flex:none;color:#fff;font-weight:800;background:#555}
+.avs{width:26px;height:26px;font-size:13px;border:2px solid rgba(255,255,255,.8)}
+.lutbox{margin:14px 0 4px;padding:14px;border-radius:16px;background:rgba(0,0,0,.18)}
+.lutbox h3{font-size:22px;margin-bottom:4px}
+.btnlike{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:14px;background:var(--gold);color:#2b2100;font-weight:800;cursor:pointer;margin:0}
+.lutgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin:12px 0}
+.lut{position:relative;display:grid;gap:4px;justify-items:center}
+.lut img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
+.lut input{min-height:34px;padding:4px 6px;font-size:13px;text-align:center}
+.lut button{position:absolute;top:-6px;right:0;min-height:30px;min-width:30px;padding:0;border-radius:50%;background:#111;font-size:13px}
+.bzav{width:clamp(110px,16vw,170px);height:clamp(110px,16vw,170px);font-size:56px;border:6px solid #fff;margin:0 auto 10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 </style>
 <section id="vSetup" hidden>
   <div class="grid">
@@ -126,6 +138,13 @@ ol li{margin:4px 0}
     <div class="card">
       <h2><b>4.</b> Buzzers sur téléphone</h2>
       <p class="mut">Facultatif. Les joueurs scannent le QR code et buzzent depuis leur téléphone ; la musique se coupe au premier buzz. Sans téléphone, l'animateur peut buzzer pour une équipe avec les touches 1 à 8.</p>
+      <div class="lutbox">
+        <h3>Lutins des joueurs</h3>
+        <p class="mut">Une photo par lutin ; chaque joueur choisit le sien en rejoignant. Les photos restent sur ce PC : elles ne sont jamais mises en ligne et partent chiffrées vers les téléphones et la télé, seulement pendant la partie.</p>
+        <div class="row"><label class="btnlike" for="lutinFiles">Ajouter des photos</label><input type="file" id="lutinFiles" accept="image/*" multiple hidden><span id="lutinCount" class="mut"></span></div>
+        <div id="lutinGrid" class="lutgrid"></div>
+        <button id="btnLutinClear" type="button" hidden>Effacer toutes les photos</button>
+      </div>
       <label>Les joueurs…</label>
       <div class="chips">
         <label class="chip"><input type="radio" name="bmode" value="equipes"><span>rejoignent une équipe</span></label>
@@ -257,6 +276,7 @@ ol li{margin:4px 0}
     </div>
   </div>
   <div id="buzzBanner" hidden>
+    <div id="buzzAv"></div>
     <h3 id="buzzWho"></h3>
     <p id="buzzTeam"></p>
     <div id="bzTime" class="bztime"></div>
@@ -314,22 +334,38 @@ ol li{margin:4px 0}
     <h2>Rejoindre le blind test</h2>
     <label for="pName">Ton prénom</label>
     <input id="pName" maxlength="20" autocomplete="given-name">
+    <div id="pLutBox" hidden><label>Choisis ton lutin</label><div id="pLutins" class="plutgrid"></div></div>
     <div id="pTeamBox"><label>Ton équipe</label><div id="pTeams" class="chips"></div></div>
     <div class="start"><button id="pGo" class="main" type="button">C'est parti !</button></div>
     <p id="pConn" class="mut">Connexion à la partie…</p>
   </div>
   <div id="pBuzz" hidden>
-    <div class="phead"><div><b id="pMe"></b> <span id="pTeamTag" class="tagc"></span></div><button id="pChange" type="button">Changer</button></div>
+    <div class="phead"><div class="pme"><span id="pMeAv"></span><div><b id="pMe"></b><br><span id="pTeamTag" class="tagc"></span></div></div><button id="pChange" type="button">Changer</button></div>
     <div id="pAnswer" class="card" hidden>
       <img id="pAnsImg" alt="" hidden>
       <div><p class="mut" style="margin:0">La réponse</p><h3 id="pAnsMain"></h3><p id="pAnsSub"></p></div>
     </div>
+    <div id="pHero" hidden><div id="pHeroAv"></div><p id="pHeroName"></p></div>
     <button id="pBtn" class="buzzer" type="button">BUZZ</button>
     <p id="pStatus" class="pstatus">En attente…</p>
     <div id="pScores"></div>
     <p id="pConn2" class="mut" style="text-align:center"></p>
   </div>
 </section>
+<style>
+.plutgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:6px}
+.plut{display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px;border:2px solid transparent;background:rgba(0,0,0,.2);min-height:auto;font-weight:700;font-size:12px;line-height:1.2}
+.plut img{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.plut.sel{border-color:var(--gold);background:rgba(244,197,66,.18)}
+.plut:disabled{opacity:.3}
+.pme{display:flex;align-items:center;gap:10px}
+.pmeav{width:54px;height:54px;font-size:22px;border:3px solid #fff}
+#pHero{text-align:center;margin:6px 0}
+.heroav{width:min(62vw,260px);height:min(62vw,260px);font-size:96px;border:8px solid #fff;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:pop .25s ease-out}
+#pHeroName{font:800 26px "Baloo 2",sans-serif;margin:10px 0 0}
+#pScores .sc .av{width:30px;height:30px;font-size:14px;border:2px solid #fff;margin-right:-8px}
+#pScores .sc .avsrow{display:flex;padding-right:8px}
+</style>
 </main>
 
 <style>
@@ -347,7 +383,7 @@ body.tvmode main{max-width:none;padding:24px 32px}
 .tvdisc.spin .disc{animation:spin 2.2s linear infinite}
 .tvcount{position:absolute;inset:0;display:grid;place-items:center;font:800 clamp(60px,8vw,130px) "Baloo 2",sans-serif;color:#fff;text-shadow:0 4px 20px #000}
 .tvbuzz{border-radius:28px;padding:40px 56px;color:#fff;animation:pop .25s ease-out;position:relative}
-.tvbuzz h2{font-size:clamp(48px,6vw,96px)}
+.tvbuzz h2{font-size:clamp(40px,4.4vw,80px)}
 .tvbuzz p{font:800 clamp(24px,2.4vw,40px) "Baloo 2",sans-serif;margin:6px 0 0}
 .tvbuzz .tvcount{position:static;font-size:clamp(60px,7vw,110px)}
 .tvans{display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:center}
@@ -373,12 +409,41 @@ body.tvmode main{max-width:none;padding:24px 32px}
 #tvSmallQr{display:flex;gap:16px;align-items:center;margin-top:24px}
 #tvSmallQr img{width:140px;aspect-ratio:1;background:#fff;border-radius:14px;padding:6px;image-rendering:pixelated}
 #tvSmallQr p{margin:0;font-size:20px;font-weight:700}
+.tvbuzz{display:flex;gap:40px;align-items:center;text-align:left}
+.tvhero{width:min(26vw,44vh);height:min(26vw,44vh);font-size:120px;border:10px solid #fff;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.tvbuzz .tvcount{text-align:left}
+.tvp{display:inline-flex;flex-direction:column;align-items:center;gap:6px;background:transparent!important;padding:0!important}
+.tvp b{font-size:22px}
+.tvpav{width:96px;height:96px;font-size:40px;border:5px solid #fff}
+.tvfaces{display:inline-flex;margin-right:12px}
+.tvbav{width:clamp(38px,4.4vh,56px);height:clamp(38px,4.4vh,56px);font-size:20px;border:3px solid #fff;margin-right:-10px}
+.tvrow.lead .tvbav{border-color:var(--gold)}
+.crown{width:1.3em;height:1.3em;display:inline-block;vertical-align:middle}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:24px;width:100%}
+.pod{display:grid;justify-items:center;gap:10px;flex:1;max-width:280px;font-size:clamp(20px,2vw,30px)}
+.podfaces{display:flex;flex-direction:column;align-items:center}
+.podfaces .crown{width:80px;height:80px;margin-bottom:-14px}
+.podfaces .av{margin-top:-8px}
+.podav{width:clamp(80px,9vw,140px);height:clamp(80px,9vw,140px);font-size:48px;border:6px solid #fff}
+.p1 .podav{width:clamp(110px,12vw,190px);height:clamp(110px,12vw,190px)}
+.podstep{width:100%;border-radius:18px 18px 0 0;color:#fff;font:800 clamp(40px,5vw,80px)/1 "Baloo 2",sans-serif;display:grid;place-items:center;padding:16px 0}
+.podstep small{font-size:clamp(18px,1.6vw,26px)}
+.p1 .podstep{min-height:30vh}.p2 .podstep{min-height:21vh}.p3 .podstep{min-height:14vh}
+#tvAudio{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.75);display:grid;place-items:center;padding:20px}
+#tvAudio .card{background:var(--bg);max-width:560px;text-align:center}
+#tvAudio h2{font-size:40px}#tvAudio p{font-size:18px}
+#tvAudio button{font-size:22px;min-height:64px;padding:12px 32px}
+#tvPlay{position:relative}
+#tvYtWrap{position:absolute;left:0;top:0;width:320px;height:200px;opacity:.01;pointer-events:none;z-index:-1}
+#tvYtWrap iframe{width:100%;height:100%;border:0}
+#tvYtWrap.show{position:relative;opacity:1;z-index:1;width:min(100%,1100px);height:auto;aspect-ratio:16/9;margin:18px auto 0;border-radius:24px;overflow:hidden}
 #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
 #toast.on{transform:translate(-50%,0)}
 #qrModal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:grid;place-items:center;padding:20px}
 #qrModal .card{background:var(--bg);max-width:560px;width:100%;text-align:center}
 #qrModal img{width:min(80vw,360px);aspect-ratio:1;background:#fff;border-radius:16px;padding:10px;image-rendering:pixelated}
 </style>
+<div id="tvAudio" hidden><div class="card"><h2>Son sur la télé</h2><p>Clique une fois ici avant de diffuser cet onglet : la musique, les extraits de films et le buzz sortiront de cet onglet, donc de la télé.</p><button id="tvAudioBtn" class="main" type="button" disabled>Préparation du son…</button><p class="mut"><a href="#" id="tvAudioSkip">Non merci, le son reste sur le PC</a></p></div></div>
 <section id="vTv" hidden>
   <div>
     <div class="tvhead"><h2 id="tvHead">Blind test de Noël</h2><span id="tvTheme" class="tag" hidden></span></div>
@@ -388,7 +453,7 @@ body.tvmode main{max-width:none;padding:24px 32px}
       <code id="tvJoinUrl"></code>
       <div id="tvPlayers"></div>
     </div>
-    <div id="tvPlay" hidden><div id="tvState"></div></div>
+    <div id="tvPlay" hidden><div id="tvState"></div><div id="tvYtWrap"><div id="tvYt"></div></div></div>
     <p id="tvConn" class="mut">Connexion à la partie…</p>
   </div>
   <div>
@@ -432,6 +497,34 @@ function loadScript(src){return loaded[src] ||= new Promise((ok,ko)=>{const s=do
 let toastT;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),4500)}
 $("#snow").innerHTML = Array.from({length:36},()=>{const s=2+Math.random()*5;return `<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${8+Math.random()*12}s;animation-delay:${-Math.random()*20}s"></i>`}).join("");
+/* ---------- Chiffrement de bout en bout (clé dans le # du QR code, jamais envoyée au relais) ---------- */
+const b64uEnc = u8 => btoa(String.fromCharCode(...u8)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64uDec = s => {s=String(s||"").replace(/-/g,"+").replace(/_/g,"/");s+="=".repeat((4-s.length%4)%4);return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};
+function toB64(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function fromB64(str){const bin=atob(str);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+const newKeyStr = () => b64uEnc(crypto.getRandomValues(new Uint8Array(16)));
+const importKey = s => crypto.subtle.importKey("raw",b64uDec(s),"AES-GCM",false,["encrypt","decrypt"]);
+async function sealMsg(key,obj){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(JSON.stringify(obj))));
+  const out=new Uint8Array(12+ct.length); out.set(iv); out.set(ct,12); return "E1"+toB64(out);
+}
+async function openMsg(key,msg){
+  try{
+    const s=typeof msg==="string"?msg:new TextDecoder().decode(msg);
+    if(!key||!s.startsWith("E1")) return null;
+    const b=fromB64(s.slice(2)); if(b.length<29) return null;
+    const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)},key,b.slice(12));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }catch(e){return null}
+}
+const hashKey = () => new URLSearchParams(location.hash.slice(1)).get("k")||"";
+/* ---------- Lutins (avatars) ---------- */
+const okImg = s => typeof s==="string" && s.length<400000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s);
+function avHTML(img,name,color,cls){
+  return okImg(img) ? `<img class="av ${cls}" src="${img}" alt="${esc(name||"")}">`
+    : `<span class="av avi ${cls}" style="background:${esc(color||"#555")}">${esc(String(name||"?").trim().charAt(0).toUpperCase()||"?")}</span>`;
+}
 function show(v){for(const id of ["vSetup","vGame","vEnd","vPlayer","vTv"]) $("#"+id).hidden = id!==v; window.scrollTo({top:0})}
 const params = new URLSearchParams(location.search);
 const JOIN = (params.get("join")||"").replace(/[^a-z0-9]/gi,"").slice(0,12);
@@ -443,46 +536,67 @@ if(JOIN){
   show("vPlayer");
   $("#spStatus").textContent = "Partie " + JOIN.toUpperCase();
   const pid = LS.get("bt_pid",null) || uid(10); LS.set("bt_pid",pid);
-  const me = LS.get("bt_me_"+JOIN,{name:LS.get("bt_pname",""),team:null});
+  const me = LS.get("bt_me_"+JOIN,{name:LS.get("bt_pname",""),team:null,lutin:null});
   const T = "btnoel/" + JOIN;
   const bi = Math.min(BROKERS.length-1, Math.max(0, +(params.get("b")||0)));
-  let S = null, client = null, joined = false, lastBuzz = 0, wake = null;
+  const av = {}; /* photos des lutins : en mémoire seulement, jamais enregistrées */
+  let S = null, client = null, joined = false, lastBuzz = 0, key = null, lastTs = 0, joinedAt = 0;
   let ansKey = "", ansDeadline = 0, baseStatus = "";
+  $("#pName").value = me.name || "";
+  const setConn = t => {$("#pConn").textContent=t;$("#pConn2").textContent=t};
+  const myTeam = () => S?.mode==="solo" ? pid : me.team;
+  const playerOf = id => (S?.players||[]).find(p=>p.id===id);
+  const imgOfPlayer = id => av[playerOf(id)?.lutin]?.img || "";
   function showStatus(){
     const left = ansDeadline ? Math.max(0,Math.ceil((ansDeadline-Date.now())/1000)) : 0;
     $("#pStatus").textContent = baseStatus + (ansDeadline && S?.round?.first ? " · "+left+" s" : "");
   }
   setInterval(()=>{if(ansDeadline&&joined)showStatus()},250);
-  $("#pName").value = me.name || "";
-  const setConn = t => {$("#pConn").textContent=t;$("#pConn2").textContent=t};
-  const myTeam = () => S?.mode==="solo" ? pid : me.team;
-  const hello = () => client?.connected && client.publish(T+"/p", JSON.stringify({t:"hello",pid,name:me.name,team:me.team}));
-  loadScript(MQTT_JS).then(()=>{
+  const hello = async () => {if(client?.connected&&key) client.publish(T+"/p", await sealMsg(key,{t:"hello",pid,name:me.name,team:me.team,lutin:me.lutin}))};
+  (async()=>{
+    const ks=hashKey();
+    if(!ks){setConn("Lien incomplet : rescanne le QR code affiché sur l'écran de l'animateur.");$("#pGo").disabled=true;return}
+    try{key=await importKey(ks)}catch(e){setConn("Lien abîmé : rescanne le QR code.");$("#pGo").disabled=true;return}
+    try{await loadScript(MQTT_JS)}catch(e){return setConn("Impossible de charger la connexion. Recharge la page.")}
     client = mqtt.connect(BROKERS[bi],{clientId:"p_"+pid+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
-    client.on("connect",()=>{setConn(joined?"":"Connecté : entre ton prénom.");client.subscribe(T+"/s");if(joined)hello()});
+    client.on("connect",()=>{setConn(joined?"":"Connecté : entre ton prénom.");client.subscribe([T+"/s",T+"/a/+"]);if(joined)hello()});
     client.on("reconnect",()=>setConn("Reconnexion…"));
     client.on("offline",()=>setConn("Hors ligne : vérifie le Wi-Fi."));
-    client.on("message",(topic,msg)=>{try{S=JSON.parse(msg.toString())}catch(e){return}render()});
-  }).catch(()=>setConn("Impossible de charger la connexion. Recharge la page."));
+    client.on("message",async(topic,msg)=>{
+      if(topic.startsWith(T+"/a/")){
+        const id=topic.slice(T.length+3);
+        if(!msg.length){delete av[id];return render()}
+        const a=await openMsg(key,msg); if(a&&a.id===id&&okImg(a.img)){av[id]={name:String(a.name||"").slice(0,24),img:a.img};render()}
+        return;
+      }
+      const s=await openMsg(key,msg); if(!s||(s.ts&&s.ts<lastTs)) return;
+      lastTs=s.ts||lastTs; S=s;
+      const mine=playerOf(pid);
+      if(joined && me.lutin && mine && mine.lutin!==me.lutin && Date.now()-joinedAt>4000){me.lutin=null;joined=false;toast("Ce lutin vient d'être pris : choisis-en un autre.")}
+      render();
+    });
+  })();
   setInterval(()=>{if(joined)hello()},15000);
-  async function keepAwake(){try{wake=await navigator.wakeLock?.request("screen")}catch(e){}}
+  async function keepAwake(){try{await navigator.wakeLock?.request("screen")}catch(e){}}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&joined){keepAwake();hello()}});
   $("#pTeams").addEventListener("change",e=>{me.team=e.target.value});
+  $("#pLutins").addEventListener("click",e=>{const b=e.target.closest("[data-lut]");if(!b||b.disabled)return;me.lutin=b.dataset.lut;render()});
   $("#pGo").addEventListener("click",()=>{
     const name=$("#pName").value.trim().slice(0,20);
     if(!name) return toast("Entre ton prénom.");
+    if((S?.lutins||[]).length && !me.lutin) return toast("Choisis ton lutin.");
     if(S?.mode!=="solo" && !(S?.teams||[]).some(t=>t.id===me.team)) return toast("Choisis ton équipe.");
-    me.name=name; LS.set("bt_pname",name); LS.set("bt_me_"+JOIN,me);
-    joined=true; hello(); keepAwake(); render();
+    me.name=name; LS.set("bt_pname",name); LS.set("bt_me_"+JOIN,{name:me.name,team:me.team,lutin:me.lutin});
+    joined=true; joinedAt=Date.now(); $("#pConn2").textContent=""; hello(); keepAwake(); render();
   });
   $("#pChange").addEventListener("click",()=>{joined=false;render()});
-  const buzz = e => {
+  const buzz = async e => {
     e.preventDefault();
     if($("#pBtn").disabled || Date.now()-lastBuzz<800) return;
     lastBuzz=Date.now();
-    client.publish(T+"/p",JSON.stringify({t:"buzz",pid,r:S.round.i,team:myTeam(),name:me.name}));
     try{navigator.vibrate?.(120)}catch(err){}
     $("#pStatus").textContent="Buzz envoyé…";
+    client.publish(T+"/p",await sealMsg(key,{t:"buzz",pid,r:S.round.i,team:myTeam(),name:me.name}));
   };
   $("#pBtn").addEventListener("pointerdown",buzz);
   $("#pBtn").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")buzz(e)});
@@ -490,11 +604,21 @@ if(JOIN){
     $("#pJoin").hidden = joined; $("#pBuzz").hidden = !joined;
     if(!S){$("#pTeams").innerHTML="";return}
     const solo = S.mode==="solo";
+    /* Grille des lutins : ceux déjà pris par d'autres joueurs sont grisés */
+    const lut=S.lutins||[];
+    $("#pLutBox").hidden=!lut.length;
+    if(!joined && lut.length){
+      const taken=new Set((S.players||[]).filter(p=>p.id!==pid&&p.lutin).map(p=>p.lutin));
+      if(me.lutin && (taken.has(me.lutin)||!lut.some(l=>l.id===me.lutin))) me.lutin=null;
+      $("#pLutins").innerHTML=lut.map(l=>{const t=taken.has(l.id), who=t?(S.players.find(p=>p.lutin===l.id)?.name||""):"";
+        return `<button type="button" class="plut${me.lutin===l.id?" sel":""}" data-lut="${esc(l.id)}" ${t?"disabled":""}>${avHTML(av[l.id]?.img,l.name,"#555","")}<span>${esc(t?who:l.name)}</span></button>`}).join("");
+    }
     $("#pTeamBox").hidden = solo;
-    if(!solo) $("#pTeams").innerHTML = S.teams.map(t=>`<label class="chip"><input type="radio" name="pteam" value="${esc(t.id)}" ${t.id===me.team?"checked":""}><span style="border-color:${esc(t.color)}">${esc(t.name)}</span></label>`).join("");
+    if(!solo && !joined) $("#pTeams").innerHTML = S.teams.map(t=>`<label class="chip"><input type="radio" name="pteam" value="${esc(t.id)}" ${t.id===me.team?"checked":""}><span style="border-color:${esc(t.color)}">${esc(t.name)}</span></label>`).join("");
     if(!joined) return;
     const tid = myTeam(), team = S.teams.find(t=>t.id===tid), r = S.round||{};
     $("#pMe").textContent = me.name;
+    $("#pMeAv").innerHTML = avHTML(av[me.lutin]?.img, me.name, team?.color, "pmeav");
     const tag=$("#pTeamTag"); tag.hidden=solo||!team; if(team){tag.textContent=team.name;tag.style.background=team.color}
     const btn=$("#pBtn"); btn.style.background = team?.color || "#d7263d";
     let st, can=false;
@@ -506,9 +630,17 @@ if(JOIN){
     else if((r.locked||[]).includes(tid)) st="Raté : ton équipe ne peut plus buzzer sur cet extrait";
     else if(r.open){st=found.length?"Il reste "+miss+" à trouver : buzze !":"Buzze dès que tu sais !";can=true}
     else st="Attends le prochain extrait…";
-    const key=r.first?r.first.pid+"/"+r.i:"";
-    if(key!==ansKey){ansKey=key;ansDeadline=r.first&&r.ansLeft?Date.now()+r.ansLeft:0}
+    const key2=r.first?r.first.pid+"/"+r.i:"";
+    if(key2!==ansKey){ansKey=key2;ansDeadline=r.first&&r.ansLeft?Date.now()+r.ansLeft:0}
     btn.disabled=!can; baseStatus=st; showStatus();
+    /* Lutin en grand quand quelqu'un a buzzé */
+    const hero=S.game===true&&r.first;
+    $("#pHero").hidden=!hero; btn.hidden=!!hero;
+    if(hero){
+      const bt=S.teams.find(t=>t.id===r.first.team);
+      $("#pHeroAv").innerHTML=avHTML(imgOfPlayer(r.first.pid),r.first.name,bt?.color,"heroav");
+      $("#pHeroName").textContent=r.first.pid===pid?"C'est toi !":r.first.name;
+    }
     const a=S.game===true?r.answer:null;
     $("#pAnswer").hidden=!a;
     if(a){
@@ -517,7 +649,9 @@ if(JOIN){
       im.hidden=!ok; if(ok && im.src!==a.img) im.src=a.img;
     }
     const ranked=S.teams.slice().sort((a,b)=>b.score-a.score);
-    $("#pScores").innerHTML = ranked.map(t=>`<div class="sc" style="background:${esc(t.color)}"><span class="n">${esc(t.name)}${t.id===tid?" (toi)":""}</span><span class="s">${+t.score||0}</span></div>`).join("");
+    $("#pScores").innerHTML = ranked.map(t=>{
+      const mem=(S.players||[]).filter(p=>p.team===t.id).slice(0,5);
+      return `<div class="sc" style="background:${esc(t.color)}">${mem.length?`<span class="avsrow">${mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"")).join("")}</span>`:""}<span class="n">${esc(t.name)}${t.id===tid?" (toi)":""}</span><span class="s">${+t.score||0}</span></div>`}).join("");
   }
 }
 
@@ -526,18 +660,82 @@ else if(TVC){
   show("vTv"); document.body.classList.add("tvmode");
   $("#spStatus").textContent = "Écran TV · partie " + TVC.toUpperCase();
   const bi = Math.min(BROKERS.length-1, Math.max(0, +(params.get("b")||0)));
-  const T = "btnoel/" + TVC, join = BASE+"?join="+TVC+"&b="+bi;
-  let S=null, recvAt=0, client=null;
-  $("#tvJoinUrl").textContent = join.replace(/^https?:\/\//,"");
-  Promise.all([loadScript(MQTT_JS),loadScript(QR_JS)]).then(()=>{
+  const ks = hashKey();
+  const T = "btnoel/" + TVC, join = BASE+"?join="+TVC+"&b="+bi+"#k="+ks;
+  const av = {}; /* photos des lutins : en mémoire seulement */
+  const CROWN = `<svg class="crown" viewBox="0 0 24 24" aria-label="En tête"><path d="M2 8l5 4 5-7 5 7 5-4-2 11H4z" fill="#f4c542"/></svg>`;
+  let S=null, recvAt=0, client=null, key=null, lastTs=0;
+  $("#tvJoinUrl").textContent = join.replace(/#.*$/,"").replace(/^https?:\/\//,"");
+  (async()=>{
+    if(!ks){$("#tvConn").textContent="Lien incomplet : rouvre l'écran TV depuis l'écran de l'animateur.";return}
+    try{key=await importKey(ks)}catch(e){$("#tvConn").textContent="Lien abîmé : rouvre l'écran TV depuis l'animateur.";return}
+    try{await Promise.all([loadScript(MQTT_JS),loadScript(QR_JS)])}catch(e){$("#tvConn").textContent="Impossible de se connecter. Recharge la page.";return}
     const qr=qrcode(0,"M"); qr.addData(join); qr.make();
     const img=qr.createDataURL(8,2); $("#tvQrBig").src=img; $("#tvQrSmall").src=img;
     client = mqtt.connect(BROKERS[bi],{clientId:"tv_"+TVC+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
-    client.on("connect",()=>{client.subscribe(T+"/s");$("#tvConn").textContent=""});
+    client.on("connect",()=>{client.subscribe([T+"/s",T+"/a/+"]);$("#tvConn").textContent=""});
     client.on("offline",()=>{$("#tvConn").textContent="Connexion perdue, reconnexion…"});
-    client.on("message",(t,m)=>{try{S=JSON.parse(m.toString())}catch(e){return}recvAt=Date.now();render()});
-  }).catch(()=>{$("#tvConn").textContent="Impossible de se connecter. Recharge la page."});
+    client.on("message",async(topic,m)=>{
+      if(topic.startsWith(T+"/a/")){
+        const id=topic.slice(T.length+3);
+        if(!m.length){delete av[id];return render()}
+        const a=await openMsg(key,m); if(a&&a.id===id&&okImg(a.img)){av[id]={img:a.img};render()}
+        return;
+      }
+      const s=await openMsg(key,m); if(!s||(s.ts&&s.ts<lastTs)) return;
+      lastTs=s.ts||lastTs; S=s; recvAt=Date.now(); render();
+    });
+  })();
   try{navigator.wakeLock?.request("screen")}catch(e){}
+  /* ---- Son sur l'écran TV : cet onglet devient le lecteur (même navigateur que l'animateur) ---- */
+  const canAudio = !!LS.get("bt_tok",null) && "BroadcastChannel" in window;
+  const mbc = canAudio ? new BroadcastChannel("bt_media") : null;
+  let sp=null, spId=null, tvYt=null, tvYtReady=null, ac2=null, audioOn=false;
+  const getTok = async () => {
+    for(let k=0;k<40;k++){const t=LS.get("bt_tok",null);if(t&&Date.now()<t.exp)return t.access;if(k===0)mbc.postMessage({t:"needtoken"});await new Promise(r=>setTimeout(r,300))}
+    throw new Error("token");
+  };
+  const announce = () => {if(spId&&audioOn) mbc.postMessage({t:"tvready",deviceId:spId})};
+  function tvBeep(low){
+    try{ac2 ||= new (window.AudioContext||window.webkitAudioContext)();const o=ac2.createOscillator(),g=ac2.createGain(),t=ac2.currentTime,d=low?0.7:0.35;
+      o.type=low?"sawtooth":"square"; if(low){o.frequency.setValueAtTime(220,t);o.frequency.linearRampToValueAtTime(110,t+d)}else{o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(660,t+0.12)}
+      g.gain.setValueAtTime(0.15,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(g).connect(ac2.destination);o.start(t);o.stop(t+d+0.01)}catch(e){}
+  }
+  function tvYtInit(){
+    return tvYtReady ||= new Promise((ok,ko)=>{
+      window.onYouTubeIframeAPIReady=()=>{tvYt=new YT.Player("tvYt",{width:"100%",height:"100%",playerVars:{controls:0,disablekb:1,rel:0,playsinline:1,iv_load_policy:3,fs:0},events:{onReady:()=>ok(tvYt),onError:()=>mbc.postMessage({t:"yterror"})}})};
+      loadScript("https://www.youtube.com/iframe_api").catch(e=>{tvYtReady=null;ko(e)});
+    });
+  }
+  if(canAudio){
+    $("#tvAudio").hidden=false;
+    window.onSpotifyWebPlaybackSDKReady = () => {
+      sp = new Spotify.Player({name:"Écran TV (blind test)",getOAuthToken:cb=>{getTok().then(cb).catch(()=>{})},volume:0.9});
+      sp.addListener("ready",({device_id})=>{spId=device_id;$("#tvAudioBtn").disabled=false;$("#tvAudioBtn").textContent="Activer le son sur la télé";announce()});
+      sp.addListener("not_ready",()=>{spId=null});
+      sp.addListener("initialization_error",()=>{$("#tvAudioBtn").textContent="Son impossible dans ce navigateur"});
+      sp.connect();
+    };
+    loadScript("https://sdk.scdn.co/spotify-player.js").catch(()=>{$("#tvAudioBtn").textContent="Lecteur Spotify indisponible"});
+    $("#tvAudioBtn").addEventListener("click",()=>{
+      sp?.activateElement?.(); audioOn=true; $("#tvAudio").hidden=true; tvBeep(); announce(); tvYtInit().catch(()=>{});
+      toast("Son activé : la musique passe maintenant par cet onglet.");
+    });
+    $("#tvAudioSkip").addEventListener("click",e=>{e.preventDefault();$("#tvAudio").hidden=true});
+    mbc.onmessage = async e => {
+      const d=e.data||{}; if(!audioOn) return;
+      if(d.t==="ping") announce();
+      else if(d.t==="beep") tvBeep(d.low);
+      else if(d.t==="speak"){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(d.text||""));u.lang="fr-FR";u.rate=.95;speechSynthesis.speak(u)}catch(x){}}
+      else if(d.t==="hush"){try{speechSynthesis.cancel()}catch(x){}}
+      else if(d.t==="yt"){try{const p=await tvYtInit();p.loadVideoById({videoId:String(d.id),startSeconds:+d.start||0})}catch(x){mbc.postMessage({t:"yterror"})}}
+      else if(d.t==="ytpause"){try{tvYt?.pauseVideo()}catch(x){}}
+      else if(d.t==="ytplay"){try{tvYt?.playVideo()}catch(x){}}
+    };
+    addEventListener("beforeunload",()=>{try{sp?.disconnect()}catch(e){}});
+  }
+  const pOf = id => (S?.players||[]).find(p=>p.id===id);
+  const membersOf = tid => (S?.players||[]).filter(p=>p.team===tid);
   function render(){
     if(!S) return;
     const r=S.round||{}, game=S.game===true, over=S.game==="over";
@@ -547,19 +745,25 @@ else if(TVC){
     $("#tvLobby").hidden=!lobby; $("#tvPlay").hidden=lobby;
     $("#tvSmallQr").hidden=lobby||over;
     if(lobby){
-      const names=S.players||[];
-      $("#tvPlayers").innerHTML = names.length ? names.map(n=>`<span>${esc(n)}</span>`).join("") : `<span class="none">En attente des joueurs…</span>`;
+      const ps=S.players||[];
+      $("#tvPlayers").innerHTML = ps.length ? ps.map(p=>{const t=(S.teams||[]).find(x=>x.id===p.team);return `<span class="tvp">${avHTML(av[p.lutin]?.img,p.name,t?.color,"tvpav")}<b>${esc(p.name)}</b></span>`}).join("") : `<span class="none">En attente des joueurs…</span>`;
     }
+    const teams=(S.teams||[]).slice().sort((a,b)=>b.score-a.score);
     const st=$("#tvState"); let html="";
     if(over){
-      const top=(S.teams||[]).slice().sort((a,b)=>b.score-a.score)[0];
-      html=`<h2 class="tvbig">Bravo ${esc(top?.name||"")} !</h2>`;
+      const podium=[teams[1],teams[0],teams[2]].map((t,k)=>{
+        if(!t) return "";
+        const place=[2,1,3][k], mem=membersOf(t.id).slice(0,4);
+        const faces=mem.length?mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"podav")).join(""):avHTML("",t.name,t.color,"podav");
+        return `<div class="pod p${place}"><div class="podfaces">${place===1?CROWN:""}${faces}</div><b>${esc(t.name)}</b><div class="podstep" style="background:${esc(t.color)}">${place}<small>${+t.score||0} pts</small></div></div>`;
+      }).join("");
+      html=`<div class="podium">${podium}</div>`;
     } else if(game && r.answer){
       const a=r.answer, ok=/^https:\/\/i\.scdn\.co\//.test(a.img||"");
       html=`<div class="tvans">${ok?`<img src="${esc(a.img)}" alt="">`:""}<div><p>La réponse</p><h2>${esc(a.main)}</h2><h3>${esc(a.sub)}</h3></div></div>`;
     } else if(game && r.first){
-      const t=(S.teams||[]).find(x=>x.id===r.first.team);
-      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}"><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}<div id="tvAnsT" class="tvcount"></div></div>`;
+      const t=(S.teams||[]).find(x=>x.id===r.first.team), p=pOf(r.first.pid);
+      html=`<div class="tvbuzz" style="background:${esc(t?.color||"#d7263d")}">${avHTML(av[p?.lutin]?.img,r.first.name,"rgba(0,0,0,.25)","tvhero")}<div><h2>${esc(r.first.name)} a buzzé !</h2>${t&&t.name!==r.first.name?`<p>${esc(t.name)}</p>`:""}<div id="tvAnsT" class="tvcount"></div></div></div>`;
     } else if(game){
       const found=r.found||[];
       html=`<div class="tvdisc${r.phase==="playing"?" spin":""}"><div class="disc"></div><div id="tvClipT" class="tvcount"></div></div>`+
@@ -568,8 +772,12 @@ else if(TVC){
          r.phase==="ready"?`<p class="tvfound">Préparez vos buzzers…</p>`:"");
     }
     st.innerHTML=html;
-    const teams=(S.teams||[]).slice().sort((a,b)=>b.score-a.score), max=Math.max(1,...teams.map(t=>+t.score||0));
-    $("#tvBoard").innerHTML = teams.map((t,i)=>`<div class="tvrow${(r.locked||[]).includes(t.id)?" lock":""}"><span class="tvrank">${i+1}</span><div class="tvbar" style="width:${Math.max(18,(+t.score||0)/max*100)}%;background:${esc(t.color)}">${esc(t.name)}</div><span class="tvpts">${+t.score||0}</span></div>`).join("");
+    $("#tvYtWrap").classList.toggle("show", !!(game && r.answer && r.answer.video && audioOn));
+    const max=Math.max(1,...teams.map(t=>+t.score||0)), lead=teams[0]&&(+teams[0].score>0)&&!(teams[1]&&teams[1].score===teams[0].score);
+    $("#tvBoard").innerHTML = teams.map((t,i)=>{
+      const mem=membersOf(t.id).slice(0,4);
+      const faces=mem.map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"tvbav")).join("");
+      return `<div class="tvrow${(r.locked||[]).includes(t.id)?" lock":""}${i===0&&lead?" lead":""}"><span class="tvrank">${i===0&&lead?CROWN:i+1}</span><div class="tvbar" style="width:${Math.max(18,(+t.score||0)/max*100)}%;background:${esc(t.color)}">${faces?`<span class="tvfaces">${faces}</span>`:""}${esc(t.name)}</div><span class="tvpts">${+t.score||0}</span></div>`}).join("");
     tick();
   }
   function tick(){
@@ -791,11 +999,12 @@ const isMedia = r => r.kind==="song" ? !!r.track : !!r.yt;
 const clipMs = r => (r.kind==="quote" ? Math.max(G.dur,25) : G.dur)*1000;
 async function mediaPlay(r){
   if(r.kind==="song") return playAt(r.track.uri,r.pos);
+  if(tvAudio()){mbc.postMessage({t:"yt",id:r.yt.id,start:r.yt.start||0});return true}
   try{const p=await ytInit();p.loadVideoById({videoId:r.yt.id,startSeconds:r.yt.start||0});return true}
   catch(e){toast("YouTube indisponible : voix de synthèse.");r.yt=null;ui();return false}
 }
-function mediaPause(r){if(!r)return;if(r.kind==="song")spPause();else try{ytP?.pauseVideo()}catch(e){}}
-async function mediaResume(r){if(r.kind==="song")return spResume();try{ytP?.playVideo();return true}catch(e){return false}}
+function mediaPause(r){if(!r)return;if(r.kind==="song")spPause();else if(tvAudio())mbc.postMessage({t:"ytpause"});else try{ytP?.pauseVideo()}catch(e){}}
+async function mediaResume(r){if(r.kind==="song")return spResume();if(tvAudio()){mbc.postMessage({t:"ytplay"});return true}try{ytP?.playVideo();return true}catch(e){return false}}
 function clipStart(tr){
   const d=tr.dur, clip=G.dur*1000, max=Math.max(0,d-clip-2000);
   const m=G.startAt==="debut"?0:G.startAt==="milieu"?d*0.35:d*(0.15+Math.random()*0.5);
@@ -860,11 +1069,12 @@ $("#btnLogout").addEventListener("click",logout);
 $("#cid").addEventListener("input",e=>{const m=e.target.value.match(/[0-9a-f]{32}/i);if(m){cid=m[0].toLowerCase();LS.set("bt_cid",cid)}});
 $("#copyRedir").addEventListener("click",()=>{navigator.clipboard?.writeText(REDIRECT).then(()=>toast("Adresse copiée !"),()=>toast("Copie impossible : sélectionne l'adresse à la main."))});
 
-/* ---------- Salle de jeu : buzzers sur téléphone (MQTT) ---------- */
-const room = {code:LS.get("bt_room",null), b:LS.get("bt_roomb",0), client:null, players:{}, mode:LS.get("bt_bmode","equipes"), on:false, connecting:false};
+/* ---------- Salle de jeu : buzzers, lutins, écran TV (relais MQTT, tout chiffré) ---------- */
+const room = {code:LS.get("bt_room",null), b:LS.get("bt_roomb",0), client:null, players:{}, mode:LS.get("bt_bmode","equipes"), on:false, connecting:false, key:null, keyStr:"", lastAv:[]};
 document.querySelectorAll('input[name="bmode"]').forEach(x=>{x.checked=x.value===room.mode});
 document.querySelectorAll('input[name="bmode"]').forEach(x=>x.addEventListener("change",()=>{room.mode=x.value;LS.set("bt_bmode",room.mode);pub();renderRoom()}));
-const joinUrl = () => BASE+"?join="+room.code+"&b="+room.b;
+const joinUrl = () => BASE+"?join="+room.code+"&b="+room.b+"#k="+room.keyStr;
+const tvUrl = () => BASE+"?tv="+room.code+"&b="+room.b+"#k="+room.keyStr;
 function connectBroker(i){
   return new Promise((ok,ko)=>{
     const c = mqtt.connect(BROKERS[i],{clientId:"h_"+room.code+"_"+uid(4),reconnectPeriod:2000,connectTimeout:8000,clean:true,keepalive:30});
@@ -874,12 +1084,24 @@ function connectBroker(i){
     c.once("connect",()=>{if(done)return;done=true;clearTimeout(timer);ok(c)});
   });
 }
+/* Vide les messages conservés par le relais pour un ancien code de salle */
+function clearRetained(client,code,avIds){
+  if(!client?.connected||!code) return;
+  client.publish("btnoel/"+code+"/s","",{retain:true,qos:0});
+  for(const id of avIds||[]) client.publish("btnoel/"+code+"/a/"+id,"",{retain:true,qos:0});
+}
 async function openRoom(fresh){
   if(room.connecting) return;
-  if(fresh || !room.code){room.code=uid(6);LS.set("bt_room",room.code);room.players={}}
+  const oldCode=room.code, oldAv=lutins.map(l=>l.id);
+  const saved=LS.get("bt_roomkey",null);
+  if(fresh || !room.code || !saved || saved.code!==room.code){
+    if(fresh || !room.code){room.code=uid(6);LS.set("bt_room",room.code);room.players={}}
+    room.keyStr=newKeyStr(); LS.set("bt_roomkey",{code:room.code,k:room.keyStr});
+  } else room.keyStr=saved.k;
+  room.key=await importKey(room.keyStr);
   room.connecting=true; $("#roomBox").hidden=false; $("#roomStatus").textContent="Connexion au relais de buzz…";
   try{await Promise.all([loadScript(MQTT_JS),loadScript(QR_JS)])}catch(e){room.connecting=false;$("#roomStatus").textContent="Impossible de charger le module de buzz.";return}
-  if(room.client){try{room.client.end(true)}catch(e){};room.client=null}
+  if(room.client){if(fresh)clearRetained(room.client,oldCode,oldAv);try{room.client.end(false)}catch(e){};room.client=null}
   const order=[room.b,...BROKERS.keys()].filter((v,i,a)=>a.indexOf(v)===i&&v<BROKERS.length);
   for(const i of order){
     try{room.client=await connectBroker(i);room.b=i;LS.set("bt_roomb",i);break}catch(e){}
@@ -889,22 +1111,31 @@ async function openRoom(fresh){
   room.on=true;
   const T="btnoel/"+room.code;
   room.client.subscribe(T+"/p");
-  room.client.on("message",(topic,msg)=>{let m;try{m=JSON.parse(msg.toString())}catch(e){return}onPlayerMsg(m)});
-  room.client.on("connect",()=>{room.client.subscribe(T+"/p");pub();renderRoom()});
+  room.client.on("message",async(topic,msg)=>{const m=await openMsg(room.key,msg);if(m)onPlayerMsg(m)});
+  room.client.on("connect",()=>{room.client.subscribe(T+"/p");pubLutins();pub();renderRoom()});
   room.client.on("offline",renderRoom);
   const qr=qrcode(0,"M"); qr.addData(joinUrl()); qr.make();
-  const img=qr.createDataURL(8,2);
+  const img=qr.createDataURL(6,2);
   $("#qrImg").src=img; $("#qrBig").src=img;
-  $("#joinUrl").textContent=joinUrl(); $("#joinUrl2").textContent=joinUrl(); $("#tvUrl").textContent=tvUrl();
+  const short=u=>u.replace(/#.*$/,"").replace(/^https?:\/\//,"");
+  $("#joinUrl").textContent=short(joinUrl()); $("#joinUrl2").textContent=short(joinUrl()); $("#tvUrl").textContent=short(tvUrl());
   $("#btnRoom").textContent="QR code affiché"; $("#btnRoomNew").hidden=false;
-  pub(); renderRoom();
+  pubLutins(); pub(); renderRoom();
 }
+async function send(topic,obj,retain){
+  if(!room.on||!room.client?.connected||!room.key) return;
+  room.client.publish(topic, await sealMsg(room.key,obj), {retain:!!retain,qos:0});
+}
+function lutinTaken(lid,pid){return !!lid && Object.entries(room.players).some(([p,x])=>p!==pid&&x.lutin===lid&&Date.now()-x.seen<90000)}
 function onPlayerMsg(m){
   if(!m || typeof m.pid!=="string" || m.pid.length>40) return;
   const name=String(m.name||"?").slice(0,20);
   if(m.t==="hello"){
-    const p=room.players[m.pid], changed=!p||p.name!==name||p.team!==m.team;
-    room.players[m.pid]={name,team:m.team,seen:Date.now()};
+    const p=room.players[m.pid];
+    let lutin=typeof m.lutin==="string"&&lutins.some(l=>l.id===m.lutin)?m.lutin:null;
+    if(lutinTaken(lutin,m.pid)) lutin=null;
+    const changed=!p||p.name!==name||p.team!==m.team||p.lutin!==lutin;
+    room.players[m.pid]={name,team:m.team,lutin,seen:Date.now()};
     if(room.mode==="solo") ensureSoloTeam(m.pid,name);
     if(changed){renderRoom();pub()}
   } else if(m.t==="buzz"){
@@ -927,10 +1158,11 @@ function ensureSoloTeam(pid,name){
     else if(g.name!==name){g.name=name;save();ui()}
   }
 }
+const lutinImg = lid => lutins.find(l=>l.id===lid)?.img||"";
 function renderRoom(){
   const list=Object.entries(room.players), now=Date.now();
   const tl=currentTeams();
-  const html=list.length?list.map(([pid,p])=>{const tid=room.mode==="solo"?pid:p.team;const i=tl.findIndex(t=>t.id===tid);const col=i>=0?(tl[i].color||COLORS[i%COLORS.length]):"#555";return `<span style="background:${col}" class="${now-p.seen>45000?"off":""}">${esc(p.name)}</span>`}).join(""):`<span style="background:#555">Personne n'a encore rejoint</span>`;
+  const html=list.length?list.map(([pid,p])=>{const tid=room.mode==="solo"?pid:p.team;const i=tl.findIndex(t=>t.id===tid);const col=i>=0?(tl[i].color||COLORS[i%COLORS.length]):"#555";return `<span style="background:${col}" class="${now-p.seen>45000?"off":""}">${avHTML(lutinImg(p.lutin),p.name,col,"avs")}${esc(p.name)}</span>`}).join(""):`<span style="background:#555">Personne n'a encore rejoint</span>`;
   $("#players").innerHTML=html; $("#players2").innerHTML=html;
   $("#roomStatus").textContent = room.client?.connected ? `Salle ${room.code.toUpperCase()} ouverte · ${list.length} joueur${list.length>1?"s":""}` : "Reconnexion au relais…";
   $("#btnQr").hidden=!room.on;
@@ -941,23 +1173,31 @@ function pub(){
   if(!room.on || !room.client?.connected) return;
   const tl=currentTeams().map(t=>({id:t.id,name:t.name,color:t.color,score:t.score||0}));
   const playing=inGame();
-  const S={mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
+  const S={ts:Date.now(),mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
+    lutins:lutins.map(l=>({id:l.id,name:l.name})),
     round:playing?{i:G.i,n:G.rounds.length,open:roundOpen(),first:G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.buzz.team}:null,
       ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[],
       answer:(G.phase==="revealed"||G.phase==="listening")?answerOf(cur()):null,
       phase:G.phase, theme:cur().th, clipLeft:G.phase==="playing"?G.left:0,
       quote:cur().kind==="quote"&&!cur().yt&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:""}:{i:-1,open:false,locked:[]},
-    players:Object.values(room.players).map(p=>p.name)};
+    players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
-  room.client.publish("btnoel/"+room.code+"/s",JSON.stringify(S),{retain:true,qos:0});
+  send("btnoel/"+room.code+"/s",S,true);
+}
+/* Chaque photo de lutin part chiffrée, une fois, sur son propre canal conservé par le relais */
+function pubLutins(){
+  if(!room.on || !room.client?.connected) return;
+  const ids=lutins.map(l=>l.id);
+  for(const id of room.lastAv) if(!ids.includes(id)) room.client.publish("btnoel/"+room.code+"/a/"+id,"",{retain:true,qos:0});
+  for(const l of lutins) send("btnoel/"+room.code+"/a/"+l.id,{id:l.id,name:l.name,img:l.img},true);
+  room.lastAv=ids;
 }
 $("#btnRoom").addEventListener("click",()=>openRoom(false));
-const tvUrl = () => BASE+"?tv="+room.code+"&b="+room.b;
 async function openTv(){
   const w=window.open("about:blank","_blank");
   if(!room.on) await openRoom(false);
   if(!room.on){w?.close();return toast("Impossible d'ouvrir la salle de jeu pour l'écran TV.")}
-  if(w) w.location.href=tvUrl(); else toast("Ton navigateur a bloqué l'ouverture : ouvre "+tvUrl());
+  if(w) w.location.href=tvUrl(); else toast("Ton navigateur a bloqué l'ouverture de l'écran TV.");
 }
 $("#btnTv").addEventListener("click",openTv);
 $("#btnTv2").addEventListener("click",openTv);
@@ -966,9 +1206,80 @@ $("#btnQr").addEventListener("click",()=>{$("#qrModal").hidden=false;renderRoom(
 $("#qrClose").addEventListener("click",()=>{$("#qrModal").hidden=true});
 $("#qrModal").addEventListener("click",e=>{if(e.target.id==="qrModal")$("#qrModal").hidden=true});
 
+/* ---------- Lutins : photos chargées depuis ce PC, jamais mises en ligne ---------- */
+const ELF_NAMES=["Lutin Farceur","Lutin Gourmand","Lutin Rêveur","Lutin Malin","Lutin Câlin","Lutin Grognon","Lutin Rigolo","Lutin Pressé","Lutin Timide","Lutin Coquin","Lutin Chanteur","Lutin Danseur","Lutin Étoilé","Lutin Givré","Lutin Pétillant","Lutin Rusé","Lutin Joyeux","Lutin Dormeur","Lutin Bricoleur","Lutin Fripon","Lutin Curieux","Lutin Bavard","Lutin Sportif","Lutin Gaffeur","Lutin Sage","Lutin Filou","Lutin Glouton","Lutin Frileux","Lutin Pirate","Lutin Magicien"];
+let lutins = (LS.get("bt_lutins",[])||[]).filter(l=>l&&l.id&&okImg(l.img));
+function saveLutins(){
+  try{localStorage.setItem("bt_lutins",JSON.stringify(lutins));return true}
+  catch(e){toast("Plus de place pour d'autres photos sur ce navigateur.");return false}
+}
+async function fileToThumb(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+    const S=256, c=document.createElement("canvas"); c.width=c.height=S;
+    const w=img.naturalWidth, h=img.naturalHeight, s=Math.min(w,h);
+    c.getContext("2d").drawImage(img,(w-s)/2,(h-s)/2*0.5,s,s,0,0,S,S);
+    return c.toDataURL("image/jpeg",0.8);
+  } finally {URL.revokeObjectURL(url)}
+}
+function renderLutins(){
+  $("#lutinCount").textContent = lutins.length ? `${lutins.length} lutin${lutins.length>1?"s":""}` : "Aucun lutin pour l'instant";
+  $("#lutinGrid").innerHTML = lutins.map(l=>`<div class="lut"><img src="${l.img}" alt=""><input data-lid="${l.id}" value="${esc(l.name)}" aria-label="Nom du lutin" maxlength="24"><button type="button" data-ldel="${l.id}" aria-label="Retirer ce lutin">✕</button></div>`).join("");
+  $("#btnLutinClear").hidden=!lutins.length;
+}
+$("#lutinFiles").addEventListener("change",async e=>{
+  const files=[...e.target.files].slice(0,Math.max(0,30-lutins.length)); e.target.value="";
+  if(!files.length) return toast("30 lutins maximum.");
+  let bad=0;
+  for(const f of files){
+    try{
+      const img=await fileToThumb(f);
+      const used=new Set(lutins.map(l=>l.name));
+      const name=ELF_NAMES.find(n=>!used.has(n))||("Lutin "+(lutins.length+1));
+      lutins.push({id:uid(6),name,img});
+    }catch(err){bad++}
+  }
+  if(!saveLutins()) lutins=LS.get("bt_lutins",[]);
+  renderLutins(); pubLutins(); pub();
+  if(bad) toast(bad+" photo(s) illisible(s) : utilise des fichiers JPEG ou PNG.");
+});
+$("#lutinGrid").addEventListener("input",e=>{const l=lutins.find(x=>x.id===e.target.dataset.lid);if(l){l.name=e.target.value.slice(0,24);saveLutins();clearTimeout(renderLutins.t);renderLutins.t=setTimeout(()=>{pubLutins();pub()},800)}});
+$("#lutinGrid").addEventListener("click",e=>{const id=e.target.dataset.ldel;if(id){lutins=lutins.filter(l=>l.id!==id);saveLutins();renderLutins();pubLutins();pub()}});
+let clearArm=0;
+$("#btnLutinClear").addEventListener("click",()=>{
+  if(Date.now()-clearArm>4000){clearArm=Date.now();$("#btnLutinClear").textContent="Clique encore pour tout effacer";setTimeout(()=>{$("#btnLutinClear").textContent="Effacer toutes les photos"},4000);return}
+  if(room.on) clearRetained(room.client,room.code,lutins.map(l=>l.id));
+  lutins=[]; room.lastAv=[]; LS.del("bt_lutins");
+  for(const p of Object.values(room.players)) p.lutin=null;
+  renderLutins(); pub(); toast("Photos effacées de ce PC et du relais.");
+  $("#btnLutinClear").textContent="Effacer toutes les photos";
+});
+renderLutins();
+
+/* ---------- Écran TV comme sortie son (même navigateur) ---------- */
+const mbc = "BroadcastChannel" in window ? new BroadcastChannel("bt_media") : null;
+let tvDev = null;
+const tvAudio = () => !!tvDev && deviceId()===tvDev;
+if(mbc){
+  mbc.onmessage = async e => {
+    const d=e.data||{};
+    if(d.t==="tvready" && d.deviceId){
+      const isNew=tvDev!==d.deviceId; tvDev=d.deviceId;
+      await fillDevices();
+      if(isNew && [...$("#device").options].some(o=>o.value===tvDev)){devSel=tvDev;$("#device").value=tvDev;LS.set("bt_dev",devSel);toast("Le son passe maintenant par l'écran TV.")}
+      else if(isNew) setTimeout(async()=>{await fillDevices();if([...$("#device").options].some(o=>o.value===tvDev)){devSel=tvDev;$("#device").value=tvDev;LS.set("bt_dev",devSel);toast("Le son passe maintenant par l'écran TV.")}},2500);
+    } else if(d.t==="needtoken"){try{await token()}catch(x){} mbc.postMessage({t:"token"})}
+    else if(d.t==="yterror"){const r=G&&cur();if(r?.kind==="quote"&&r.yt){toast("Cette vidéo ne peut pas être lue : voix de synthèse à la place.");r.yt=null;stopTick();G.phase="ready";ui();pub()}}
+  };
+  mbc.postMessage({t:"ping"});
+}
+
+function hush(){try{speechSynthesis.cancel()}catch(e){} if(tvAudio()) mbc.postMessage({t:"hush"})}
 /* ---------- Son du buzzer ---------- */
 let ac=null;
 function beep(low){
+  if(tvAudio()){mbc.postMessage({t:"beep",low:!!low});return}
   try{
     ac ||= new (window.AudioContext||window.webkitAudioContext)();
     const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime, d=low?0.7:0.35;
@@ -1015,7 +1326,7 @@ async function startGame(){
   activateSdk(); show("vGame"); loadRound(true);
 }
 async function loadRound(auto){
-  stopTick(); stopAns(); try{speechSynthesis.cancel()}catch(e){}
+  stopTick(); stopAns(); hush()
   Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0}); save();
   const r=cur();
   $("#loading").hidden=false; ui();
@@ -1064,7 +1375,7 @@ function handleBuzz(idx,name,pid){
   const team=G.teams[idx]; if(!team || G.locked.includes(team.id)) return;
   const prev=G.phase;
   if(prev==="playing"){stopTick();mediaPause(cur())}
-  try{speechSynthesis.cancel()}catch(e){}
+  hush()
   const at=+$("#ansTime").value||0;
   G.buzz={pid,name,team:team.id,idx,prev,left:G.left||0,deadline:at?Date.now()+at*1000:0};
   G.phase="buzzed"; beep(); save(); ui(); pub(); startAns();
@@ -1111,7 +1422,7 @@ async function resumeAfter(b){
   } else {G.phase=b.prev; ui(); pub()}
 }
 async function reveal(){
-  const r=cur(); stopTick(); stopAns(); try{speechSynthesis.cancel()}catch(e){}
+  const r=cur(); stopTick(); stopAns(); hush()
   const wasPlaying=G.phase==="playing";
   G.buzz=null; G.phase="revealed";
   const played=LS.get("bt_played",[]); if(!played.includes(r.key)){played.push(r.key);LS.set("bt_played",played.slice(-800))}
@@ -1131,7 +1442,7 @@ function next(){
   activateSdk(); G.i++; loadRound(true);
 }
 function endGame(){
-  stopTick(); stopAns(); mediaPause(cur()); try{speechSynthesis.cancel()}catch(e){}
+  stopTick(); stopAns(); mediaPause(cur()); hush()
   G.phase="over"; save();
   const ranked=G.teams.slice().sort((a,b)=>b.score-a.score);
   const top=ranked[0]?.score||0, winners=ranked.filter(t=>t.score===top);
@@ -1142,6 +1453,7 @@ function endGame(){
 }
 function speak(){
   const r=cur(); if(r.kind!=="quote"||!r.it[0]) return;
+  if(tvAudio()){mbc.postMessage({t:"speak",text:r.it[0]});return}
   if(!("speechSynthesis" in window)) return toast("Pas de voix sur cet appareil : lisez-la à voix haute !");
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(r.it[0]); u.lang="fr-FR"; u.rate=.95;
@@ -1158,7 +1470,7 @@ function renderBoard(){
 }
 /* Réponse à afficher (écran principal et téléphones) */
 function answerOf(r){
-  if(r.kind==="quote") return {main:r.it[1]||"",sub:r.it[0]?"« "+r.it[0]+" »":"",img:""};
+  if(r.kind==="quote") return {main:r.it[1]||"",sub:r.it[0]?"« "+r.it[0]+" »":"",img:"",video:!!r.yt};
   const tr=r.track, ans=r.it[2];
   return {main:ans||(tr?tr.name:r.it[0]), sub:tr?(ans?tr.name+" — ":"")+tr.artists:(r.it[1]||""), img:tr?.img||""};
 }
@@ -1166,7 +1478,7 @@ function answerOf(r){
 const twoParts = r => r.kind==="song" && !r.it[2];
 function ui(){
   if(!G || !G.rounds?.length) return;
-  const r=cur(), song=r.kind==="song", ph=G.phase, media=isMedia(r), vid=!song&&!!r.yt;
+  const r=cur(), song=r.kind==="song", ph=G.phase, media=isMedia(r), vid=!song&&!!r.yt&&!tvAudio();
   const revealed=ph==="revealed"||ph==="listening", loading=!$("#loading").hidden;
   $("#roundLbl").textContent=`Manche ${G.i+1} / ${G.rounds.length}`;
   $("#themeLbl").textContent=r.th;
@@ -1187,6 +1499,7 @@ function ui(){
   const bz=$("#buzzBanner"); bz.hidden=ph!=="buzzed";
   if(ph==="buzzed"&&G.buzz){
     const t=G.teams[G.buzz.idx]; bz.style.background=t?.color||"#d7263d";
+    $("#buzzAv").innerHTML=avHTML(lutinImg(room.players[G.buzz.pid]?.lutin),G.buzz.name,t?.color,"bzav");
     $("#buzzWho").textContent=G.buzz.name+" a buzzé !";
     $("#buzzTeam").textContent=room.mode==="solo"||G.buzz.name===t?.name?"":t?.name||"";
     let btns;
