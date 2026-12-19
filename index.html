@@ -118,6 +118,9 @@ ol li{margin:4px 0}
       <select id="dur"><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="20" selected>20 secondes</option><option value="30">30 secondes</option></select>
       <label for="startAt">L'extrait démarre…</label>
       <select id="startAt"><option value="debut">au début du morceau</option><option value="milieu" selected>au cœur du morceau</option><option value="hasard">n'importe où (difficile)</option></select>
+      <label for="ansTime">Temps pour répondre après un buzz</label>
+      <select id="ansTime"><option value="5">5 secondes</option><option value="8" selected>8 secondes</option><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="0">Pas de limite</option></select>
+      <div class="chips" style="margin-top:14px"><label class="chip"><input type="checkbox" id="autoPlay"><span>Lancer l'extrait tout seul à chaque manche</span></label></div>
     </div>
 
     <div class="card">
@@ -210,6 +213,8 @@ ol li{margin:4px 0}
 #buzzBanner button{min-height:54px;font-size:18px;color:#fff;background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.4)}
 #buzzBanner button.ok{background:#1b7f4b;border-color:#1b7f4b}
 #buzzBanner button.ko{background:#111;border-color:#111}
+.bztime{font:800 clamp(40px,8vw,64px)/1 "Baloo 2",sans-serif;margin:0 0 12px}
+.bztime.low{color:#111;text-shadow:0 0 12px #fff}
 .ctrls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .ctrls button{font-size:18px;min-height:56px;padding:10px 22px}
 #award{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
@@ -252,12 +257,10 @@ ol li{margin:4px 0}
   <div id="buzzBanner" hidden>
     <h3 id="buzzWho"></h3>
     <p id="buzzTeam"></p>
-    <div class="row">
-      <button id="bGood1" class="ok" type="button">Bonne réponse +1</button>
-      <button id="bGood2" class="ok" type="button">Titre + artiste +2</button>
-      <button id="bBad" class="ko" type="button">Mauvaise réponse</button>
-    </div>
+    <div id="bzTime" class="bztime"></div>
+    <div class="row" id="bzBtns"></div>
   </div>
+  <p id="foundNote" class="tag" style="justify-self:center;margin:0" hidden></p>
   <div class="ctrls">
     <button id="btnPlay" class="main" type="button">Jouer l'extrait</button>
     <button id="btnReveal" class="gold" type="button">Révéler la réponse</button>
@@ -267,7 +270,7 @@ ol li{margin:4px 0}
   <div id="board"></div>
   <div class="foot">
     <span class="mut">Clavier : Espace jouer/stop · R révéler · N suivant · 1 à 8 buzz d'une équipe</span>
-    <div class="row"><button id="btnQr" type="button" hidden>QR code</button><button id="btnSettings" type="button">Réglages</button><button id="btnEnd" type="button">Terminer la partie</button></div>
+    <div class="row"><button id="btnAuto" type="button">Lecture auto : non</button><button id="btnQr" type="button" hidden>QR code</button><button id="btnSettings" type="button">Réglages</button><button id="btnEnd" type="button">Terminer la partie</button></div>
   </div>
 </section>
 
@@ -375,6 +378,12 @@ if(JOIN){
   const T = "btnoel/" + JOIN;
   const bi = Math.min(BROKERS.length-1, Math.max(0, +(params.get("b")||0)));
   let S = null, client = null, joined = false, lastBuzz = 0, wake = null;
+  let ansKey = "", ansDeadline = 0, baseStatus = "";
+  function showStatus(){
+    const left = ansDeadline ? Math.max(0,Math.ceil((ansDeadline-Date.now())/1000)) : 0;
+    $("#pStatus").textContent = baseStatus + (ansDeadline && S?.round?.first ? " · "+left+" s" : "");
+  }
+  setInterval(()=>{if(ansDeadline&&joined)showStatus()},250);
   $("#pName").value = me.name || "";
   const setConn = t => {$("#pConn").textContent=t;$("#pConn2").textContent=t};
   const myTeam = () => S?.mode==="solo" ? pid : me.team;
@@ -420,13 +429,17 @@ if(JOIN){
     const tag=$("#pTeamTag"); tag.hidden=solo||!team; if(team){tag.textContent=team.name;tag.style.background=team.color}
     const btn=$("#pBtn"); btn.style.background = team?.color || "#d7263d";
     let st, can=false;
+    const found=r.found||[], miss=found.includes("titre")?"l'artiste":"le titre";
     if(S.game==="over") st="Partie terminée !";
     else if(!S.game) st="La partie va commencer…";
     else if(r.first) st = r.first.pid===pid ? "À toi de répondre !" : r.first.team===tid ? r.first.name+" répond pour ton équipe !" : r.first.name+" a buzzé";
+    else if((r.scored||[]).includes(tid)) st="Bien joué ! Les autres cherchent "+miss+"…";
     else if((r.locked||[]).includes(tid)) st="Raté : ton équipe ne peut plus buzzer sur cet extrait";
-    else if(r.open){st="Buzze dès que tu sais !";can=true}
+    else if(r.open){st=found.length?"Il reste "+miss+" à trouver : buzze !":"Buzze dès que tu sais !";can=true}
     else st="Attends le prochain extrait…";
-    btn.disabled=!can; $("#pStatus").textContent=st;
+    const key=r.first?r.first.pid+"/"+r.i:"";
+    if(key!==ansKey){ansKey=key;ansDeadline=r.first&&r.ansLeft?Date.now()+r.ansLeft:0}
+    btn.disabled=!can; baseStatus=st; showStatus();
     const ranked=S.teams.slice().sort((a,b)=>b.score-a.score);
     $("#pScores").innerHTML = ranked.map(t=>`<div class="sc" style="background:${esc(t.color)}"><span class="n">${esc(t.name)}${t.id===tid?" (toi)":""}</span><span class="s">${+t.score||0}</span></div>`).join("");
   }
@@ -617,7 +630,7 @@ async function resolveQuote(r){
   const ck=norm(film+"|"+q);
   if(ytCache[ck]) return r.yt=ytCache[ck];
   try{
-    const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"1",q:filmName(film)+" "+q,relevanceLanguage:lang==="en"?"en":"fr",key});
+    const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"1",q:filmName(film)+" "+q+(lang==="vf"?" VF":" extrait"),relevanceLanguage:"fr",regionCode:"FR",key});
     const res=await fetch("https://www.googleapis.com/youtube/v3/search?"+u);
     const j=await res.json().catch(()=>({}));
     if(!res.ok){if(!ytQuotaWarned){ytQuotaWarned=true;toast(res.status===403?"Clé YouTube refusée ou quota du jour atteint : voix de synthèse.":"Recherche YouTube impossible : voix de synthèse.")}return r.yt=null}
@@ -678,7 +691,8 @@ function renderThemes(){
 }
 function saveSetup(){
   saveTeams();
-  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,custom:$("#custom").value,customQ:$("#customQ").value});
+  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,ansTime:$("#ansTime").value,autoPlay:$("#autoPlay").checked,custom:$("#custom").value,customQ:$("#customQ").value});
+  renderAuto();
   LS.set("bt_ytkey",$("#ytKey").value.trim());
 }
 if(setup.n) $("#nRounds").value=setup.n;
@@ -686,6 +700,11 @@ if(setup.dur) $("#dur").value=setup.dur;
 if(setup.startAt) $("#startAt").value=setup.startAt;
 if(setup.custom) $("#custom").value=setup.custom;
 if(setup.customQ) $("#customQ").value=setup.customQ;
+if(setup.ansTime!=null) $("#ansTime").value=setup.ansTime;
+$("#autoPlay").checked=!!setup.autoPlay;
+function renderAuto(){$("#btnAuto").textContent="Lecture auto : "+($("#autoPlay").checked?"oui":"non")}
+renderAuto();
+$("#btnAuto").addEventListener("click",()=>{$("#autoPlay").checked=!$("#autoPlay").checked;saveSetup();toast($("#autoPlay").checked?"L'extrait se lancera tout seul à chaque manche.":"Lecture auto désactivée.")});
 $("#ytKey").value = LS.get("bt_ytkey","");
 for(const id of ["#custom","#customQ"]) $(id).addEventListener("input",()=>{renderThemes();saveSetup()});
 document.addEventListener("change",e=>{if(e.target.closest("#vSetup"))saveSetup()});
@@ -778,7 +797,8 @@ function pub(){
   const tl=currentTeams().map(t=>({id:t.id,name:t.name,color:t.color,score:t.score||0}));
   const playing=inGame();
   const S={mode:room.mode,game:playing?true:(G&&G.phase==="over"&&!$("#vEnd").hidden?"over":false),teams:tl,
-    round:playing?{i:G.i,n:G.rounds.length,open:roundOpen(),first:G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.buzz.team}:null,locked:G.locked||[]}:{i:-1,open:false,locked:[]}};
+    round:playing?{i:G.i,n:G.rounds.length,open:roundOpen(),first:G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.buzz.team}:null,
+      ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[]}:{i:-1,open:false,locked:[]}};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   room.client.publish("btnoel/"+room.code+"/s",JSON.stringify(S),{retain:true,qos:0});
 }
@@ -790,13 +810,15 @@ $("#qrModal").addEventListener("click",e=>{if(e.target.id==="qrModal")$("#qrModa
 
 /* ---------- Son du buzzer ---------- */
 let ac=null;
-function beep(){
+function beep(low){
   try{
     ac ||= new (window.AudioContext||window.webkitAudioContext)();
-    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
-    o.type="square"; o.frequency.setValueAtTime(880,t); o.frequency.setValueAtTime(660,t+0.12);
-    g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.35);
-    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+0.36);
+    const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime, d=low?0.7:0.35;
+    o.type=low?"sawtooth":"square";
+    if(low){o.frequency.setValueAtTime(220,t);o.frequency.linearRampToValueAtTime(110,t+d)}
+    else{o.frequency.setValueAtTime(880,t);o.frequency.setValueAtTime(660,t+0.12)}
+    g.gain.setValueAtTime(0.15,t); g.gain.exponentialRampToValueAtTime(0.001,t+d);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t+d+0.01);
   }catch(e){}
 }
 
@@ -832,27 +854,30 @@ async function startGame(){
   G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
      rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready"};
   if(themes.some(t=>t.kind==="quote") && (ytKey()||themes.some(t=>t.id==="myq"))) ytInit().catch(()=>{});
-  show("vGame"); loadRound();
+  activateSdk(); show("vGame"); loadRound(true);
 }
-async function loadRound(){
-  stopTick(); try{speechSynthesis.cancel()}catch(e){}
-  Object.assign(G,{phase:"ready",buzz:null,locked:[],started:false,left:0}); save();
+async function loadRound(auto){
+  stopTick(); stopAns(); try{speechSynthesis.cancel()}catch(e){}
+  Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0}); save();
   const r=cur();
   $("#loading").hidden=false; ui();
   let ok=true;
   if(r.kind==="song"){
     let tr=null; try{tr=await resolveSong(r)}catch(e){if(e.status===401)toast("Reconnecte-toi à Spotify.")}
     if(!tr){
-      if(G.spare.length){toast("« "+r.it[0]+" » introuvable sur Spotify : on passe à un autre.");G.rounds[G.i]=G.spare.shift();return loadRound()}
+      if(G.spare.length){toast("« "+r.it[0]+" » introuvable sur Spotify : on passe à un autre.");G.rounds[G.i]=G.spare.shift();return loadRound(auto)}
       toast("Morceau introuvable sur Spotify."); ok=false;
     }
     if(tr && r.pos==null) r.pos=clipStart(tr);
   } else {
     await resolveQuote(r);
-    if(!r.yt && !r.it[0]){ if(G.spare.length){G.rounds[G.i]=G.spare.shift();return loadRound()} }
+    if(!r.yt && !r.it[0]){ if(G.spare.length){G.rounds[G.i]=G.spare.shift();return loadRound(auto)} }
   }
   $("#loading").hidden=true;
   save(); ui(); pub();
+  if(auto && $("#autoPlay").checked && G.phase==="ready" && cur()===r){
+    if(isMedia(r)) playClip(); else if(r.kind==="quote" && r.it[0]) speak();
+  }
   const nx=G.rounds[G.i+1];
   if(nx) (nx.kind==="song"?resolveSong(nx):resolveQuote(nx)).then(()=>save()).catch(()=>{});
 }
@@ -882,21 +907,53 @@ function handleBuzz(idx,name,pid){
   const prev=G.phase;
   if(prev==="playing"){stopTick();mediaPause(cur())}
   try{speechSynthesis.cancel()}catch(e){}
-  G.buzz={pid,name,team:team.id,idx,prev,left:G.left||0};
-  G.phase="buzzed"; beep(); save(); ui(); pub();
+  const at=+$("#ansTime").value||0;
+  G.buzz={pid,name,team:team.id,idx,prev,left:G.left||0,deadline:at?Date.now()+at*1000:0};
+  G.phase="buzzed"; beep(); save(); ui(); pub(); startAns();
 }
-function buzzGood(pts){const b=G.buzz;if(!b)return;award(b.idx,pts);reveal()}
-async function buzzBad(){
-  const b=G.buzz; if(!b) return;
+/* Décompte pour répondre après un buzz */
+let aTick=null;
+function stopAns(){clearInterval(aTick);aTick=null}
+function startAns(){
+  stopAns();
+  const el=$("#bzTime"), dl=G.buzz?.deadline;
+  if(!dl){el.textContent="";return}
+  const step=()=>{
+    const left=dl-Date.now(), s=Math.max(0,Math.ceil(left/1000));
+    el.textContent=s; el.classList.toggle("low",s<=3);
+    if(left<=0){stopAns();if(G.phase==="buzzed"&&G.buzz?.deadline===dl){beep(true);toast("Temps écoulé !");buzzBad()}}
+  };
+  step(); aTick=setInterval(step,200);
+}
+/* part : "titre" ou "artiste" quand une seule moitié est trouvée */
+function buzzGood(pts,part){
+  const b=G.buzz; if(!b) return; stopAns();
+  award(b.idx,pts);
+  const r=cur();
+  if(part && r.kind==="song" && !r.it[2]){
+    G.found.push(part);
+    if(G.found.includes("titre") && G.found.includes("artiste")) return reveal();
+    G.scored.push(b.team); G.locked.push(b.team); G.buzz=null;
+    toast((part==="titre"?"Titre":"Artiste")+" trouvé ! Les autres peuvent encore trouver "+(part==="titre"?"l'artiste.":"le titre."));
+    if(G.teams.every(t=>G.locked.includes(t.id))) toast("Plus personne ne peut buzzer : révèle la réponse !");
+    return resumeAfter(b);
+  }
+  reveal();
+}
+function buzzBad(){
+  const b=G.buzz; if(!b) return; stopAns();
   G.locked.push(b.team); G.buzz=null;
-  if(G.teams.every(t=>G.locked.includes(t.id))) toast("Toutes les équipes se sont trompées : révèle la réponse !");
+  if(G.teams.every(t=>G.locked.includes(t.id))) toast("Plus personne ne peut buzzer : révèle la réponse !");
+  resumeAfter(b);
+}
+async function resumeAfter(b){
   if(b.prev==="playing" && b.left>400){
     G.phase="stopped"; ui(); pub();
-    if(await mediaResume(cur())) countdown(b.left);
+    if(await mediaResume(cur()) && G.phase==="stopped" && !G.buzz) countdown(b.left);
   } else {G.phase=b.prev; ui(); pub()}
 }
 async function reveal(){
-  const r=cur(); stopTick(); try{speechSynthesis.cancel()}catch(e){}
+  const r=cur(); stopTick(); stopAns(); try{speechSynthesis.cancel()}catch(e){}
   const wasPlaying=G.phase==="playing";
   G.buzz=null; G.phase="revealed";
   const played=LS.get("bt_played",[]); if(!played.includes(r.key)){played.push(r.key);LS.set("bt_played",played.slice(-800))}
@@ -911,12 +968,12 @@ async function reveal(){
   if(ok && G.phase==="revealed"){G.phase="listening";ui()}
 }
 function next(){
-  stopTick(); mediaPause(cur());
+  stopTick(); stopAns(); mediaPause(cur());
   if(G.i+1>=G.rounds.length) return endGame();
-  G.i++; loadRound();
+  activateSdk(); G.i++; loadRound(true);
 }
 function endGame(){
-  stopTick(); mediaPause(cur()); try{speechSynthesis.cancel()}catch(e){}
+  stopTick(); stopAns(); mediaPause(cur()); try{speechSynthesis.cancel()}catch(e){}
   G.phase="over"; save();
   const ranked=G.teams.slice().sort((a,b)=>b.score-a.score);
   const top=ranked[0]?.score||0, winners=ranked.filter(t=>t.score===top);
@@ -929,7 +986,7 @@ function speak(){
   const r=cur(); if(r.kind!=="quote"||!r.it[0]) return;
   if(!("speechSynthesis" in window)) return toast("Pas de voix sur cet appareil : lisez-la à voix haute !");
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(r.it[0]); u.lang=r.it[2]==="en"?"en-US":"fr-FR"; u.rate=.95;
+  const u=new SpeechSynthesisUtterance(r.it[0]); u.lang="fr-FR"; u.rate=.95;
   const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(u.lang.slice(0,2))); if(v) u.voice=v;
   speechSynthesis.speak(u);
 }
@@ -970,8 +1027,14 @@ function ui(){
     const t=G.teams[G.buzz.idx]; bz.style.background=t?.color||"#d7263d";
     $("#buzzWho").textContent=G.buzz.name+" a buzzé !";
     $("#buzzTeam").textContent=room.mode==="solo"||G.buzz.name===t?.name?"":t?.name||"";
-    $("#bGood2").hidden=!song;
+    let btns;
+    if(!song || r.it[2]) btns=[["Bonne réponse +1",1,""]];
+    else if(!G.found.length) btns=[["Titre + artiste +2",2,""],["Titre seul +1",1,"titre"],["Artiste seul +1",1,"artiste"]];
+    else {const miss=G.found.includes("titre")?"artiste":"titre";btns=[[(miss==="titre"?"Titre":"Artiste")+" trouvé +1",1,miss]]}
+    $("#bzBtns").innerHTML=btns.map(([l,p,part])=>`<button type="button" class="ok" data-good="${p}" data-part="${part}">${l}</button>`).join("")+`<button type="button" class="ko" data-bad="1">Mauvaise réponse</button>`;
   }
+  const fn=$("#foundNote"); fn.hidden=!(song&&G.found?.length&&!revealed);
+  if(!fn.hidden) fn.textContent=(G.found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?");
   const bp=$("#btnPlay");
   bp.hidden=!media||ph==="buzzed"||loading;
   bp.textContent= ph==="playing"?"Stop !": ph==="listening"?(vid?"Couper la vidéo":"Couper la musique"): ph==="revealed"?(vid?"Revoir la scène":"Écouter la suite"): ph==="stopped"?"Rejouer l'extrait":"Jouer l'extrait";
@@ -993,11 +1056,9 @@ $("#btnReveal").addEventListener("click",reveal);
 $("#btnNext").addEventListener("click",next);
 $("#btnSpeak").addEventListener("click",speak);
 $("#btnEnd").addEventListener("click",endGame);
-$("#btnSettings").addEventListener("click",()=>{stopTick();if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();show("vSetup");renderTeams();setupResume();fillDevices();pub()});
+$("#btnSettings").addEventListener("click",()=>{stopTick();stopAns();if(G.phase==="buzzed")G.buzz=null;if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();show("vSetup");renderTeams();setupResume();fillDevices();pub()});
 try{const bc=new BroadcastChannel("bt_host");bc.onmessage=e=>{if(e.data==="hello")bc.postMessage("here");else if(e.data==="here")toast("Le blind test est déjà ouvert dans un autre onglet : ferme l'un des deux pour éviter les conflits.")};bc.postMessage("hello")}catch(e){}
-$("#bGood1").addEventListener("click",()=>buzzGood(1));
-$("#bGood2").addEventListener("click",()=>buzzGood(2));
-$("#bBad").addEventListener("click",buzzBad);
+$("#bzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||G.phase!=="buzzed")return;if(b.dataset.bad)buzzBad();else buzzGood(+b.dataset.good,b.dataset.part||"")});
 $("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)award(+b.dataset.aw,+b.dataset.p)});
 $("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)award(+b.dataset.adj,+b.dataset.p)});
 $("#btnStart").addEventListener("click",startGame);

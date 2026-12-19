@@ -1,6 +1,6 @@
 /* Blind test de Noël : listes des thèmes.
    Chansons : une par ligne, « Titre | Artiste | Réponse à deviner (facultatif) | Recherche Spotify libre (facultatif) »
-   Répliques : « Réplique | Film (année) | en (si en anglais) | ID YouTube (facultatif) | Début en secondes (facultatif) » */
+   Répliques (en français uniquement) : « Réplique | Film (année) | vf (si film étranger doublé) | ID YouTube (facultatif) | Début en secondes (facultatif) » */
 (function(){
 const L = s => s.trim().split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.split("|").map(x=>x.trim()));
 window.BT_THEMES = [
@@ -373,32 +373,34 @@ Lux Aeterna|Clint Mansell|Requiem for a Dream
 The Entertainer|Scott Joplin|L'Arnaque
 Un homme et une femme|Francis Lai|Un homme et une femme|Un homme et une femme Francis Lai
 `)},
-{id:"repliques", name:"Répliques de films", kind:"quote", items:L(`
-Non, je suis ton père.|Star Wars : L'Empire contre-attaque (1980)
-Houston, on a un problème.|Apollo 13 (1995)
-Vous ne passerez pas !|Le Seigneur des anneaux : La Communauté de l'anneau (2001)
-Je vais lui faire une offre qu'il ne pourra pas refuser.|Le Parrain (1972)
-I'll be back.|Terminator (1984)|en
-Je m'appelle Bond. James Bond.|James Bond 007 contre Dr. No (1962)
+{id:"repliques", name:"Répliques de films (VF)", kind:"quote", items:L(`
+Non, je suis ton père.|Star Wars : L'Empire contre-attaque (1980)|vf
+Houston, nous avons un problème.|Apollo 13 (1995)|vf
+Vous ne passerez pas !|Le Seigneur des anneaux : La Communauté de l'anneau (2001)|vf
+Je vais lui faire une offre qu'il ne pourra pas refuser.|Le Parrain (1972)|vf
+Je reviendrai.|Terminator (1984)|vf
+Je m'appelle Bond. James Bond.|James Bond 007 contre Dr. No (1962)|vf
 Atmosphère, atmosphère… Est-ce que j'ai une gueule d'atmosphère ?|Hôtel du Nord (1938)
 Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.|Les Tontons flingueurs (1963)
-You talkin' to me?|Taxi Driver (1976)|en
+Faut reconnaître, c'est du brutal !|Les Tontons flingueurs (1963)
+C'est à moi que tu parles ?|Taxi Driver (1976)|vf
 Il s'appelle Juste Leblanc.|Le Dîner de cons (1998)
 Okayyyy !|Les Visiteurs (1993)
+Merci la gueuse. Tu es un laideron mais tu es bien bonne.|Les Visiteurs (1993)
 Barrez-vous, cons de mimes !|La Cité de la peur (1994)
 Comment est votre blanquette ?|OSS 117 : Le Caire, nid d'espions (2006)
+J'aime me beurrer la biscotte.|OSS 117 : Le Caire, nid d'espions (2006)
 Vous savez, moi je ne crois pas qu'il y ait de bonne ou de mauvaise situation.|Astérix & Obélix : Mission Cléopâtre (2002)
 C'est c'la, oui…|Le père Noël est une ordure (1982)
-Keep the change, ya filthy animal.|Maman, j'ai raté l'avion (1990)|en
-Maman disait toujours : la vie, c'est comme une boîte de chocolats, on ne sait jamais sur quoi on va tomber.|Forrest Gump (1994)
-Je suis le roi du monde !|Titanic (1997)
-E.T. téléphone maison.|E.T. l'extra-terrestre (1982)
-Nom de Zeus !|Retour vers le futur (1985)
+C'est fin, c'est très fin, ça se mange sans faim.|Le père Noël est une ordure (1982)
+Maman disait toujours : la vie, c'est comme une boîte de chocolats, on ne sait jamais sur quoi on va tomber.|Forrest Gump (1994)|vf
+Je suis le roi du monde !|Titanic (1997)|vf
+E.T. téléphone maison.|E.T. l'extra-terrestre (1982)|vf
+Nom de Zeus !|Retour vers le futur (1985)|vf
 Sur un malentendu, ça peut marcher.|Les Bronzés font du ski (1979)
 Jusqu'ici tout va bien…|La Haine (1995)
-Il n'y a pas de cuillère.|Matrix (1999)
-Vers l'infini et au-delà !|Toy Story (1995)
-Here's Johnny!|Shining (1980)|en
+Il n'y a pas de cuillère.|Matrix (1999)|vf
+Vers l'infini et au-delà !|Toy Story (1995)|vf
 Ah ben maintenant elle va marcher beaucoup moins bien, forcément !|Le Corniaud (1965)
 Il n'y a pas d'hélice, hélas ! — C'est là qu'est l'os.|La Grande Vadrouille (1966)
 T'as d'beaux yeux, tu sais.|Le Quai des brumes (1938)
@@ -412,28 +414,24 @@ Un étranger qui vient vivre dans le Nord, il brait deux fois : quand il arrive 
 Cassé !|Brice de Nice (2005)
 Je suis pas venu ici pour souffrir, OK ?|Camping (2006)
 Multipass !|Le Cinquième Élément (1997)
-Que la Force soit avec toi.|Star Wars (1977)
-Souviens-toi qui tu es.|Le Roi lion (1994)
-Continue de nager, continue de nager…|Le Monde de Nemo (2003)
-On est bientôt arrivés ?|Shrek 2 (2004)
-Tu es un sorcier, Harry.|Harry Potter à l'école des sorciers (2001)
-Capitaine. Capitaine Jack Sparrow.|Pirates des Caraïbes (2003)
-Say hello to my little friend!|Scarface (1983)|en
-You're gonna need a bigger boat.|Les Dents de la mer (1975)|en
-Here's looking at you, kid.|Casablanca (1942)|en
-Après tout, demain est un autre jour.|Autant en emporte le vent (1939)
-Toto, j'ai l'impression qu'on n'est plus au Kansas.|Le Magicien d'Oz (1939)
-I feel the need… the need for speed!|Top Gun (1986)|en
-Je vois des gens qui sont morts.|Sixième Sens (1999)
-Adriaaaan !|Rocky (1976)
-La première règle du Fight Club est : il est interdit de parler du Fight Club.|Fight Club (1999)
-Why so serious?|The Dark Knight (2008)|en
-Je s'appelle Groot.|Les Gardiens de la Galaxie (2014)
-Le monde se divise en deux catégories : ceux qui ont un pistolet chargé et ceux qui creusent. Toi, tu creuses.|Le Bon, la Brute et le Truand (1966)
-They call it a Royale with cheese.|Pulp Fiction (1994)|en
-Tout le monde peut cuisiner !|Ratatouille (2007)
-Pas de capes !|Les Indestructibles (2004)
-Il n'y a pas d'ingrédient secret.|Kung Fu Panda (2008)
+Que la Force soit avec toi.|Star Wars (1977)|vf
+Souviens-toi qui tu es.|Le Roi lion (1994)|vf
+Continue de nager, continue de nager…|Le Monde de Nemo (2003)|vf
+On est bientôt arrivés ?|Shrek 2 (2004)|vf
+Tu es un sorcier, Harry.|Harry Potter à l'école des sorciers (2001)|vf
+Capitaine. Capitaine Jack Sparrow.|Pirates des Caraïbes (2003)|vf
+Après tout, demain est un autre jour.|Autant en emporte le vent (1939)|vf
+Toto, j'ai l'impression qu'on n'est plus au Kansas.|Le Magicien d'Oz (1939)|vf
+Je vois des gens qui sont morts.|Sixième Sens (1999)|vf
+Adriaaaan !|Rocky (1976)|vf
+La première règle du Fight Club est : il est interdit de parler du Fight Club.|Fight Club (1999)|vf
+Pourquoi cet air si sérieux ?|The Dark Knight (2008)|vf
+Je s'appelle Groot.|Les Gardiens de la Galaxie (2014)|vf
+Le monde se divise en deux catégories : ceux qui ont un pistolet chargé et ceux qui creusent. Toi, tu creuses.|Le Bon, la Brute et le Truand (1966)|vf
+Ils appellent ça un Royal Cheese.|Pulp Fiction (1994)|vf
+Tout le monde peut cuisiner !|Ratatouille (2007)|vf
+Pas de capes !|Les Indestructibles (2004)|vf
+Il n'y a pas d'ingrédient secret.|Kung Fu Panda (2008)|vf
 `)},
 {id:"rnb", name:"RnB", kind:"song", items:L(`
 No Scrubs|TLC
