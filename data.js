@@ -1455,6 +1455,63 @@ Dybala|Maes
 Best Life|Naps
 Banlieusards|Kery James
 `)},
+{id:"starac", name:"Star Academy", kind:"song", items:L(`
+La Musique (Angelica)|Star Academy
+Paris Latino|Star Academy
+Gimme Gimme Gimme|Star Academy
+Laissez-moi danser|Star Academy
+Ne partez pas sans moi|Star Academy
+Voulez-vous|Star Academy
+L'Orange|Star Academy
+Y'a qu'un ch'veu|Star Academy
+Porque te vas|Star Academy
+Des étoiles plein les yeux|Star Academy
+Recommence-moi|Star Academy
+Et si tu sens|Star Academy
+Santiano|Star Academy
+Parce qu'on vient de loin|Star Academy
+J'attends l'amour|Jenifer
+Au soleil|Jenifer
+Donne-moi le temps|Jenifer
+Ma révolution|Jenifer
+Tourner ma page|Jenifer
+Sur le fil|Jenifer
+J'traîne des pieds|Olivia Ruiz
+La Femme chocolat|Olivia Ruiz
+Miss météores|Olivia Ruiz
+Cassé|Nolwenn Leroy
+Nolwenn Ohwo !|Nolwenn Leroy
+Suis-je assez claire ?|Nolwenn Leroy
+Mademoiselle Opéra|Nolwenn Leroy
+Tri Martolod|Nolwenn Leroy
+Brest|Nolwenn Leroy
+Juste pour me souvenir|Nolwenn Leroy
+Tu seras|Emma Daumas
+Le Saut de l'ange|Emma Daumas
+Je te dis non|Élodie Frégé
+La Ceinture|Élodie Frégé
+Écris l'histoire|Grégory Lemarchal
+Le Feu sacré|Grégory Lemarchal
+De temps en temps|Grégory Lemarchal
+Même si (What You're Made Of)|Grégory Lemarchal & Lucie Silvas
+Je suis en vie|Grégory Lemarchal
+SOS d'un terrien en détresse|Grégory Lemarchal
+Dancing On My Own|Mosimann
+Comme avant|Mathieu Edward & Sheryfa Luna
+Les filles, les meufs|Marguerite
+Ceux qu'on était|Pierre Garnier
+L'Horizon|Pierre Garnier
+Nous on sait|Pierre Garnier
+Tout a changé (Rien n'a changé)|Helena
+Aimée pour de vrai|Helena
+Autrement|Julien Lieb
+Le Jeu|Julien Lieb
+Fleurs fanées|Candice
+Cœur maladroit|Marine
+Restes d'averses|Marine
+Ma faute|Star Academy & Marine
+RAGE|Ebony
+`)},
 {id:"noel", name:"Noël", kind:"song", items:L(`
 All I Want for Christmas Is You|Mariah Carey
 Last Christmas|Wham!
