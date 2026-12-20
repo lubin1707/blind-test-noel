@@ -301,6 +301,7 @@ ol li{margin:4px 0}
   </div>
   <p id="foundNote" class="tag" style="justify-self:center;margin:0" hidden></p>
   <div id="wrBox" hidden></div>
+  <p id="bwNote" hidden></p>
   <div class="ctrls">
     <button id="btnPlay" class="main" type="button">Jouer l'extrait</button>
     <button id="btnReveal" class="gold" type="button">Révéler la réponse</button>
@@ -373,6 +374,8 @@ ol li{margin:4px 0}
   </div>
 </section>
 <style>
+#bwNote{justify-self:center;margin:0;text-align:center;font-weight:700;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 14px}
+#bwNote .ok{color:#7be0ae}#bwNote .ko{color:#ff8a98}
 #wrBox{display:grid;gap:6px;width:100%;max-width:960px;justify-self:center}
 .wrrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.2);border-radius:12px;padding:6px 10px}
 .wrrow .av{width:34px;height:34px;font-size:15px;border-radius:50%;object-fit:cover}
@@ -485,7 +488,7 @@ body.tvmode main{max-width:none;padding:24px 32px}
 #tvYtWrap{position:absolute;left:0;top:0;width:320px;height:200px;opacity:.01;pointer-events:none;z-index:-1}
 #tvYtWrap iframe{width:100%;height:100%;border:0}
 #tvYtWrap.show{position:relative;opacity:1;z-index:1;width:min(100%,1100px);height:auto;aspect-ratio:16/9;margin:18px auto 0;border-radius:24px;overflow:hidden}
-#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);pointer-events:none;background:#111;color:#fff;padding:12px 18px;border-radius:14px;max-width:min(92vw,520px);z-index:30;transition:transform .3s;box-shadow:0 8px 30px rgba(0,0,0,.5);font-weight:700}
 #toast.on{transform:translate(-50%,0)}
 body.tabletmode #vGame,body.tabletmode #vEnd{position:absolute!important;left:-10000px;top:0;width:1000px}
 body.tabletmode #vTv{padding-bottom:170px}
@@ -881,7 +884,7 @@ if(JOIN){
       inp.disabled=btn.disabled=ok||!open;
       box.classList.toggle("ok",ok);
       let msg="";
-      if(ok) msg="✓ Bonne réponse !";
+      if(ok){const p=mine.p?.[f.k]; msg="✓ Bonne réponse !"+(p?" +"+p+(p===3?" (le plus rapide !)":""):p===0?" (déjà trouvé par ton équipe)":"")}
       else if(sent && res && res[0]===sent.s && !res[1]){ if(!box.dataset.ko||box.dataset.ko!==String(sent.s)){box.dataset.ko=String(sent.s);box.classList.add("ko")} msg=r.answer?"✗ Raté":"✗ Pas ça, réessaie !"; }
       else if(sent && !r.answer) msg="Vérification…";
       else if(r.answer) msg=sent?"✗ Raté":"";
@@ -1593,7 +1596,7 @@ function buildState(){
       phase:G.phase, theme:cur().th, clipLeft:G.phase==="playing"?G.left:0,
       quote:cur().kind==="quote"&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:"",
       amode:G.amode||"buzz", fields:writeMode()?wFields(cur()):bwMode()?bwFields(cur()):null, wopen:writeOpen(), last:bwMode()?G.bwLast||null:null,
-      w:writeMode()?Object.fromEntries(Object.entries(G.wr||{}).map(([id,w])=>[id,{f:Object.fromEntries(Object.keys(w.f).map(k=>[k,1])),r:w.res}])):null}:{i:-1,open:false,locked:[]},
+      w:writeMode()?Object.fromEntries(Object.entries(G.wr||{}).map(([id,w])=>[id,{f:Object.fromEntries(Object.keys(w.f).map(k=>[k,1])),r:w.res,p:w.p||{}}])):null}:{i:-1,open:false,locked:[]},
     players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   return S;
@@ -1867,17 +1870,20 @@ function writeOpen(){
   const r=cur();
   return G.phase==="playing"||G.phase==="stopped"||(G.phase==="ready"&&r.kind==="quote"&&!r.yt&&!!r.it[0]);
 }
-/* Points : 1 par réponse trouvée (une fois par équipe) + 1 de bonus pour la première équipe */
+/* Points à la rapidité, par réponse (titre, artiste ou film) et par équipe :
+   1re équipe à trouver 3 points, 2e 2 points, les suivantes 1 point. */
+const W_PTS=[3,2];
 function wScore(pid,k,manual){
   const w=G.wr[pid]; if(!w) return;
-  w.f[k]=Date.now();
+  w.f[k]=Date.now(); w.p ||= {};
   const tid=room.mode==="solo"?pid:(room.players[pid]?.team||w.team), idx=G.teams.findIndex(t=>t.id===tid);
-  G.wteam ||= {}; G.wfirst ||= {};
-  if(idx<0) return;
-  const tk=tid+"|"+k; if(G.wteam[tk]) return;
+  G.wteam ||= {}; G.wrank ||= {};
+  if(idx<0){w.p[k]=0;return}
+  const tk=tid+"|"+k; if(G.wteam[tk]){w.p[k]=0;return}
   G.wteam[tk]=1;
-  let pts=1; if(!G.wfirst[k] && !manual){G.wfirst[k]=tid;pts=2}
-  award(idx,pts);
+  const n=G.wrank[k]||0; G.wrank[k]=n+1;
+  const pts=manual?1:(W_PTS[n]??1);
+  w.p[k]=pts; award(idx,pts);
 }
 function onWriteAns(m){
   if(!writeOpen() || m.r!==G.i) return;
@@ -1904,7 +1910,6 @@ function onBuzzAns(m){
   const res=rem.map(f=>{const txt=String(v[f.k]||"").trim().slice(0,80);return {k:f.k,l:f.l,txt,ok:!!txt&&wMatch(txt,wCands(r,f.k))}});
   G.bwLast={name:G.buzz.name,team:G.buzz.team,res:res.map(x=>({l:x.l,txt:x.txt,ok:x.ok}))};
   const good=res.filter(x=>x.ok);
-  toast(G.buzz.name+" : "+res.map(x=>(x.txt?"« "+x.txt+" »":"(vide)")+(x.ok?" ✓":" ✗")).join(" · "));
   if(!good.length){beep(true);return buzzBad()}
   if(rem.length===1) return rem[0].k==="film"?buzzGood(1):buzzGood(1,rem[0].k);
   if(good.length===2) return buzzGood(2);
@@ -1925,14 +1930,14 @@ function renderWr(){
     const tid=room.mode==="solo"?pid:(room.players[pid]?.team||w.team), t=G.teams.find(x=>x.id===tid);
     return `<div class="wrrow">${avHTML(lutinImg(room.players[pid]?.lutin),w.name,t?.color||"#555","")}<b>${esc(w.name)}</b>${fields.map(f=>{
       const ok=!!w.f[f.k], txt=w.last[f.k]||"";
-      return `<span class="wrf ${ok?"ok":txt?"ko":""}"><small>${esc(f.l)}</small> ${ok?"✓ ":""}${revealed&&txt?esc(txt):ok?"":txt?"✗":"…"}${revealed&&!ok&&txt?` <button type="button" data-acc="${esc(pid)}" data-k="${f.k}">Accepter</button>`:""}</span>`}).join("")}</div>`}).join("");
+      return `<span class="wrf ${ok?"ok":txt?"ko":""}"><small>${esc(f.l)}</small> ${ok?"✓"+(w.p?.[f.k]?" +"+w.p[f.k]:"")+" ":""}${revealed&&txt?esc(txt):ok?"":txt?"✗":"…"}${revealed&&!ok&&txt?` <button type="button" data-acc="${esc(pid)}" data-k="${f.k}">Accepter</button>`:""}</span>`}).join("")}</div>`}).join("");
 }
 $("#wrBox").addEventListener("click",e=>{const b=e.target.closest("[data-acc]");if(b)acceptWr(b.dataset.acc,b.dataset.k)});
 /* Réglage du mode de réponse */
 function renderAmode(){
   const v=document.querySelector('input[name="amode"]:checked')?.value||"buzz";
   $("#amodeHint").textContent = v==="write"
-    ? "Pas de buzz : chacun tape titre et artiste (ou le film) sur son téléphone pendant l'extrait. Fautes de frappe tolérées. 1 point par bonne réponse, +1 pour la première équipe. Conseil : extraits de 30 secondes."
+    ? "Pas de buzz : chacun tape titre et artiste (ou le film) sur son téléphone pendant l'extrait. Fautes de frappe tolérées. Points à la rapidité pour chaque réponse : 3 pour la 1re équipe, 2 pour la 2e, 1 pour les suivantes. La réponse s'affiche toute seule à la fin de l'extrait. Conseil : extraits de 30 secondes."
     : v==="buzzwrite"
     ? "Le premier qui buzze tape sa réponse sur son téléphone et le jeu corrige tout seul (fautes de frappe tolérées). Il a au moins 15 secondes pour répondre. Tu peux jouer aussi !"
     : "Le premier qui buzze répond à voix haute, tu valides sur l'écran.";
@@ -1977,7 +1982,7 @@ async function startGame(){
 }
 async function loadRound(auto){
   stopTick(); stopAns(); hush()
-  Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0,wr:{},wteam:{},wfirst:{},bwLast:null}); save();
+  Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0,wr:{},wteam:{},wrank:{},bwLast:null}); save();
   const r=cur();
   $("#loading").hidden=false; ui();
   let ok=true;
@@ -2019,7 +2024,11 @@ function countdown(ms){
 function endClip(){
   stopTick(); mediaPause(cur());
   G.phase="stopped"; G.left=0; setRing(0); $("#timer").textContent="?"; ui(); pub();
-  if(writeMode()) toast("Extrait terminé : les joueurs peuvent encore répondre. Révèle quand tu veux.");
+  if(writeMode()){
+    /* Fin du temps réglementaire : on laisse 2 s aux dernières réponses, puis on révèle */
+    const i=G.i; toast("Temps écoulé ! Réponse dans 2 secondes…");
+    setTimeout(()=>{if(inGame()&&G.i===i&&writeMode()&&G.phase==="stopped")reveal()},2500);
+  }
 }
 function handleBuzz(idx,name,pid){
   if(!roundOpen()||writeMode()) return;
@@ -2170,6 +2179,9 @@ function ui(){
   }
   const fn=$("#foundNote"); fn.hidden=!(song&&G.found?.length&&!revealed)||writeMode();
   renderWr();
+  const bn=$("#bwNote"), bl=bwMode()&&G.phase!=="buzzed"?G.bwLast:null;
+  bn.hidden=!bl;
+  if(bl) bn.innerHTML=esc(bl.name)+" a répondu "+bl.res.map(x=>`<span class="${x.ok?"ok":"ko"}">${x.txt?"« "+esc(x.txt)+" »":"rien"} ${x.ok?"✓":"✗"}</span>`).join(" · ");
   if(!fn.hidden) fn.textContent=(G.found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?");
   const bp=$("#btnPlay");
   bp.hidden=!media||ph==="buzzed"||loading;
