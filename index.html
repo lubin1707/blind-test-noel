@@ -211,7 +211,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 19</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 20</p>
 </section>
 
 <style>
@@ -1956,7 +1956,7 @@ const stopTick = () => {if(tick)tick();tick=null};
 function roundOpen(){
   if(!inGame() || G.buzz || writeMode()) return false;
   const r=cur();
-  if(G.phase==="playing"||G.phase==="stopped") return true;
+  if(G.phase==="playing") return true;   /* plus de buzz une fois l'extrait terminé */
   return G.phase==="ready" && r.kind==="quote" && !r.yt && $("#loading").hidden;
 }
 
@@ -2025,12 +2025,10 @@ function countdown(ms){
 function endClip(){
   stopTick(); mediaPause(cur());
   G.phase="stopped"; G.left=0; setRing(0); $("#timer").textContent="?"; ui(); pub();
-  if(writeMode()){
-    /* Fin du temps réglementaire : on laisse 2 s aux dernières réponses, puis on révèle */
-    const i=G.i; toast("Temps écoulé ! Réponse dans 2 secondes…");
-    /* minuterie du worker : elle n'est pas ralentie si l'onglet passe en arrière-plan */
-    const stop=every(2500,()=>{stop();if(inGame()&&G.i===i&&writeMode()&&G.phase==="stopped")reveal()});
-  }
+  /* Fin du temps réglementaire (tous les modes) : plus de buzz ni de réponse, on révèle 2 s plus tard.
+     Minuterie du worker : elle n'est pas ralentie si l'onglet passe en arrière-plan. */
+  const i=G.i; toast("Temps écoulé ! Réponse dans 2 secondes…");
+  const stop=every(2500,()=>{stop();if(inGame()&&G.i===i&&G.phase==="stopped")reveal()});
 }
 function handleBuzz(idx,name,pid){
   if(!roundOpen()||writeMode()) return;
@@ -2067,7 +2065,7 @@ function buzzGood(pts,part){
     if(G.found.includes("titre") && G.found.includes("artiste")) return reveal();
     G.scored.push(b.team); G.locked.push(b.team); G.buzz=null;
     toast((part==="titre"?"Titre":"Artiste")+" trouvé ! Les autres peuvent encore trouver "+(part==="titre"?"l'artiste.":"le titre."));
-    if(G.teams.every(t=>G.locked.includes(t.id))) toast("Plus personne ne peut buzzer : révèle la réponse !");
+    if(G.teams.every(t=>G.locked.includes(t.id))){toast("Plus personne ne peut buzzer : voici la réponse !");return reveal()}
     return resumeAfter(b);
   }
   reveal();
@@ -2075,14 +2073,16 @@ function buzzGood(pts,part){
 function buzzBad(){
   const b=G.buzz; if(!b) return; stopAns();
   G.locked.push(b.team); G.buzz=null;
-  if(G.teams.every(t=>G.locked.includes(t.id))) toast("Plus personne ne peut buzzer : révèle la réponse !");
+  if(G.teams.every(t=>G.locked.includes(t.id))){toast("Plus personne ne peut buzzer : voici la réponse !");return reveal()}
   resumeAfter(b);
 }
 async function resumeAfter(b){
   if(b.prev==="playing" && b.left>400){
     G.phase="stopped"; ui(); pub();
-    if(await mediaResume(cur()) && G.phase==="stopped" && !G.buzz) countdown(b.left);
-  } else {G.phase=b.prev; ui(); pub()}
+    const ok=await mediaResume(cur());
+    if(G.phase==="stopped" && !G.buzz){ if(ok) countdown(b.left); else endClip(); }
+  } else if(b.prev==="playing") endClip();   /* le temps était écoulé : fin de l'extrait */
+  else {G.phase=b.prev; ui(); pub()}
 }
 async function reveal(){
   const r=cur(); stopTick(); stopAns(); hush()
