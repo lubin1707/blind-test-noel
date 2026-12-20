@@ -211,6 +211,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 19</p>
 </section>
 
 <style>
@@ -2027,7 +2028,8 @@ function endClip(){
   if(writeMode()){
     /* Fin du temps réglementaire : on laisse 2 s aux dernières réponses, puis on révèle */
     const i=G.i; toast("Temps écoulé ! Réponse dans 2 secondes…");
-    setTimeout(()=>{if(inGame()&&G.i===i&&writeMode()&&G.phase==="stopped")reveal()},2500);
+    /* minuterie du worker : elle n'est pas ralentie si l'onglet passe en arrière-plan */
+    const stop=every(2500,()=>{stop();if(inGame()&&G.i===i&&writeMode()&&G.phase==="stopped")reveal()});
   }
 }
 function handleBuzz(idx,name,pid){
