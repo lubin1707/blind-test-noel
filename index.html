@@ -130,6 +130,12 @@ ol li{margin:4px 0}
       <select id="dur"><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="20" selected>20 secondes</option><option value="30">30 secondes</option></select>
       <label for="startAt">L'extrait démarre…</label>
       <select id="startAt"><option value="debut">au début du morceau</option><option value="milieu" selected>au cœur du morceau</option><option value="hasard">n'importe où (difficile)</option></select>
+      <label>Comment on répond ?</label>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="amode" value="buzz"><span>Buzzer (on répond à voix haute)</span></label>
+        <label class="chip"><input type="radio" name="amode" value="write"><span>Réponses écrites sur les téléphones</span></label>
+      </div>
+      <p id="amodeHint" class="mut"></p>
       <label for="ansTime">Temps pour répondre après un buzz</label>
       <select id="ansTime"><option value="5">5 secondes</option><option value="8" selected>8 secondes</option><option value="10">10 secondes</option><option value="15">15 secondes</option><option value="0">Pas de limite</option></select>
       <div class="chips" style="margin-top:14px"><label class="chip"><input type="checkbox" id="autoPlay"><span>Lancer l'extrait tout seul à chaque manche</span></label></div>
@@ -293,6 +299,7 @@ ol li{margin:4px 0}
     <div class="row" id="bzBtns"></div>
   </div>
   <p id="foundNote" class="tag" style="justify-self:center;margin:0" hidden></p>
+  <div id="wrBox" hidden></div>
   <div class="ctrls">
     <button id="btnPlay" class="main" type="button">Jouer l'extrait</button>
     <button id="btnReveal" class="gold" type="button">Révéler la réponse</button>
@@ -357,12 +364,37 @@ ol li{margin:4px 0}
     </div>
     <div id="pHero" hidden><div id="pHeroAv"></div><p id="pHeroName"></p></div>
     <button id="pBtn" class="buzzer" type="button">BUZZ</button>
+    <div id="pWrite" hidden><div id="pFields"></div></div>
     <p id="pStatus" class="pstatus">En attente…</p>
     <div id="pScores"></div>
     <p id="pConn2" class="mut" style="text-align:center"></p>
   </div>
 </section>
 <style>
+#wrBox{display:grid;gap:6px;width:100%;max-width:960px;justify-self:center}
+.wrrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.2);border-radius:12px;padding:6px 10px}
+.wrrow .av{width:34px;height:34px;font-size:15px;border-radius:50%;object-fit:cover}
+.wrf{padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700}
+.wrf.ok{background:#1f8a5b}.wrf.ko{background:rgba(215,38,61,.35)}
+.wrf small{opacity:.75;font-weight:600}
+.wrf button{min-height:0;padding:2px 10px;margin-left:6px;font-size:13px}
+#pWrite{margin:6px 0 4px}
+.pwf{margin:12px 0}
+.pwf label{display:block;font-weight:800;margin-bottom:4px}
+.pwrow{display:flex;gap:8px}
+.pwrow input{flex:1;font-size:20px;min-height:54px}
+.pwrow button{flex:none;min-width:64px}
+.pwf.ok input{border-color:#1f8a5b;background:rgba(31,138,91,.3)}
+.pwf.ko input{border-color:#d7263d;animation:pwshake .3s}
+@keyframes pwshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pwfb{margin:4px 0 0;font-weight:700;min-height:1.3em}
+.pwf.ok .pwfb{color:#7be0ae}.pwf.ko .pwfb{color:#ff8a98}
+.tvwr{display:flex;flex-wrap:wrap;gap:14px 20px;justify-content:center;max-width:94%}
+.tvwp{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800}
+.tvwp .av{width:clamp(48px,7vh,76px);height:clamp(48px,7vh,76px);font-size:24px;border:3px solid #fff;border-radius:50%;object-fit:cover}
+.tvwb{display:flex;gap:4px}
+.tvwb span{padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.15);font-size:clamp(12px,1.2vw,18px)}
+.tvwb span.ok{background:#1f8a5b}
 .plutgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:6px}
 .plut{display:grid;justify-items:center;gap:4px;padding:6px 2px;border-radius:14px;border:2px solid transparent;background:rgba(0,0,0,.2);min-height:auto;font-weight:700;font-size:12px;line-height:1.2}
 .plut img{width:72px;height:72px;border-radius:50%;object-fit:cover}
@@ -695,7 +727,13 @@ function renderTv(S, av, opts){
       html=`<div class="tvdisc${r.phase==="playing"?" spin":""}"><div class="disc"></div><div id="tvClipT" class="tvcount"></div></div>`+
         (r.quote?`<p class="tvquote">« ${esc(r.quote)} »</p>`:"")+
         (found.length?`<p class="tvfound">${found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?"}</p>`:
-         r.phase==="ready"?`<p class="tvfound">Préparez vos buzzers…</p>`:"");
+         r.phase==="ready"&&!r.wopen?`<p class="tvfound">${r.amode==="write"?"Préparez vos téléphones…":"Préparez vos buzzers…"}</p>`:"");
+    }
+    if(game && r.amode==="write" && (S.players||[]).length){
+      const fl=r.fields||[], w=r.w||{};
+      if(!r.answer && r.wopen) html+=`<p class="tvfound">Tapez vos réponses sur vos téléphones !</p>`;
+      html+=`<div class="tvwr">${S.players.map(p=>{const t=(S.teams||[]).find(x=>x.id===p.team), f=w[p.id]?.f||{};
+        return `<div class="tvwp">${avHTML(av[p.lutin]?.img,p.name,t?.color,"")}<span>${esc(p.name)}</span><span class="tvwb">${fl.map(x=>`<span class="${f[x.k]?"ok":""}">${f[x.k]?"✓ ":""}${esc(x.l)}</span>`).join("")}</span></div>`}).join("")}</div>`;
     }
     st.innerHTML=html;
     $("#tvYtWrap").classList.toggle("show", !!(game && r.answer && r.answer.video && opts.video));
@@ -782,6 +820,42 @@ if(JOIN){
     client.publish(T+"/p",await sealMsg(key,{t:"buzz",pid,r:S.round.i,team:myTeam(),name:me.name}));
   };
   $("#pBtn").addEventListener("pointerdown",buzz);
+  /* Réponses écrites */
+  let wSig="", wSent={};
+  async function sendW(k){
+    const inp=$("#pw_"+k); if(!inp||inp.disabled) return;
+    const v=inp.value.trim(); if(!v) return;
+    const s=Date.now()%1e9; wSent[k]={s,v};
+    inp.closest(".pwf")?.classList.remove("ko");
+    try{client.publish(T+"/p",await sealMsg(key,{t:"ans",pid,r:S.round.i,k,v,s,team:myTeam(),name:me.name}))}catch(e){toast("Pas connecté à la partie.")}
+    render();
+  }
+  $("#pFields").addEventListener("click",e=>{const b=e.target.closest("[data-send]");if(b)sendW(b.dataset.send)});
+  $("#pFields").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset?.k){e.preventDefault();sendW(e.target.dataset.k)}});
+  $("#pFields").addEventListener("input",e=>{e.target.closest(".pwf")?.classList.remove("ko")});
+  function renderWrite(r){
+    const fields=r.fields||[], sig=r.i+":"+fields.map(f=>f.k).join(",");
+    if(sig!==wSig){
+      wSig=sig; wSent={};
+      $("#pFields").innerHTML=fields.map(f=>`<div class="pwf" data-k="${f.k}"><label for="pw_${f.k}">${esc(f.l)}</label><div class="pwrow"><input id="pw_${f.k}" data-k="${f.k}" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" maxlength="80"><button type="button" data-send="${f.k}">OK</button></div><p class="pwfb"></p></div>`).join("");
+    }
+    const mine=r.w?.[pid]||{}, open=!!r.wopen;
+    for(const f of fields){
+      const box=document.querySelector(`.pwf[data-k="${f.k}"]`); if(!box) continue;
+      const inp=box.querySelector("input"), btn=box.querySelector("button"), fb=box.querySelector(".pwfb");
+      const ok=!!mine.f?.[f.k], res=mine.r?.[f.k], sent=wSent[f.k];
+      inp.disabled=btn.disabled=ok||!open;
+      box.classList.toggle("ok",ok);
+      let msg="";
+      if(ok) msg="✓ Bonne réponse !";
+      else if(sent && res && res[0]===sent.s && !res[1]){ if(!box.dataset.ko||box.dataset.ko!==String(sent.s)){box.dataset.ko=String(sent.s);box.classList.add("ko")} msg=r.answer?"✗ Raté":"✗ Pas ça, réessaie !"; }
+      else if(sent && !r.answer) msg="Vérification…";
+      else if(r.answer) msg=sent?"✗ Raté":"";
+      fb.textContent=msg;
+    }
+    const all=fields.length&&fields.every(f=>mine.f?.[f.k]);
+    return r.answer?"Voici la réponse !": all?"Bravo, tout trouvé !": open?"Tape ta réponse !":"Prépare-toi, l'extrait arrive…";
+  }
   $("#pBtn").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter")buzz(e)});
   function render(){
     $("#pJoin").hidden = joined; $("#pBuzz").hidden = !joined;
@@ -824,6 +898,10 @@ if(JOIN){
       $("#pHeroAv").innerHTML=avHTML(imgOfPlayer(r.first.pid),r.first.name,bt?.color,"heroav");
       $("#pHeroName").textContent=r.first.pid===pid?"C'est toi !":r.first.name;
     }
+    if(S.game===true && r.amode==="write"){
+      $("#pWrite").hidden=false; btn.hidden=true; $("#pHero").hidden=true;
+      baseStatus=renderWrite(r); ansDeadline=0; showStatus();
+    } else $("#pWrite").hidden=true;
     const a=S.game===true?r.answer:null;
     $("#pAnswer").hidden=!a;
     if(a){
@@ -1275,7 +1353,7 @@ function renderThemes(){
 }
 function saveSetup(){
   saveTeams();
-  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,ansTime:$("#ansTime").value,autoPlay:$("#autoPlay").checked,custom:$("#custom").value,customQ:$("#customQ").value});
+  LS.set("bt_setup",{themes:[...document.querySelectorAll("#themes input:checked")].map(x=>x.value),n:$("#nRounds").value,dur:$("#dur").value,startAt:$("#startAt").value,ansTime:$("#ansTime").value,amode:document.querySelector('input[name="amode"]:checked')?.value||"buzz",autoPlay:$("#autoPlay").checked,custom:$("#custom").value,customQ:$("#customQ").value});
   renderAuto();
   LS.set("bt_ytkey",$("#ytKey").value.trim());
   try{pubRemote()}catch(e){}
@@ -1381,7 +1459,7 @@ function buildRemote(){
       answer:loaded&&(r.kind==="quote"||r.track)?answerOf(r):null,
       play:$("#btnPlay").hidden?null:$("#btnPlay").textContent, reveal:!$("#btnReveal").hidden&&loaded, next:$("#btnNext").textContent,
       speak:r.kind==="quote"&&!r.yt&&!!r.it[0]&&G.phase!=="revealed"&&G.phase!=="listening",
-      award:G.phase==="revealed"||G.phase==="listening"?(r.kind==="song"&&!r.it[2]?2:1):0,
+      award:!writeMode()&&(G.phase==="revealed"||G.phase==="listening")?(r.kind==="song"&&!r.it[2]?2:1):0,
       buzz:G.phase==="buzzed"&&G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.teams[G.buzz.idx]?.name||"",color:G.teams[G.buzz.idx]?.color||"#d7263d",
         left:G.buzz.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,
         btns:[...document.querySelectorAll("#bzBtns button")].map(b=>({l:b.textContent,p:+b.dataset.good||0,part:b.dataset.part||"",bad:!!b.dataset.bad}))}:null};
@@ -1423,6 +1501,8 @@ function onPlayerMsg(m){
     room.players[m.pid]={name,team:m.team,lutin,seen:Date.now()};
     if(room.mode==="solo") ensureSoloTeam(m.pid,name);
     if(changed){renderRoom();pub()}
+  } else if(m.t==="ans"){
+    onWriteAns(m);
   } else if(m.t==="buzz"){
     if(!inGame() || m.r!==G.i) return;
     if(room.players[m.pid]) room.players[m.pid].seen=Date.now();
@@ -1469,7 +1549,9 @@ function buildState(){
       ansLeft:G.buzz?.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,locked:G.locked||[],scored:G.scored||[],found:G.found||[],
       answer:(G.phase==="revealed"||G.phase==="listening")?answerOf(cur()):null,
       phase:G.phase, theme:cur().th, clipLeft:G.phase==="playing"?G.left:0,
-      quote:cur().kind==="quote"&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:""}:{i:-1,open:false,locked:[]},
+      quote:cur().kind==="quote"&&G.phase!=="revealed"&&G.phase!=="listening"?cur().it[0]:"",
+      amode:G.amode||"buzz", fields:writeMode()?wFields(cur()):null, wopen:writeOpen(),
+      w:writeMode()?Object.fromEntries(Object.entries(G.wr||{}).map(([id,w])=>[id,{f:Object.fromEntries(Object.keys(w.f).map(k=>[k,1])),r:w.res}])):null}:{i:-1,open:false,locked:[]},
     players:Object.entries(room.players).map(([id,p])=>({id,name:p.name,lutin:p.lutin,team:room.mode==="solo"?id:p.team}))};
   if(S.game==="over") S.teams=G.teams.map(t=>({id:t.id,name:t.name,color:t.color,score:t.score}));
   return S;
@@ -1694,6 +1776,111 @@ function beep(low){
   }catch(e){}
 }
 
+/* ---------- Mode « Réponses écrites » : les joueurs tapent leur réponse, le jeu corrige ---------- */
+/* Comparaison tolérante : accents, majuscules, ponctuation, articles, « feat. », parenthèses, fautes de frappe */
+function wNorm(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/&/g," et ").replace(/\b(feat|ft)\b\.?.*$/,"").replace(/[’'`´]/g," ").replace(/[^a-z0-9]+/g," ").trim()
+    .replace(/^(the|le|la|les|l|un|une|des|a|an)\s+/,"").trim();
+}
+function wVariants(s,artist){
+  s=String(s||""); const out=new Set();
+  const add=x=>{const n=wNorm(x); if(n) out.add(n)};
+  const base=s.replace(/\s+-\s+.*$/,"");                        /* « - Remastered 2011 » */
+  add(base.replace(/[([].*?[)\]]/g," ")); add(base.replace(/[()[\]]/g," "));
+  if(artist) for(const part of base.split(/\s*(?:,|&|\/|\bfeat\.?|\bft\.?|\bx\b|\band\b|\bet\b|\bwith\b|\bvs\.?)\s*/i)) add(part);
+  for(const alt of s.split(/\s+\/\s+/)) if(alt!==s) add(alt);
+  return [...out];
+}
+function lev(a,b){
+  if(a===b) return 0; if(!a.length) return b.length; if(!b.length) return a.length;
+  let p=Array.from({length:b.length+1},(_,j)=>j);
+  for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+  return p[b.length];
+}
+function wMatch(guess,cands){
+  const g=wNorm(guess), gs=g.replace(/ /g,""); if(!gs) return false;
+  return cands.some(c=>{
+    const cs=c.replace(/ /g,""); if(!cs) return false;
+    if(gs===cs) return true;
+    const dg=x=>(x.match(/\d+/g)||[]).join(",");
+    if(dg(gs)!==dg(cs)) return false;   /* « Apollo 14 » ≠ « Apollo 13 » */
+    const tol = cs.length<=3?0 : cs.length<=6?1 : cs.length<=12?2 : 3;
+    return lev(gs,cs)<=tol;
+  });
+}
+/* Champs à remplir pour la manche en cours */
+function wFields(r){
+  if(twoParts(r)) return [{k:"titre",l:"Titre"},{k:"artiste",l:"Artiste"}];
+  return [{k:"film",l:r.kind==="quote"?"Film":"Film ou dessin animé"}];
+}
+function wCands(r,k){
+  if(k==="titre") return [...new Set([...wVariants(r.track?.name),...wVariants(r.it[0])])];
+  if(k==="artiste") return [...new Set([...wVariants(r.track?.artists,true),...wVariants(r.it[1],true)])];
+  return wVariants(r.kind==="quote"?r.it[1]:r.it[2]);
+}
+const writeMode = () => G?.amode==="write";
+function writeOpen(){
+  if(!inGame() || !writeMode() || !$("#loading").hidden) return false;
+  const r=cur();
+  return G.phase==="playing"||G.phase==="stopped"||(G.phase==="ready"&&r.kind==="quote"&&!r.yt&&!!r.it[0]);
+}
+/* Points : 1 par réponse trouvée (une fois par équipe) + 1 de bonus pour la première équipe */
+function wScore(pid,k,manual){
+  const w=G.wr[pid]; if(!w) return;
+  w.f[k]=Date.now();
+  const tid=room.mode==="solo"?pid:(room.players[pid]?.team||w.team), idx=G.teams.findIndex(t=>t.id===tid);
+  G.wteam ||= {}; G.wfirst ||= {};
+  if(idx<0) return;
+  const tk=tid+"|"+k; if(G.wteam[tk]) return;
+  G.wteam[tk]=1;
+  let pts=1; if(!G.wfirst[k] && !manual){G.wfirst[k]=tid;pts=2}
+  award(idx,pts);
+}
+function onWriteAns(m){
+  if(!writeOpen() || m.r!==G.i) return;
+  const r=cur(), fields=wFields(r).map(f=>f.k), k=String(m.k||"");
+  if(!fields.includes(k)) return;
+  const p=room.players[m.pid]; if(p) p.seen=Date.now();
+  const w=G.wr[m.pid] ||= {name:p?.name||String(m.name||"?").slice(0,20),team:p?.team||m.team,f:{},last:{},res:{},at:0};
+  if(w.f[k]) return;
+  if(Date.now()-w.at<300) return; w.at=Date.now();
+  const v=String(m.v||"").slice(0,80); w.last[k]=v;
+  const ok=wMatch(v,wCands(r,k));
+  w.res[k]=[+m.s||0,ok?1:0];
+  if(ok){ wScore(m.pid,k); beep(); }
+  save(); ui(); pub();
+  /* Tout le monde a tout trouvé : on révèle */
+  if(ok && G.teams.length && G.teams.every(t=>fields.every(f=>G.wteam?.[t.id+"|"+f]))) reveal();
+}
+function acceptWr(pid,k){
+  const w=G.wr?.[pid]; if(!w||w.f[k]) return;
+  wScore(pid,k,true); if(w.res[k]) w.res[k][1]=1; save(); ui(); pub();
+}
+function renderWr(){
+  const box=$("#wrBox"), r=cur();
+  if(!writeMode()||!$("#loading").hidden){box.hidden=true;return}
+  const fields=wFields(r), revealed=G.phase==="revealed"||G.phase==="listening";
+  const list=Object.entries(G.wr||{});
+  if(!list.length){box.innerHTML=`<p class="mut" style="margin:0;text-align:center">${writeOpen()?"Les joueurs tapent leur réponse sur leur téléphone…":"Réponses écrites : les téléphones s'ouvrent quand l'extrait démarre."}</p>`;box.hidden=false;return}
+  box.hidden=false;
+  box.innerHTML=list.map(([pid,w])=>{
+    const tid=room.mode==="solo"?pid:(room.players[pid]?.team||w.team), t=G.teams.find(x=>x.id===tid);
+    return `<div class="wrrow">${avHTML(lutinImg(room.players[pid]?.lutin),w.name,t?.color||"#555","")}<b>${esc(w.name)}</b>${fields.map(f=>{
+      const ok=!!w.f[f.k], txt=w.last[f.k]||"";
+      return `<span class="wrf ${ok?"ok":txt?"ko":""}"><small>${esc(f.l)}</small> ${ok?"✓ ":""}${revealed&&txt?esc(txt):ok?"":txt?"✗":"…"}${revealed&&!ok&&txt?` <button type="button" data-acc="${esc(pid)}" data-k="${f.k}">Accepter</button>`:""}</span>`}).join("")}</div>`}).join("");
+}
+$("#wrBox").addEventListener("click",e=>{const b=e.target.closest("[data-acc]");if(b)acceptWr(b.dataset.acc,b.dataset.k)});
+/* Réglage du mode de réponse */
+function renderAmode(){
+  const v=document.querySelector('input[name="amode"]:checked')?.value||"buzz";
+  $("#amodeHint").textContent = v==="write"
+    ? "Chacun tape titre et artiste (ou le film) sur son téléphone. Les fautes de frappe sont tolérées. 1 point par bonne réponse, +1 pour la première équipe. Conseil : extraits de 30 secondes."
+    : "Le premier qui buzze répond à voix haute, tu valides sur l'écran.";
+}
+document.querySelectorAll('input[name="amode"]').forEach(x=>{x.checked=x.value===(setup.amode||"buzz");x.addEventListener("change",()=>{renderAmode();saveSetup()})});
+renderAmode();
+
 /* ---------- Partie ---------- */
 let G = LS.get("bt_game",null);
 const save = () => LS.set("bt_game",G);
@@ -1702,7 +1889,7 @@ const inGame = () => !!(G && G.phase!=="over" && !$("#vGame").hidden);
 let tick=null;
 const stopTick = () => {if(tick)tick();tick=null};
 function roundOpen(){
-  if(!inGame() || G.buzz) return false;
+  if(!inGame() || G.buzz || writeMode()) return false;
   const r=cur();
   if(G.phase==="playing"||G.phase==="stopped") return true;
   return G.phase==="ready" && r.kind==="quote" && !r.yt && $("#loading").hidden;
@@ -1724,13 +1911,14 @@ async function startGame(){
   const pool=[], inPool=new Set(); themes.forEach(t=>t.items.forEach(it=>{const sk=x=>norm(x).replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,""), key=t.kind+":"+sk(it[0]||it[3])+"|"+sk(String(it[1]||"").split(/&|,| feat| ft\.| x /i)[0]); if(inPool.has(key))return; inPool.add(key); pool.push({th:t.name,kind:t.kind,it,key})}));
   const fresh=shuffle(pool.filter(p=>!played.has(p.key))).concat(shuffle(pool.filter(p=>played.has(p.key))));
   G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
-     rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready"};
+     rounds:fresh.slice(0,n),spare:fresh.slice(n),i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready",
+     amode:document.querySelector('input[name="amode"]:checked')?.value==="write"?"write":"buzz"};
   if(themes.some(t=>t.kind==="quote") && (ytKey()||themes.some(t=>t.id==="myq"))) ytInit().catch(()=>{});
   activateSdk(); showHost("vGame"); loadRound(true);
 }
 async function loadRound(auto){
   stopTick(); stopAns(); hush()
-  Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0}); save();
+  Object.assign(G,{phase:"ready",buzz:null,locked:[],scored:[],found:[],started:false,left:0,wr:{},wteam:{},wfirst:{}}); save();
   const r=cur();
   $("#loading").hidden=false; ui();
   let ok=true;
@@ -1772,9 +1960,10 @@ function countdown(ms){
 function endClip(){
   stopTick(); mediaPause(cur());
   G.phase="stopped"; G.left=0; setRing(0); $("#timer").textContent="?"; ui(); pub();
+  if(writeMode()) toast("Extrait terminé : les joueurs peuvent encore répondre. Révèle quand tu veux.");
 }
 function handleBuzz(idx,name,pid){
-  if(!roundOpen()) return;
+  if(!roundOpen()||writeMode()) return;
   const team=G.teams[idx]; if(!team || G.locked.includes(team.id)) return;
   const prev=G.phase;
   if(prev==="playing"){stopTick();mediaPause(cur())}
@@ -1919,7 +2108,8 @@ function ui(){
     else {const miss=G.found.includes("titre")?"artiste":"titre";btns=[[(miss==="titre"?"Titre":"Artiste")+" trouvé +1",1,miss]]}
     $("#bzBtns").innerHTML=btns.map(([l,p,part])=>`<button type="button" class="ok" data-good="${p}" data-part="${part}">${l}</button>`).join("")+`<button type="button" class="ko" data-bad="1">Mauvaise réponse</button>`;
   }
-  const fn=$("#foundNote"); fn.hidden=!(song&&G.found?.length&&!revealed);
+  const fn=$("#foundNote"); fn.hidden=!(song&&G.found?.length&&!revealed)||writeMode();
+  renderWr();
   if(!fn.hidden) fn.textContent=(G.found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?");
   const bp=$("#btnPlay");
   bp.hidden=!media||ph==="buzzed"||loading;
@@ -1927,7 +2117,7 @@ function ui(){
   $("#btnReveal").hidden=revealed||loading;
   $("#btnNext").textContent=G.i+1>=G.rounds.length?"Voir le classement":"Manche suivante";
   $("#btnNext").className=revealed?"main":"";
-  $("#award").hidden=!revealed;
+  $("#award").hidden=!revealed||writeMode();
   $("#award").innerHTML=revealed?G.teams.map((t,i)=>`<div class="aw">${teamFaces(i)}<b>${esc(t.name)}</b><button type="button" style="background:${t.color}" data-aw="${i}" data-p="1">+1</button>${twoParts(r)?`<button type="button" style="background:${t.color}" data-aw="${i}" data-p="2" title="Titre + artiste">+2</button>`:""}</div>`).join(""):"";
   renderBoard();
   pubRemote();
@@ -1960,7 +2150,7 @@ document.addEventListener("keydown",e=>{
   if(k===" "){e.preventDefault(); if(!$("#btnPlay").hidden) $("#btnPlay").click(); else if(cur().kind==="quote") speak()}
   else if(k==="r"&&!$("#btnReveal").hidden) reveal();
   else if(k==="n") next();
-  else if(/^[1-9]$/.test(k)){const i=+k-1;if(G.teams[i])handleBuzz(i,G.teams[i].name,"clavier")}
+  else if(/^[1-9]$/.test(k)&&!writeMode()){const i=+k-1;if(G.teams[i])handleBuzz(i,G.teams[i].name,"clavier")}
 });
 
 /* ---------- Démarrage ---------- */
