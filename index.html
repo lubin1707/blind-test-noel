@@ -211,7 +211,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 23</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 24</p>
 </section>
 
 <style>
@@ -2029,14 +2029,48 @@ async function loadRound(auto){
   if(nx) (nx.kind==="song"?resolveSong(nx):resolveQuote(nx)).then(()=>save()).catch(()=>{});
 }
 function setRing(f){$("#ringFg").style.strokeDashoffset=String(289*(1-f))}
+/* Spotify répond « OK » avant que le son sorte vraiment (mise en mémoire tampon, appareil distant).
+   On attend que la lecture avance réellement avant de lancer le décompte et d'ouvrir les buzzers. */
+let starting=false;
+async function waitAudible(uri,minPos,maxMs=8000){
+  const t0=Date.now(); let last=null;
+  while(Date.now()-t0<maxMs){
+    try{
+      if(devSel==="sdk" && player){
+        const st=await player.getCurrentState();
+        if(st && !st.paused && (!uri||st.track_window?.current_track?.uri===uri)){
+          if(minPos!=null && st.position>=minPos+250) return st.position;
+          if(last!=null && st.position>last+150) return st.position;
+          last=st.position;
+        }
+      } else {
+        const st=await api("/me/player");
+        if(st && st.is_playing && (!uri||st.item?.uri===uri)){
+          const p=st.progress_ms||0;
+          if(minPos!=null && p>=minPos+250) return p;
+          if(last!=null && p>last+150) return p;
+          last=p;
+        }
+      }
+    }catch(e){}
+    await new Promise(ok=>setTimeout(ok,300));
+  }
+  return null;
+}
 async function playClip(){
-  const r=cur(); if(!isMedia(r)) return;
+  const r=cur(); if(!isMedia(r)||starting) return;
   activateSdk();
-  $("#btnPlay").disabled=true;
+  starting=true; ui();
   const ok=await mediaPlay(r);
-  $("#btnPlay").disabled=false;
-  if(!ok) return;
-  G.started=true; countdown(clipMs(r));
+  let late=0;
+  if(ok && r.kind==="song"){
+    const p=await waitAudible(r.track.uri,r.pos);
+    if(p==null) toast("La musique met du temps à démarrer…"); else late=Math.min(2000,Math.max(0,p-r.pos));
+  }
+  starting=false;
+  if(!ok){ui();return}
+  if(cur()!==r){ui();return}
+  G.started=true; countdown(Math.max(1000,clipMs(r)-late));
 }
 function countdown(ms){
   stopTick(); G.phase="playing";
@@ -2109,8 +2143,9 @@ function buzzBad(){
 async function resumeAfter(b){
   if(b.prev==="playing" && b.left>400){
     G.phase="stopped"; ui(); pub();
-    const ok=await mediaResume(cur());
-    if(G.phase==="stopped" && !G.buzz){ if(ok) countdown(b.left); else endClip(); }
+    const r=cur(), ok=await mediaResume(r);
+    if(ok && r.kind==="song") await waitAudible(r.track?.uri,null,4000);
+    if(G.phase==="stopped" && !G.buzz && cur()===r){ if(ok) countdown(b.left); else endClip(); }
   } else if(b.prev==="playing") endClip();   /* le temps était écoulé : fin de l'extrait */
   else {G.phase=b.prev; ui(); pub()}
 }
@@ -2236,7 +2271,8 @@ function ui(){
   if(!fn.hidden) fn.textContent=(G.found.includes("titre")?"Titre trouvé : qui a l'artiste ?":"Artiste trouvé : qui a le titre ?");
   const bp=$("#btnPlay");
   bp.hidden=!media||ph==="buzzed"||loading;
-  bp.textContent= ph==="playing"?"Stop !": ph==="listening"?(vid?"Couper la vidéo":"Couper la musique"): ph==="revealed"?(vid?"Revoir la scène":"Écouter la suite"): ph==="stopped"?"Rejouer l'extrait":"Jouer l'extrait";
+  bp.disabled=starting;
+  bp.textContent= starting?"♪ Lancement de la musique…": ph==="playing"?"Stop !": ph==="listening"?(vid?"Couper la vidéo":"Couper la musique"): ph==="revealed"?(vid?"Revoir la scène":"Écouter la suite"): ph==="stopped"?"Rejouer l'extrait":"Jouer l'extrait";
   $("#btnReveal").hidden=revealed||loading;
   $("#btnNext").textContent=G.i+1>=G.rounds.length?"Voir le classement":"Manche suivante";
   $("#btnNext").className=revealed?"main":"";
