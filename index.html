@@ -211,7 +211,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 22</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 23</p>
 </section>
 
 <style>
@@ -309,6 +309,7 @@ ol li{margin:4px 0}
     <button id="btnNext" type="button">Manche suivante</button>
   </div>
   <div id="award"></div>
+  <button id="btnUndo" type="button" hidden style="justify-self:center"></button>
   <div id="board"></div>
   <div class="foot">
     <span class="mut">Clavier : Espace jouer/stop · R révéler · N suivant · 1 à 8 buzz d'une équipe</span>
@@ -535,6 +536,7 @@ body.tabletmode #vTv{padding-bottom:170px}
       <button id="rNext" type="button">Manche suivante</button>
     </div>
     <div id="rAward"></div>
+    <button id="rUndo" type="button" hidden style="width:100%;margin:6px 0"></button>
     <div id="rBoard"></div>
     <div class="row" style="margin-top:14px">
       <button id="rSpeak" type="button" hidden>Lire la réplique</button>
@@ -590,6 +592,7 @@ body.tabletmode #vTv{padding-bottom:170px}
   <div id="hbBuzz" class="row" hidden></div>
   <div id="hbAward" class="row" hidden></div>
   <div id="hbPts" hidden></div>
+  <div class="row"><button id="hbUndo" type="button" hidden></button></div>
   <div id="hbMenu" class="row" hidden>
     <button id="hbPoints" type="button">Corriger les points</button>
     <button id="hbAuto" type="button">Lecture auto : non</button>
@@ -1126,6 +1129,7 @@ else if(RMC){
       $("#rSpeak").hidden=!r.speak;
       $("#rAward").innerHTML=r.award?R.teams.map((t,i)=>{const mem=(S?.players||[]).filter(p=>p.team===(S.teams||[])[i]?.id);return `<div class="aw">${mem.length?`<span class="awfaces">${mem.slice(0,4).map(p=>avHTML(av[p.lutin]?.img,p.name,t.color,"")).join("")}${mem.length>4?`<span class="more">+${mem.length-4}</span>`:""}</span>`:""}<b>${esc(t.name)}</b><button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="1">+1</button>${r.award>1?`<button type="button" style="background:${esc(t.color)}" data-adj="${i}" data-p="2">+2</button>`:""}</div>`}).join(""):"";
       $("#rBoard").innerHTML=board(true);
+      $("#rUndo").hidden=!R.undo; $("#rUndo").textContent="↶ "+(R.undo||"");
     }
     if(R.view==="end"){$("#rRound").textContent="Classement final";$("#rTheme").hidden=true;$("#rFinal").innerHTML=board(false)}
     tick();
@@ -1142,6 +1146,7 @@ else if(RMC){
   $("#rPlay").addEventListener("click",()=>cmd("play"));
   $("#rReveal").addEventListener("click",()=>cmd("reveal"));
   $("#rNext").addEventListener("click",()=>cmd("next"));
+  $("#rUndo").addEventListener("click",()=>cmd("undo"));
   $("#rSpeak").addEventListener("click",()=>cmd("speak"));
   $("#rAuto").addEventListener("click",()=>cmd("auto"));
   let endArm=0;
@@ -1509,7 +1514,7 @@ function buildRemote(){
   const sel=new Set([...document.querySelectorAll("#themes input:checked")].map(x=>x.value));
   const R={ts:Date.now(),view,auto:$("#autoPlay").checked,nRounds:$("#nRounds").value,toast:lastToastR,
     themes:allThemes().filter(t=>t.items.length).map(t=>({id:t.id,name:t.name,n:t.items.length,sel:sel.has(t.id)})),
-    teams:(view==="setup"?currentTeams():G.teams).map(t=>({name:t.name,color:t.color,score:t.score||0}))};
+    teams:(view==="setup"?currentTeams():G.teams).map(t=>({name:t.name,color:t.color,score:t.score||0})),undo:view==="game"?undoLabel():""};
   if(view==="game"){
     const r=cur(), loaded=$("#loading").hidden;
     R.round={i:G.i,n:G.rounds.length,theme:r.th,phase:G.phase,clipLeft:G.phase==="playing"?G.left:0,found:G.found||[],
@@ -1532,7 +1537,8 @@ function onRemoteCmd(m){
     case "next": if(inGame()) next(); break;
     case "good": if(inGame()&&G.phase==="buzzed") buzzGood(Math.min(2,Math.max(1,+m.p||1)),m.part==="titre"||m.part==="artiste"?m.part:""); break;
     case "bad": if(inGame()&&G.phase==="buzzed") buzzBad(); break;
-    case "award": if(G?.teams?.[m.i]) award(+m.i,Math.max(-2,Math.min(2,Math.round(+m.p)||0))); break;
+    case "award": if(G?.teams?.[m.i]) manualAward(+m.i,Math.max(-2,Math.min(2,Math.round(+m.p)||0))); break;
+    case "undo": undoAward(); break;
     case "auto": $("#btnAuto").click(); break;
     case "speak": if(inGame()) speak(); break;
     case "end": if(inGame()) endGame(); break;
@@ -1674,6 +1680,7 @@ $("#hbReveal").addEventListener("click",()=>bar("reveal"));
 $("#hbNext").addEventListener("click",()=>{activateSdk();bar("next")});
 $("#hbSpeak").addEventListener("click",()=>bar("speak"));
 $("#hbMore").addEventListener("click",()=>{barMenu=!barMenu;barPts=false;renderBar()});
+$("#hbUndo").addEventListener("click",()=>bar("undo"));
 $("#hbPoints").addEventListener("click",()=>{barPts=!barPts;renderBar()});
 $("#hbAuto").addEventListener("click",()=>{$("#btnAuto").click();renderBar()});
 $("#hbQr").addEventListener("click",async()=>{if(!room.on)await openRoom(false);$("#qrModal").hidden=false;renderRoom()});
@@ -2146,6 +2153,24 @@ function speak(){
   const v=speechSynthesis.getVoices().find(v=>v.lang.replace("_","-").startsWith(u.lang.slice(0,2))); if(v) u.voice=v;
   speechSynthesis.speak(u);
 }
+/* Points donnés à la main : on garde l'historique pour pouvoir annuler */
+function manualAward(i,pts){
+  if(!G?.teams?.[i]||!pts) return;
+  const before=G.teams[i].score; award(i,pts);
+  const real=G.teams[i].score-before; if(!real) return;
+  (G.undo ||= []).push({i,pts:real}); G.undo=G.undo.slice(-30); save(); renderUndo(); pubRemote();
+}
+function undoAward(){
+  const u=G?.undo?.pop(); if(!u) return;
+  award(u.i,-u.pts); save(); renderUndo(); pubRemote();
+  toast("Annulé : "+(u.pts>0?"+":"")+u.pts+" pour "+(G.teams[u.i]?.name||"?"));
+}
+const undoLabel = () => {const u=G?.undo?.[G.undo.length-1]; return u&&G.teams[u.i]?"Annuler « "+(u.pts>0?"+":"")+u.pts+" "+G.teams[u.i].name+" »":""};
+function renderUndo(){
+  const l=undoLabel(), b=$("#btnUndo"); if(b){b.hidden=!l||!inGame();b.textContent="↶ "+l}
+  const hb=$("#hbUndo"); if(hb){hb.hidden=!l;hb.textContent="↶ "+l}
+}
+$("#btnUndo").addEventListener("click",undoAward);
 function award(i,pts){
   const t=G.teams[i]; if(!t) return;
   t.score=Math.max(0,t.score+pts); save(); renderBoard(); pub();
@@ -2160,6 +2185,7 @@ function teamFaces(i,max){
   return `<span class="awfaces">${mem.slice(0,max).map(([,p])=>avHTML(lutinImg(p.lutin),p.name,t.color,"")).join("")}${mem.length>max?`<span class="more">+${mem.length-max}</span>`:""}</span>`;
 }
 function renderBoard(){
+  renderUndo();
   $("#board").innerHTML=G.teams.map((t,i)=>`<div class="sc${G.locked?.includes(t.id)?" lock":""}" data-i="${i}" style="background:${t.color}">${teamFaces(i,3)}<span class="n">${i<9?(i+1)+". ":""}${esc(t.name)}</span><button type="button" data-adj="${i}" data-p="-1" aria-label="Retirer un point">−</button><span class="s">${t.score}</span><button type="button" data-adj="${i}" data-p="1" aria-label="Ajouter un point">+</button></div>`).join("");
 }
 /* Réponse à afficher (écran principal et téléphones) */
@@ -2234,8 +2260,8 @@ $("#btnEnd").addEventListener("click",endGame);
 $("#btnSettings").addEventListener("click",()=>{stopTick();stopAns();if(G.phase==="buzzed")G.buzz=null;if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();showHost("vSetup");renderTeams();setupResume();fillDevices();pub()});
 try{const bc=new BroadcastChannel("bt_host");bc.onmessage=e=>{if(e.data==="hello")bc.postMessage("here");else if(e.data==="here")toast("Le blind test est déjà ouvert dans un autre onglet : ferme l'un des deux pour éviter les conflits.")};bc.postMessage("hello")}catch(e){}
 $("#bzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||G.phase!=="buzzed")return;if(b.dataset.bad)buzzBad();else buzzGood(+b.dataset.good,b.dataset.part||"")});
-$("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)award(+b.dataset.aw,+b.dataset.p)});
-$("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)award(+b.dataset.adj,+b.dataset.p)});
+$("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)manualAward(+b.dataset.aw,+b.dataset.p)});
+$("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)manualAward(+b.dataset.adj,+b.dataset.p)});
 $("#btnStart").addEventListener("click",startGame);
 $("#btnResume").addEventListener("click",()=>{showHost("vGame");loadRound()});
 $("#btnAgain").addEventListener("click",startGame);
