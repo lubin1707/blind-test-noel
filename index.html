@@ -188,6 +188,20 @@ ol li{margin:4px 0}
         <p class="mut">Gratuit, environ 100 recherches par jour ; chaque extrait trouvé est mémorisé.</p>
       </details>
       <button id="btnPrep" type="button" style="margin-top:10px">Préparer les répliques (YouTube à l'avance)</button>
+      <details id="qvBox">
+        <summary>Vérifier les répliques (réglage du départ)</summary>
+        <p class="mut">Si la réplique arrive trop tard dans l'extrait : écoute, avance jusqu'à juste avant la phrase, puis « Départ ici ». « Autre vidéo » essaie un autre extrait. Les réglages restent sur cet appareil.</p>
+        <div id="qvList"></div>
+        <div id="qvEdit" hidden>
+          <p id="qvTitle" style="font-weight:700;margin:8px 0 4px"></p>
+          <div id="qvWrap" style="aspect-ratio:16/9;max-width:420px;background:#000;border-radius:12px;overflow:hidden"><div id="qvPlayer"></div></div>
+          <p id="qvTime" class="mut" style="margin:6px 0"></p>
+          <div class="row" style="flex-wrap:wrap;gap:6px">
+            <button type="button" data-qv="play">▶ / ⏸</button><button type="button" data-qv="-5">−5 s</button><button type="button" data-qv="-1">−1 s</button><button type="button" data-qv="1">+1 s</button><button type="button" data-qv="5">+5 s</button>
+            <button type="button" class="gold" data-qv="set">Départ ici</button><button type="button" data-qv="test">Tester (depuis le départ)</button><button type="button" data-qv="alt">Autre vidéo</button><button type="button" data-qv="close">Fermer</button>
+          </div>
+        </div>
+      </details>
       <p id="prepStatus" class="mut">Cherche maintenant les vidéos des répliques de films, sur l'appareil qui pilotera ce soir : le jeu n'aura presque plus besoin du quota YouTube. Le multi blind test, lui, passe par les extraits gratuits de Deezer.</p>
       <details>
         <summary>Mes répliques vidéo (liens YouTube)</summary>
@@ -213,7 +227,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 30</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 32</p>
 </section>
 
 <style>
@@ -729,19 +743,31 @@ const MULTI = (()=>{
     return box;
   }
   function kill(id){const x=pl[id]; if(!x) return; try{x.p.destroy()}catch(e){} try{x.el.remove()}catch(e){} delete pl[id]}
-  /* Extrait audio simple (Deezer, 30 s) : un <audio> en boucle */
+  /* Extrait audio simple (Deezer, 30 s) : un <audio> en boucle.
+     Sur tablette / téléphone, le navigateur n'autorise le son que sur un lecteur « débloqué » par un appui :
+     on garde donc une réserve de lecteurs débloqués au premier appui sur l'écran, et on les réutilise. */
+  const SILENT="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA", apool=[];
+  function unlockAudio(){
+    while(apool.length<8){const a=new Audio();a.preload="auto";apool.push(a)}
+    apool.forEach(a=>{if(a._busy||a._unl)return;try{a.src=SILENT;const p=a.play();if(p)p.then(()=>{a.pause();a._unl=true}).catch(()=>{})}catch(e){}});
+  }
+  document.addEventListener("pointerdown",unlockAudio,{capture:true});
+  document.addEventListener("keydown",unlockAudio,{capture:true});
+  function takeAudio(){let a=apool.find(x=>!x._busy&&x._unl)||apool.find(x=>!x._busy);if(!a){a=new Audio();a.preload="auto";apool.push(a)}a._busy=true;return a}
+  let blockedWarned=false;
   function playAudio(it,onErr){
     return new Promise(res=>{
       let x=pl[it.id];
       if(!x){
-        const a=new Audio(); a.preload="auto"; a.loop=true; a.src=it.src;
-        x={el:a,audio:true,p:{destroy:()=>{try{a.pause();a.removeAttribute("src");a.load()}catch(e){}},pauseVideo:()=>a.pause(),playVideo:()=>a.play().catch(()=>{})}};
-        a.addEventListener("error",()=>{kill(it.id);try{onErr&&onErr(it.id)}catch(e){}res()},{once:true});
+        const a=takeAudio(); a.loop=true; a.src=it.src;
+        const onError=()=>{kill(it.id);try{onErr&&onErr(it.id)}catch(e){}res()};
+        a.addEventListener("error",onError,{once:true});
+        x={el:a,audio:true,p:{destroy:()=>{try{a.removeEventListener("error",onError);a.pause();a.loop=false;a._busy=false}catch(e){}},pauseVideo:()=>a.pause(),playVideo:()=>a.play().catch(()=>{})}};
         pl[it.id]=x;
       }
       const a=x.el; try{a.currentTime=0}catch(e){}
       a.addEventListener("playing",()=>res(),{once:true});
-      a.play().catch(()=>res());
+      a.play().catch(e=>{if(e&&e.name==="NotAllowedError"&&!blockedWarned){blockedWarned=true;try{toast("Le navigateur bloque le son : touche l'écran puis « Rejouer l'extrait ».")}catch(x){}}res()});
     });
   }
   async function play(items,onErr){
@@ -1448,18 +1474,18 @@ const filmName = f => String(f||"").replace(/\s*\(\d{4}[^)]*\)\s*$/,"");
 async function resolveQuote(r){
   if(r.yt!==undefined) return r.yt;
   const [q,film,lang,id,start] = r.it;
+  const ck=norm(film+"|"+q);
+  if(ytCache[ck]) return r.yt=ytCache[ck];          /* y compris un départ corrigé à la main */
   if(id) return r.yt={id,start:+start||0};
   const key=ytKey(); if(!key) return r.yt=null;
-  const ck=norm(film+"|"+q);
-  if(ytCache[ck]) return r.yt=ytCache[ck];
   try{
-    const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"1",q:filmName(film)+" "+q+(lang==="vf"?" VF":" extrait"),relevanceLanguage:"fr",regionCode:"FR",key});
+    const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"5",q:filmName(film)+" "+q+(lang==="vf"?" VF":" extrait"),relevanceLanguage:"fr",regionCode:"FR",key});
     const res=await fetch("https://www.googleapis.com/youtube/v3/search?"+u);
     const j=await res.json().catch(()=>({}));
     if(!res.ok){if(!ytQuotaWarned){ytQuotaWarned=true;toast(res.status===403?"Clé YouTube refusée ou quota du jour atteint : voix de synthèse.":"Recherche YouTube impossible : voix de synthèse.")}return r.yt=null}
-    const vid=j.items?.[0]?.id?.videoId;
+    const ids=(j.items||[]).map(x=>x.id?.videoId).filter(Boolean), vid=ids[0];
     if(!vid) return r.yt=null;
-    ytCache[ck]={id:vid,start:0}; LS.set("bt_ytcache",ytCache);
+    ytCache[ck]={id:vid,start:0,alts:ids}; LS.set("bt_ytcache",ytCache);
     return r.yt=ytCache[ck];
   }catch(e){return r.yt=null}
 }
@@ -2176,6 +2202,58 @@ async function prepEvening(){
   btn.disabled=false; prepping=false;
 }
 $("#btnPrep").addEventListener("click",prepEvening);
+/* ---------- Vérifier les répliques : régler le départ de chaque extrait ---------- */
+let qvP=null, qvCur=null, qvTick=null;
+const qvKey = it => norm(it[1]+"|"+it[0]);
+const qvItems = () => [...(allThemes().find(t=>t.id==="repliques")?.items||[]), ...customQuotes().items];
+const fmtS = x => { x=Math.max(0,Math.floor(x)); return Math.floor(x/60)+":"+String(x%60).padStart(2,"0") };
+function renderQv(){
+  const rows=qvItems().map((it,i)=>{const c=ytCache[qvKey(it)], has=c||it[3];
+    return `<button type="button" class="qvrow" data-qi="${i}" ${has?"":"disabled"} style="display:block;width:100%;text-align:left;margin:4px 0;font-weight:600">${esc(it[0]?("« "+it[0]+" »"):filmName(it[1]))} <small class="mut">— ${esc(filmName(it[1]))} · ${has?"départ "+fmtS((c||{start:+it[4]||0}).start||0):"pas encore de vidéo"}</small></button>`}).join("");
+  $("#qvList").innerHTML=rows||`<p class="mut">Aucune réplique.</p>`;
+}
+$("#qvBox").addEventListener("toggle",()=>{if($("#qvBox").open)renderQv()});
+async function qvApi(){
+  if(window.YT?.Player) return;
+  await new Promise((ok,ko)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}ok()};loadScript("https://www.youtube.com/iframe_api").catch(ko)});
+}
+async function qvOpen(i){
+  const it=qvItems()[i]; if(!it) return;
+  const ck=qvKey(it); let c=ytCache[ck]||(it[3]?{id:it[3],start:+it[4]||0}:null); if(!c) return;
+  ytCache[ck]=c; qvCur={it,ck};
+  $("#qvEdit").hidden=false; $("#qvTitle").textContent=(it[0]?"« "+it[0]+" » — ":"")+filmName(it[1]);
+  await qvApi().catch(()=>toast("YouTube indisponible."));
+  if(!window.YT?.Player) return;
+  if(qvP){try{qvP.loadVideoById({videoId:c.id,startSeconds:c.start||0})}catch(e){}}
+  else qvP=new YT.Player("qvPlayer",{width:"100%",height:"100%",videoId:c.id,playerVars:{start:Math.floor(c.start||0),rel:0,playsinline:1},events:{onReady:e=>{try{e.target.playVideo()}catch(x){}}}});
+  clearInterval(qvTick); qvTick=setInterval(()=>{try{const t=qvP?.getCurrentTime?.()||0;$("#qvTime").textContent="Position "+fmtS(t)+" · départ réglé à "+fmtS(ytCache[qvCur.ck]?.start||0)+" · l'extrait dure "+Math.round(Math.max(+$("#dur").value||20,25))+" s"}catch(e){}},300);
+}
+$("#qvList").addEventListener("click",e=>{const b=e.target.closest("[data-qi]");if(b)qvOpen(+b.dataset.qi)});
+$("#qvEdit").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-qv]"); if(!b||!qvCur) return;
+  const a=b.dataset.qv, c=ytCache[qvCur.ck];
+  try{
+    if(a==="play"){ (qvP.getPlayerState()===1)?qvP.pauseVideo():qvP.playVideo() }
+    else if(/^-?\d+$/.test(a)){ qvP.seekTo(Math.max(0,qvP.getCurrentTime()+(+a)),true) }
+    else if(a==="set"){ c.start=Math.max(0,Math.floor(qvP.getCurrentTime()-2)); LS.set("bt_ytcache",ytCache); toast("Départ réglé à "+fmtS(c.start)+" (2 s avant la position)."); renderQv() }
+    else if(a==="test"){ qvP.seekTo(c.start||0,true); qvP.playVideo() }
+    else if(a==="alt"){
+      let alts=c.alts;
+      if(!alts||alts.length<2){
+        const key=ytKey(); if(!key) return toast("Il faut la clé YouTube pour chercher une autre vidéo.");
+        const [q,film,lang]=qvCur.it;
+        const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"5",q:filmName(film)+" "+q+(lang==="vf"?" VF":" extrait"),relevanceLanguage:"fr",regionCode:"FR",key});
+        const res=await fetch("https://www.googleapis.com/youtube/v3/search?"+u); const j=await res.json().catch(()=>({}));
+        if(!res.ok) return toast("Recherche YouTube impossible (quota ?).");
+        alts=c.alts=(j.items||[]).map(x=>x.id?.videoId).filter(Boolean); if(!alts.includes(c.id)) alts.unshift(c.id);
+      }
+      const nx=alts[(alts.indexOf(c.id)+1)%alts.length];
+      if(nx===c.id) return toast("Pas d'autre vidéo trouvée.");
+      c.id=nx; c.start=0; LS.set("bt_ytcache",ytCache); qvP.loadVideoById({videoId:nx,startSeconds:0}); renderQv(); toast("Autre vidéo : écoute et règle le départ.");
+    }
+    else if(a==="close"){ try{qvP.pauseVideo()}catch(x){} clearInterval(qvTick); $("#qvEdit").hidden=true; qvCur=null }
+  }catch(x){}
+});
 const mTitle = (r,i) => r.songs[i].it[0];
 /* Multi : le titre OU l'artiste suffit, même noyé dans une phrase (« bruno mars uptown funk ») */
 function mMatch(text,it){
