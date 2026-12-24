@@ -187,8 +187,8 @@ ol li{margin:4px 0}
         </ol>
         <p class="mut">Gratuit, environ 100 recherches par jour ; chaque extrait trouvé est mémorisé.</p>
       </details>
-      <button id="btnPrep" type="button" style="margin-top:10px">Préparer la soirée (YouTube à l'avance)</button>
-      <p id="prepStatus" class="mut">Cherche maintenant les vidéos du multi blind test (avec les thèmes cochés) et des répliques : ce soir, le jeu n'aura presque plus besoin du quota YouTube. Sans YouTube, le multi blind test passe automatiquement par les extraits Deezer.</p>
+      <button id="btnPrep" type="button" style="margin-top:10px">Préparer les répliques (YouTube à l'avance)</button>
+      <p id="prepStatus" class="mut">Cherche maintenant les vidéos des répliques de films, sur l'appareil qui pilotera ce soir : le jeu n'aura presque plus besoin du quota YouTube. Le multi blind test, lui, passe par les extraits gratuits de Deezer.</p>
       <details>
         <summary>Mes répliques vidéo (liens YouTube)</summary>
         <p class="mut">Une par ligne : « Film | lien YouTube ». Ajoute ?t=42 au lien pour démarrer à 42 s. Coche ensuite le thème « Mes répliques ».</p>
@@ -213,7 +213,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 29</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 30</p>
 </section>
 
 <style>
@@ -2133,13 +2133,16 @@ async function dzSearch(it){
 const DZ_TTL=10*60*1000;   /* les liens d'extraits Deezer expirent : on les reprend s'ils ont plus de 10 min */
 async function resolveMulti(r){
   for(const s of r.songs){
+    if(s.dz && Date.now()-s.dz.t>=DZ_TTL) s.dz=null;
     let tries=0;
+    /* Deezer d'abord (gratuit, sans quota, sans publicité) ; YouTube seulement en secours */
     while(!s.yt && !(s.dz&&Date.now()-s.dz.t<DZ_TTL) && tries<5){
-      if(ytKey()&&!ytQuotaWarned) s.yt=await ytSongSearch(s.it).catch(()=>null);
-      else if(ytCache["s|"+norm(s.it[0]+"|"+s.it[1])]) s.yt=ytCache["s|"+norm(s.it[0]+"|"+s.it[1])];
-      if(s.yt) break;
       s.dz=await dzSearch(s.it).catch(()=>null);
       if(s.dz) break;
+      const ck="s|"+norm(s.it[0]+"|"+s.it[1]);
+      if(ytCache[ck]) s.yt=ytCache[ck];
+      else if(ytKey()&&!ytQuotaWarned) s.yt=await ytSongSearch(s.it).catch(()=>null);
+      if(s.yt) break;
       const rep=G.mpool?.shift(); if(!rep) return false;
       s.it=rep.it; s.key=rep.key; tries++;
     }
@@ -2158,14 +2161,7 @@ async function prepEvening(){
   const sel=[...document.querySelectorAll("#themes input:checked")].map(x=>x.value);
   let src=allThemes().filter(t=>sel.includes(t.id)&&t.kind==="song");
   if(!src.some(t=>t.items.some(it=>!it[2]))) src=allThemes().filter(t=>["facile","80","90","2000","2010","pop"].includes(t.id));
-  const songs=shuffle(src.flatMap(t=>t.items.filter(it=>!it[2]))).filter(it=>!ytCache["s|"+norm(it[0]+"|"+it[1])]);
-  const want=Math.max(0,60-Object.keys(ytCache).filter(k=>k.startsWith("s|")).length);
-  let okS=0, okQ=0;
-  for(const it of songs.slice(0,want)){
-    if(ytQuotaWarned) break;
-    st.textContent="Multi blind test : "+okS+" / "+want+" chansons prêtes…";
-    if(await ytSongSearch(it).catch(()=>null)) okS++;
-  }
+  let okQ=0;   /* le multi blind test passe par Deezer : le quota YouTube est gardé pour les répliques */
   const quotes=allThemes().find(t=>t.id==="repliques")?.items||[];
   for(const it of quotes){
     if(ytQuotaWarned) break;
@@ -2175,8 +2171,8 @@ async function prepEvening(){
     st.textContent="Répliques : "+okQ+" prêtes…";
     if(await resolveQuote(r)) okQ++;
   }
-  const totS=Object.keys(ytCache).filter(k=>k.startsWith("s|")).length;
-  st.textContent=(ytQuotaWarned?"Quota YouTube du jour atteint. ":"")+"Prêt : "+totS+" chansons pour le multi blind test (≈ "+Math.floor(totS/6)+" manches) et "+okQ+" nouvelles répliques. Elles restent sur ce PC, dans ce navigateur.";
+  const allQ=quotes.filter(it=>it[3]||ytCache[norm(it[1]+"|"+it[0])]).length;
+  st.textContent=(ytQuotaWarned?"Quota YouTube du jour atteint. ":"")+"Répliques prêtes : "+allQ+" / "+quotes.length+" (dont "+okQ+" trouvées maintenant). Elles restent sur cet appareil, dans ce navigateur.";
   btn.disabled=false; prepping=false;
 }
 $("#btnPrep").addEventListener("click",prepEvening);
