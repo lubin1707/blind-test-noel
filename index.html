@@ -227,7 +227,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 32</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 33</p>
 </section>
 
 <style>
@@ -1475,8 +1475,9 @@ async function resolveQuote(r){
   if(r.yt!==undefined) return r.yt;
   const [q,film,lang,id,start] = r.it;
   const ck=norm(film+"|"+q);
-  if(ytCache[ck]) return r.yt=ytCache[ck];          /* y compris un départ corrigé à la main */
-  if(id) return r.yt={id,start:+start||0};
+  if(ytCache[ck]?.manual) return r.yt=ytCache[ck];  /* réglé à la main : prioritaire */
+  if(id) return r.yt={id,start:+start||0};          /* extrait choisi dans la liste */
+  if(ytCache[ck]) return r.yt=ytCache[ck];
   const key=ytKey(); if(!key) return r.yt=null;
   try{
     const u=new URLSearchParams({part:"snippet",type:"video",videoEmbeddable:"true",maxResults:"5",q:filmName(film)+" "+q+(lang==="vf"?" VF":" extrait"),relevanceLanguage:"fr",regionCode:"FR",key});
@@ -2208,7 +2209,7 @@ const qvKey = it => norm(it[1]+"|"+it[0]);
 const qvItems = () => [...(allThemes().find(t=>t.id==="repliques")?.items||[]), ...customQuotes().items];
 const fmtS = x => { x=Math.max(0,Math.floor(x)); return Math.floor(x/60)+":"+String(x%60).padStart(2,"0") };
 function renderQv(){
-  const rows=qvItems().map((it,i)=>{const c=ytCache[qvKey(it)], has=c||it[3];
+  const rows=qvItems().map((it,i)=>{const cc=ytCache[qvKey(it)], c=cc?.manual?cc:(it[3]?{start:+it[4]||0}:cc), has=c||it[3];
     return `<button type="button" class="qvrow" data-qi="${i}" ${has?"":"disabled"} style="display:block;width:100%;text-align:left;margin:4px 0;font-weight:600">${esc(it[0]?("« "+it[0]+" »"):filmName(it[1]))} <small class="mut">— ${esc(filmName(it[1]))} · ${has?"départ "+fmtS((c||{start:+it[4]||0}).start||0):"pas encore de vidéo"}</small></button>`}).join("");
   $("#qvList").innerHTML=rows||`<p class="mut">Aucune réplique.</p>`;
 }
@@ -2219,7 +2220,7 @@ async function qvApi(){
 }
 async function qvOpen(i){
   const it=qvItems()[i]; if(!it) return;
-  const ck=qvKey(it); let c=ytCache[ck]||(it[3]?{id:it[3],start:+it[4]||0}:null); if(!c) return;
+  const ck=qvKey(it); let c=(ytCache[ck]?.manual?ytCache[ck]:null)||(it[3]?{id:it[3],start:+it[4]||0,alts:ytCache[ck]?.alts}:ytCache[ck]); if(!c) return;
   ytCache[ck]=c; qvCur={it,ck};
   $("#qvEdit").hidden=false; $("#qvTitle").textContent=(it[0]?"« "+it[0]+" » — ":"")+filmName(it[1]);
   await qvApi().catch(()=>toast("YouTube indisponible."));
@@ -2235,7 +2236,7 @@ $("#qvEdit").addEventListener("click",async e=>{
   try{
     if(a==="play"){ (qvP.getPlayerState()===1)?qvP.pauseVideo():qvP.playVideo() }
     else if(/^-?\d+$/.test(a)){ qvP.seekTo(Math.max(0,qvP.getCurrentTime()+(+a)),true) }
-    else if(a==="set"){ c.start=Math.max(0,Math.floor(qvP.getCurrentTime()-2)); LS.set("bt_ytcache",ytCache); toast("Départ réglé à "+fmtS(c.start)+" (2 s avant la position)."); renderQv() }
+    else if(a==="set"){ c.start=Math.max(0,Math.floor(qvP.getCurrentTime()-2)); c.manual=true; LS.set("bt_ytcache",ytCache); toast("Départ réglé à "+fmtS(c.start)+" (2 s avant la position)."); renderQv() }
     else if(a==="test"){ qvP.seekTo(c.start||0,true); qvP.playVideo() }
     else if(a==="alt"){
       let alts=c.alts;
@@ -2249,7 +2250,7 @@ $("#qvEdit").addEventListener("click",async e=>{
       }
       const nx=alts[(alts.indexOf(c.id)+1)%alts.length];
       if(nx===c.id) return toast("Pas d'autre vidéo trouvée.");
-      c.id=nx; c.start=0; LS.set("bt_ytcache",ytCache); qvP.loadVideoById({videoId:nx,startSeconds:0}); renderQv(); toast("Autre vidéo : écoute et règle le départ.");
+      c.id=nx; c.start=0; c.manual=true; LS.set("bt_ytcache",ytCache); qvP.loadVideoById({videoId:nx,startSeconds:0}); renderQv(); toast("Autre vidéo : écoute et règle le départ.");
     }
     else if(a==="close"){ try{qvP.pauseVideo()}catch(x){} clearInterval(qvTick); $("#qvEdit").hidden=true; qvCur=null }
   }catch(x){}

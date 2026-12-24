@@ -1099,45 +1099,44 @@ Les aventures de Rabbi Jacob|Vladimir Cosma|Les Aventures de Rabbi Jacob
 Your Eyes|Cook da Books|La Boum 2
 `)},
 {id:"repliques", name:"Répliques de films (VF)", kind:"quote", items:L(`
-Non, je suis ton père.|Star Wars : L'Empire contre-attaque (1980)|vf
+Non, je suis ton père.|Star Wars : L'Empire contre-attaque (1980)|vf|UQVV-IW2Vsc|0
 Houston, nous avons un problème.|Apollo 13 (1995)|vf
 Vous ne passerez pas !|Le Seigneur des anneaux : La Communauté de l'anneau (2001)|vf
 Je vais lui faire une offre qu'il ne pourra pas refuser.|Le Parrain (1972)|vf
 Je reviendrai.|Terminator (1984)|vf
 Je m'appelle Bond. James Bond.|James Bond 007 contre Dr. No (1962)|vf
-Atmosphère, atmosphère… Est-ce que j'ai une gueule d'atmosphère ?|Hôtel du Nord (1938)
-Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.|Les Tontons flingueurs (1963)
-Faut reconnaître, c'est du brutal !|Les Tontons flingueurs (1963)
+Atmosphère, atmosphère… Est-ce que j'ai une gueule d'atmosphère ?|Hôtel du Nord (1938)|vf|KYic1U1a6yw|0
+Les cons, ça ose tout. C'est même à ça qu'on les reconnaît.|Les Tontons flingueurs (1963)|vf|HmI6co3ensE|0
+Faut reconnaître, c'est du brutal !|Les Tontons flingueurs (1963)|vf|WJYmC5FQ06A|0
 C'est à moi que tu parles ?|Taxi Driver (1976)|vf
-Il s'appelle Juste Leblanc.|Le Dîner de cons (1998)
-Okayyyy !|Les Visiteurs (1993)
-Merci la gueuse. Tu es un laideron mais tu es bien bonne.|Les Visiteurs (1993)
-Barrez-vous, cons de mimes !|La Cité de la peur (1994)
-Comment est votre blanquette ?|OSS 117 : Le Caire, nid d'espions (2006)
-J'aime me beurrer la biscotte.|OSS 117 : Le Caire, nid d'espions (2006)
-Vous savez, moi je ne crois pas qu'il y ait de bonne ou de mauvaise situation.|Astérix & Obélix : Mission Cléopâtre (2002)
-C'est c'la, oui…|Le père Noël est une ordure (1982)
-C'est fin, c'est très fin, ça se mange sans faim.|Le père Noël est une ordure (1982)
+Il s'appelle Juste Leblanc.|Le Dîner de cons (1998)|vf|S8qLfJpciWI|0
+Okayyyy !|Les Visiteurs (1993)|vf|L48rDuvgYKk|0
+Merci la gueuse. Tu es un laideron mais tu es bien bonne.|Les Visiteurs (1993)|vf|cGMl7YmaQhc|0
+Barrez-vous, cons de mimes !|La Cité de la peur (1994)|vf|YLaATzHHdIs|0
+Comment est votre blanquette ?|OSS 117 : Le Caire, nid d'espions (2006)|vf|4fsfvQkMV9Q|0
+J'aime me beurrer la biscotte.|OSS 117 : Le Caire, nid d'espions (2006)|vf|DDJdkJ6-RQg|0
+Vous savez, moi je ne crois pas qu'il y ait de bonne ou de mauvaise situation.|Astérix & Obélix : Mission Cléopâtre (2002)|vf|FjvMvLoKvE0|0
+C'est c'la, oui…|Le père Noël est une ordure (1982)|vf|dyV_lCw-v4E|0
+C'est fin, c'est très fin, ça se mange sans faim.|Le père Noël est une ordure (1982)|vf|gnazrMKLTdU|0
 Maman disait toujours : la vie, c'est comme une boîte de chocolats, on ne sait jamais sur quoi on va tomber.|Forrest Gump (1994)|vf
-Je suis le roi du monde !|Titanic (1997)|vf
+Je suis le roi du monde !|Titanic (1997)|vf|RxzM-vKpyVo|0
 E.T. téléphone maison.|E.T. l'extra-terrestre (1982)|vf
 Nom de Zeus !|Retour vers le futur (1985)|vf
-Sur un malentendu, ça peut marcher.|Les Bronzés font du ski (1979)
-Jusqu'ici tout va bien…|La Haine (1995)
+Sur un malentendu, ça peut marcher.|Les Bronzés font du ski (1979)|vf|DWvSJ0LnMdE|0
+Jusqu'ici tout va bien…|La Haine (1995)|vf|FKqUTBNuyWg|0
 Il n'y a pas de cuillère.|Matrix (1999)|vf
 Vers l'infini et au-delà !|Toy Story (1995)|vf
-Ah ben maintenant elle va marcher beaucoup moins bien, forcément !|Le Corniaud (1965)
-Il n'y a pas d'hélice, hélas ! — C'est là qu'est l'os.|La Grande Vadrouille (1966)
+Ah ben maintenant elle va marcher beaucoup moins bien, forcément !|Le Corniaud (1965)|vf|FNVQg0DBLwo|0
+Il n'y a pas d'hélice, hélas ! — C'est là qu'est l'os.|La Grande Vadrouille (1966)|vf|lLV_zZr3spw|0
 T'as d'beaux yeux, tu sais.|Le Quai des brumes (1938)
 Bizarre, vous avez dit bizarre ? Comme c'est bizarre.|Drôle de drame (1937)
 Qu'est-ce que j'peux faire ? J'sais pas quoi faire…|Pierrot le Fou (1965)
-Il est l'or, monseignor ! L'or de se réveiller.|La Folie des grandeurs (1971)
-Salomon, vous êtes juif ?!|Les Aventures de Rabbi Jacob (1973)
-Oublie que t'as aucune chance, vas-y, fonce ! On sait jamais !|Les Bronzés (1978)
-Pas de bras, pas de chocolat.|Intouchables (2011)
-Un étranger qui vient vivre dans le Nord, il brait deux fois : quand il arrive et quand il repart.|Bienvenue chez les Ch'tis (2008)
-Cassé !|Brice de Nice (2005)
-Je suis pas venu ici pour souffrir, OK ?|Camping (2006)
+Il est l'or, monseignor ! L'or de se réveiller.|La Folie des grandeurs (1971)|vf|zhCXC0hbc9c|0
+Salomon, vous êtes juif ?!|Les Aventures de Rabbi Jacob (1973)|vf|m1vL8iTNJmg|0
+Pas de bras, pas de chocolat.|Intouchables (2011)|vf|Gw0Xg5Lft48|0
+Un étranger qui vient vivre dans le Nord, il brait deux fois : quand il arrive et quand il repart.|Bienvenue chez les Ch'tis (2008)|vf|te6f7yrt_5k|0
+Cassé !|Brice de Nice (2005)|vf|Tm8sZ30Ud9k|0
+Alors, on attend pas Patrick ?|Camping 2 (2010)|vf|O_27-LhybxI|0
 Multipass !|Le Cinquième Élément (1997)
 Que la Force soit avec toi.|Star Wars (1977)|vf
 Souviens-toi qui tu es.|Le Roi lion (1994)|vf
