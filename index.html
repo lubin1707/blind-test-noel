@@ -211,7 +211,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 27</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 28</p>
 </section>
 
 <style>
@@ -859,7 +859,10 @@ if(JOIN){
     try{key=await importKey(ks)}catch(e){setConn("Lien abîmé : rescanne le QR code.");$("#pGo").disabled=true;return}
     try{await loadScript(MQTT_JS)}catch(e){return setConn("Impossible de charger la connexion. Recharge la page.")}
     client = mqtt.connect(BROKERS[bi],{clientId:"p_"+pid+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
-    client.on("connect",()=>{setConn(joined?"":"Connecté : entre ton prénom.");client.subscribe([T+"/s",T+"/a/+"]);if(joined)hello()});
+    client.on("connect",()=>{setConn(joined?"":"Connecté : entre ton prénom.");client.subscribe([T+"/s",T+"/a/+"]);if(joined)hello();setTimeout(askSync,1200)});
+    /* Certains relais ne gardent pas l'état en mémoire : on le redemande à l'animateur tant qu'on ne l'a pas reçu */
+    const askSync=async()=>{if(!S&&client?.connected&&key){try{client.publish(T+"/p",await sealMsg(key,{t:"sync",pid}))}catch(e){}}};
+    setInterval(askSync,4000);
     client.on("reconnect",()=>setConn("Reconnexion…"));
     client.on("offline",()=>setConn("Hors ligne : vérifie le Wi-Fi."));
     client.on("message",async(topic,msg)=>{
@@ -1057,7 +1060,9 @@ else if(TVC){
     const qr=qrcode(0,"M"); qr.addData(join); qr.make();
     const img=qr.createDataURL(8,2); $("#tvQrBig").src=img; $("#tvQrSmall").src=img;
     client = mqtt.connect(BROKERS[bi],{clientId:"tv_"+TVC+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
-    client.on("connect",()=>{client.subscribe([T+"/s",T+"/a/+"]);$("#tvConn").textContent=""});
+    const tvPid="tv_"+uid(6), askSync=async()=>{if((!S||!S.ts)&&client?.connected&&key){try{client.publish(T+"/p",await sealMsg(key,{t:"sync",pid:tvPid}))}catch(e){}}};
+    client.on("connect",()=>{client.subscribe([T+"/s",T+"/a/+"]);$("#tvConn").textContent="";setTimeout(askSync,1200)});
+    setInterval(askSync,4000);
     client.on("offline",()=>{$("#tvConn").textContent="Connexion perdue, reconnexion…"});
     client.on("message",async(topic,m)=>{
       if(topic.startsWith(T+"/a/")){
@@ -1145,7 +1150,9 @@ else if(RMC){
     try{key=await importKey(ks);rkey=await importKey(rs)}catch(e){return setConn("Lien abîmé : rescanne le QR code.")}
     try{await loadScript(MQTT_JS)}catch(e){return setConn("Impossible de charger la connexion. Recharge la page.")}
     client = mqtt.connect(BROKERS[bi],{clientId:"r_"+RMC+"_"+uid(4),reconnectPeriod:2000,connectTimeout:10000,clean:true,keepalive:30});
-    client.on("connect",()=>{setConn("");client.subscribe([T+"/s",T+"/a/+",T+"/r"])});
+    client.on("connect",()=>{setConn("");client.subscribe([T+"/s",T+"/a/+",T+"/r"]);setTimeout(askSync,1200)});
+    const askSync=async()=>{if(!R&&client?.connected&&rkey){try{client.publish(T+"/c",await sealMsg(rkey,{t:"cmd",a:"sync"}))}catch(e){}}};
+    setInterval(askSync,4000);
     client.on("reconnect",()=>setConn("Reconnexion…"));
     client.on("offline",()=>setConn("Hors ligne : vérifie le Wi-Fi."));
     client.on("message",async(topic,msg)=>{
@@ -1599,12 +1606,13 @@ function buildRemote(){
       award:!writeMode()&&(G.phase==="revealed"||G.phase==="listening")?(r.kind==="song"&&!r.it[2]?2:1):0,
       buzz:G.phase==="buzzed"&&G.buzz?{pid:G.buzz.pid,name:G.buzz.name,team:G.teams[G.buzz.idx]?.name||"",color:G.teams[G.buzz.idx]?.color||"#d7263d",
         left:G.buzz.deadline?Math.max(0,G.buzz.deadline-Date.now()):0,
-        btns:[...document.querySelectorAll("#bzBtns button")].map(b=>({l:b.textContent,p:+b.dataset.good||0,part:b.dataset.part||"",bad:!!b.dataset.bad}))}:null};
+        btns:[...document.querySelectorAll("#bzBtns button:not([data-mshow])")].map(b=>({l:b.textContent,p:+b.dataset.good||0,part:b.dataset.part||"",bad:!!b.dataset.bad}))}:null};
   }
   return R;
 }
 function onRemoteCmd(m){
   if(!m||m.t!=="cmd") return;
+  if(m.a==="sync") return syncAll();
   const vis=id=>{const b=$(id);return b&&!b.hidden&&!b.disabled};
   switch(m.a){
     case "play": if(inGame()&&vis("#btnPlay")) $("#btnPlay").click(); break;
@@ -1628,8 +1636,10 @@ function onRemoteCmd(m){
 }
 
 function lutinTaken(lid,pid){return !!lid && Object.entries(room.players).some(([p,x])=>p!==pid&&x.lutin===lid&&Date.now()-x.seen<90000)}
+function syncAll(){const now=Date.now();if(now-(room.lastSync||0)<2500)return;room.lastSync=now;pub();pubLutins();pubRemoteNow()}
 function onPlayerMsg(m){
   if(!m || typeof m.pid!=="string" || m.pid.length>40) return;
+  if(m.t==="sync") return syncAll();   /* un téléphone / la télé n'a pas encore reçu l'état */
   const name=String(m.name||"?").slice(0,20);
   if(m.t==="hello"){
     const p=room.players[m.pid];
@@ -1815,6 +1825,7 @@ function pubLutins(){
   room.lastAv=ids;
 }
 $("#btnRoom").addEventListener("click",()=>openRoom(false));
+setInterval(()=>{if(room.on&&!inGame())pub()},10000);
 async function openTv(){
   const w=window.open("about:blank","_blank");
   if(!room.on) await openRoom(false);
@@ -2481,14 +2492,17 @@ function ui(){
     let btns;
     if(isMulti(r)){
       const rem=G.mrem;
-      const lab=i=>"« "+mTitle(r,i)+" » ("+r.songs[i].it[1]+")";
-      btns = rem.length<=2 ? [[rem.length===2?"Les deux trouvées : "+rem.map(lab).join(" + ")+" +2":lab(rem[0])+" +1",rem.length,"m"+rem.join(",")]]
-                           : rem.map(i=>[lab(i)+" +1",1,"m"+i]);
+      /* Les titres restent cachés (l'animateur joue peut-être aussi) : « Voir les titres » les affiche */
+      const show=G.mShow&&G.mShow===G.buzz.t;
+      const lab=(i,k)=>show?"« "+mTitle(r,i)+" » ("+r.songs[i].it[1]+")":"Chanson "+(k+1);
+      btns = rem.length<=2 ? [[rem.length===2?(show?"Les deux trouvées : "+rem.map(lab).join(" + "):"Les deux trouvées")+" +2":lab(rem[0],0)+" +1",rem.length,"m"+rem.join(",")]]
+                           : rem.map((i,k)=>[lab(i,k)+" +1",1,"m"+i]);
     }
     else if(!twoParts(r)) btns=[["Bonne réponse +1",1,""]];
     else if(!G.found.length) btns=[["Titre + artiste +2",2,""],["Titre seul +1",1,"titre"],["Artiste seul +1",1,"artiste"]];
     else {const miss=G.found.includes("titre")?"artiste":"titre";btns=[[(miss==="titre"?"Titre":"Artiste")+" trouvé +1",1,miss]]}
-    $("#bzBtns").innerHTML=btns.map(([l,p,part])=>`<button type="button" class="ok" data-good="${p}" data-part="${part}">${l}</button>`).join("")+`<button type="button" class="ko" data-bad="1">Mauvaise réponse</button>`;
+    $("#bzBtns").innerHTML=btns.map(([l,p,part])=>`<button type="button" class="ok" data-good="${p}" data-part="${part}">${l}</button>`).join("")+`<button type="button" class="ko" data-bad="1">Mauvaise réponse</button>`+
+      (isMulti(r)&&!(G.mShow&&G.mShow===G.buzz.t)?`<button type="button" data-mshow="1" style="background:rgba(0,0,0,.25)">👁 Voir les titres</button>`:"");
   }
   const fn=$("#foundNote"); fn.hidden=!(song&&G.found?.length&&!revealed)||writeMode();
   renderWr();
@@ -2527,7 +2541,7 @@ $("#btnSpeak").addEventListener("click",speak);
 $("#btnEnd").addEventListener("click",endGame);
 $("#btnSettings").addEventListener("click",()=>{stopTick();stopAns();if(G.phase==="buzzed")G.buzz=null;if(G.phase==="playing"||G.phase==="listening")mediaPause(cur());G.phase="ready";save();showHost("vSetup");renderTeams();setupResume();fillDevices();pub()});
 try{const bc=new BroadcastChannel("bt_host");bc.onmessage=e=>{if(e.data==="hello")bc.postMessage("here");else if(e.data==="here")toast("Le blind test est déjà ouvert dans un autre onglet : ferme l'un des deux pour éviter les conflits.")};bc.postMessage("hello")}catch(e){}
-$("#bzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||G.phase!=="buzzed")return;if(b.dataset.bad)buzzBad();else buzzGood(+b.dataset.good,b.dataset.part||"")});
+$("#bzBtns").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||G.phase!=="buzzed")return;if(b.dataset.mshow){G.mShow=G.buzz.t;return ui()}if(b.dataset.bad)buzzBad();else buzzGood(+b.dataset.good,b.dataset.part||"")});
 $("#award").addEventListener("click",e=>{const b=e.target.closest("[data-aw]");if(b)manualAward(+b.dataset.aw,+b.dataset.p)});
 $("#board").addEventListener("click",e=>{const b=e.target.closest("[data-adj]");if(b)manualAward(+b.dataset.adj,+b.dataset.p)});
 $("#btnStart").addEventListener("click",startGame);
