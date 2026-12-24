@@ -187,6 +187,8 @@ ol li{margin:4px 0}
         </ol>
         <p class="mut">Gratuit, environ 100 recherches par jour ; chaque extrait trouvé est mémorisé.</p>
       </details>
+      <button id="btnPrep" type="button" style="margin-top:10px">Préparer la soirée (YouTube à l'avance)</button>
+      <p id="prepStatus" class="mut">Cherche maintenant les vidéos du multi blind test (avec les thèmes cochés) et des répliques : ce soir, le jeu n'aura presque plus besoin du quota YouTube. Sans YouTube, le multi blind test passe automatiquement par les extraits Deezer.</p>
       <details>
         <summary>Mes répliques vidéo (liens YouTube)</summary>
         <p class="mut">Une par ligne : « Film | lien YouTube ». Ajoute ?t=42 au lien pour démarrer à 42 s. Coche ensuite le thème « Mes répliques ».</p>
@@ -211,7 +213,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 28</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 29</p>
 </section>
 
 <style>
@@ -727,11 +729,29 @@ const MULTI = (()=>{
     return box;
   }
   function kill(id){const x=pl[id]; if(!x) return; try{x.p.destroy()}catch(e){} try{x.el.remove()}catch(e){} delete pl[id]}
+  /* Extrait audio simple (Deezer, 30 s) : un <audio> en boucle */
+  function playAudio(it,onErr){
+    return new Promise(res=>{
+      let x=pl[it.id];
+      if(!x){
+        const a=new Audio(); a.preload="auto"; a.loop=true; a.src=it.src;
+        x={el:a,audio:true,p:{destroy:()=>{try{a.pause();a.removeAttribute("src");a.load()}catch(e){}},pauseVideo:()=>a.pause(),playVideo:()=>a.play().catch(()=>{})}};
+        a.addEventListener("error",()=>{kill(it.id);try{onErr&&onErr(it.id)}catch(e){}res()},{once:true});
+        pl[it.id]=x;
+      }
+      const a=x.el; try{a.currentTime=0}catch(e){}
+      a.addEventListener("playing",()=>res(),{once:true});
+      a.play().catch(()=>res());
+    });
+  }
   async function play(items,onErr){
-    await api();
     const want=new Set(items.map(i=>i.id));
     Object.keys(pl).forEach(id=>{if(!want.has(id)) kill(id)});
-    const waits=items.map(it=>new Promise(res=>{
+    const au=items.filter(i=>i.src), yt=items.filter(i=>!i.src);
+    const aw=au.map(it=>playAudio(it,onErr));
+    if(!yt.length){await Promise.race([Promise.all(aw),new Promise(r=>setTimeout(r,7000))]);return true}
+    await api();
+    const waits=aw.concat(yt.map(it=>new Promise(res=>{
       const x=pl[it.id];
       if(x){ x.onPlay=res; x.start=it.start||0; if(x.ready){try{x.p.seekTo(x.start,true);x.p.playVideo()}catch(e){} if(x.state===1) setTimeout(res,400)} return; }
       const el=document.createElement("div"); area().appendChild(el);
@@ -744,7 +764,7 @@ const MULTI = (()=>{
             if(e.data===0){try{e.target.seekTo(rec.start,true);e.target.playVideo()}catch(x){}}},   /* fin de la vidéo : on boucle */
           onError:()=>{kill(it.id);try{onErr&&onErr(it.id)}catch(x){}res()}
         }});
-    }));
+    })));
     await Promise.race([Promise.all(waits),new Promise(r=>setTimeout(r,7000))]);
     return true;
   }
@@ -1445,7 +1465,7 @@ async function resolveQuote(r){
 }
 
 /* ---------- Lecture commune (Spotify ou YouTube) ---------- */
-const isMedia = r => r.kind==="song" ? !!r.track : r.kind==="multi" ? !!r.songs?.some(s=>s.yt) : !!r.yt;
+const isMedia = r => r.kind==="song" ? !!r.track : r.kind==="multi" ? !!r.songs?.some(s=>s.yt||s.dz) : !!r.yt;
 const clipMs = r => (r.kind==="quote" ? Math.max(G.dur,25) : r.kind==="multi" ? Math.max(G.dur,30) : G.dur)*1000;
 async function mediaPlay(r){
   if(r.kind==="multi") return multiPlay(r);
@@ -2063,10 +2083,10 @@ renderAmode();
 const MULTI_N=6;
 const isMulti = r => r?.kind==="multi";
 let mWait=null;
-const mItems = r => (G.mrem||[]).map(i=>r.songs[i].yt).filter(Boolean);
+const mItems = r => (G.mrem||[]).map(i=>r.songs[i].yt||r.songs[i].dz).filter(Boolean);
 function mErr(id){
   const r=cur(); if(!isMulti(r)) return;
-  const i=r.songs.findIndex(s=>s.yt?.id===id); if(i<0||!G.mrem.includes(i)) return;
+  const i=r.songs.findIndex(s=>(s.yt||s.dz)?.id===id); if(i<0||!G.mrem.includes(i)) return;
   G.mrem=G.mrem.filter(x=>x!==i); r.songs[i].broken=true;
   toast("« "+r.songs[i].it[0]+" » ne peut pas être lue ici : elle est retirée de la manche.");
   save(); ui(); pub();
@@ -2090,20 +2110,76 @@ async function ytSongSearch(it){
   const j=await res.json().catch(()=>({})), vid=j.items?.[0]?.id?.videoId; if(!vid) return null;
   const v={id:vid,start:35+Math.floor(Math.random()*30)}; ytCache[ck]=v; LS.set("bt_ytcache",ytCache); return v;
 }
+/* Plan B sans YouTube : extrait gratuit de 30 s chez Deezer (sans clé, sans quota) */
+function jsonp(url,ms=8000){
+  return new Promise((ok,ko)=>{
+    const cb="dzcb_"+uid(8), sc=document.createElement("script");
+    const done=v=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();v instanceof Error?ko(v):ok(v)};
+    const t=setTimeout(()=>done(new Error("timeout")),ms);
+    window[cb]=d=>done(d); sc.onerror=()=>done(new Error("jsonp"));
+    sc.src=url+(url.includes("?")?"&":"?")+"output=jsonp&callback="+cb; document.head.appendChild(sc);
+  });
+}
+async function dzSearch(it){
+  const clean=x=>String(x||"").replace(/\(.*?\)/g,"").replace(/"/g,"").trim();
+  const art=clean(String(it[1]).split(/&|,| feat| ft\.| x /i)[0]);
+  for(const q of ['artist:"'+art+'" track:"'+clean(it[0])+'"', clean(it[0])+" "+art]){
+    const j=await jsonp("https://api.deezer.com/search?limit=5&q="+encodeURIComponent(q)).catch(()=>null);
+    const hit=(j?.data||[]).find(x=>x.preview&&skey(x.artist?.name||"").includes(skey(art).slice(0,5)))||(j?.data||[]).find(x=>x.preview);
+    if(hit) return {id:"dz"+hit.id,src:hit.preview,t:Date.now()};
+  }
+  return null;
+}
+const DZ_TTL=10*60*1000;   /* les liens d'extraits Deezer expirent : on les reprend s'ils ont plus de 10 min */
 async function resolveMulti(r){
   for(const s of r.songs){
     let tries=0;
-    while(!s.yt && tries<4){
-      s.yt=await ytSongSearch(s.it).catch(()=>null);
+    while(!s.yt && !(s.dz&&Date.now()-s.dz.t<DZ_TTL) && tries<5){
+      if(ytKey()&&!ytQuotaWarned) s.yt=await ytSongSearch(s.it).catch(()=>null);
+      else if(ytCache["s|"+norm(s.it[0]+"|"+s.it[1])]) s.yt=ytCache["s|"+norm(s.it[0]+"|"+s.it[1])];
       if(s.yt) break;
-      if(!ytKey()||ytQuotaWarned) return false;
+      s.dz=await dzSearch(s.it).catch(()=>null);
+      if(s.dz) break;
       const rep=G.mpool?.shift(); if(!rep) return false;
       s.it=rep.it; s.key=rep.key; tries++;
     }
-    if(!s.yt) return false;
+    if(!s.yt && !s.dz) return false;
   }
   return true;
 }
+/* « Préparer la soirée » : cherche les vidéos à l'avance (le quota repart à zéro chaque jour à 9 h) */
+let prepping=false;
+async function prepEvening(){
+  if(prepping) return;
+  saveSetup();
+  if(!ytKey()) return toast("Colle d'abord ta clé YouTube.");
+  prepping=true; ytQuotaWarned=false;
+  const st=$("#prepStatus"), btn=$("#btnPrep"); btn.disabled=true;
+  const sel=[...document.querySelectorAll("#themes input:checked")].map(x=>x.value);
+  let src=allThemes().filter(t=>sel.includes(t.id)&&t.kind==="song");
+  if(!src.some(t=>t.items.some(it=>!it[2]))) src=allThemes().filter(t=>["facile","80","90","2000","2010","pop"].includes(t.id));
+  const songs=shuffle(src.flatMap(t=>t.items.filter(it=>!it[2]))).filter(it=>!ytCache["s|"+norm(it[0]+"|"+it[1])]);
+  const want=Math.max(0,60-Object.keys(ytCache).filter(k=>k.startsWith("s|")).length);
+  let okS=0, okQ=0;
+  for(const it of songs.slice(0,want)){
+    if(ytQuotaWarned) break;
+    st.textContent="Multi blind test : "+okS+" / "+want+" chansons prêtes…";
+    if(await ytSongSearch(it).catch(()=>null)) okS++;
+  }
+  const quotes=allThemes().find(t=>t.id==="repliques")?.items||[];
+  for(const it of quotes){
+    if(ytQuotaWarned) break;
+    const r={kind:"quote",it};
+    const had=!!ytCache[norm(it[1]+"|"+it[0])]||!!it[3];
+    if(had) continue;
+    st.textContent="Répliques : "+okQ+" prêtes…";
+    if(await resolveQuote(r)) okQ++;
+  }
+  const totS=Object.keys(ytCache).filter(k=>k.startsWith("s|")).length;
+  st.textContent=(ytQuotaWarned?"Quota YouTube du jour atteint. ":"")+"Prêt : "+totS+" chansons pour le multi blind test (≈ "+Math.floor(totS/6)+" manches) et "+okQ+" nouvelles répliques. Elles restent sur ce PC, dans ce navigateur.";
+  btn.disabled=false; prepping=false;
+}
+$("#btnPrep").addEventListener("click",prepEvening);
 const mTitle = (r,i) => r.songs[i].it[0];
 /* Multi : le titre OU l'artiste suffit, même noyé dans une phrase (« bruno mars uptown funk ») */
 function mMatch(text,it){
@@ -2185,7 +2261,7 @@ async function startGame(){
   const wantMulti=sel.includes("multi");
   const themes=allThemes().filter(t=>sel.includes(t.id)&&t.items.length);
   if(!themes.length && !wantMulti) return toast("Les thèmes choisis sont vides.");
-  if(wantMulti && !ytKey()) return toast("Le multi blind test a besoin de la clé YouTube (dans les réglages).");
+
   if(!teams.length) return toast("Ajoute au moins une équipe (ou fais scanner le QR code).");
   const needSpotify=themes.some(t=>t.kind==="song");   /* le multi blind test passe par YouTube */
   if(needSpotify && !tok) return toast("Connecte Spotify, ou garde seulement des thèmes de répliques.");
@@ -2202,7 +2278,8 @@ async function startGame(){
     const sk=x=>norm(x).replace(/\(.*?\)/g,"").replace(/[^a-z0-9]/g,"");
     const used=new Set(rounds.map(p=>p.key)), seen=new Set();
     src.forEach(t=>t.items.forEach(it=>{if(it[2])return;const key="song:"+sk(it[0])+"|"+sk(String(it[1]||"").split(/&|,| feat| ft\.| x /i)[0]);if(seen.has(key)||used.has(key))return;seen.add(key);mpool.push({it,key})}));
-    mpool=shuffle(mpool.filter(p=>!played.has(p.key))).concat(shuffle(mpool.filter(p=>played.has(p.key))));
+    const ready=p=>!!ytCache["s|"+norm(p.it[0]+"|"+p.it[1])];   /* chansons préparées à l'avance d'abord */
+    mpool=shuffle(mpool.filter(p=>!played.has(p.key)&&ready(p))).concat(shuffle(mpool.filter(p=>!played.has(p.key)&&!ready(p))),shuffle(mpool.filter(p=>played.has(p.key))));
     const slots=themes.length?[...new Set([...Array.from({length:n},(_,i)=>i).filter(i=>i%5===4),n-1])]:Array.from({length:n},(_,i)=>i);
     if(!themes.length){rounds=[];spare=[]}
     for(const i of slots){
@@ -2230,8 +2307,8 @@ async function loadRound(auto){
   if(isMulti(r)){
     multiStop();
     if(!(await resolveMulti(r))){
-      if(G.spare.length){toast("Multi blind test impossible (YouTube) : on passe à une manche classique.");G.rounds[G.i]=G.spare.shift();return loadRound(auto)}
-      toast("Multi blind test impossible : vérifie la clé YouTube."); ok=false;
+      if(G.spare.length){toast("Multi blind test impossible (ni YouTube ni Deezer) : on passe à une manche classique.");G.rounds[G.i]=G.spare.shift();return loadRound(auto)}
+      toast("Multi blind test impossible : ni YouTube ni Deezer ne répondent."); ok=false;
     }
   } else if(r.kind==="song"){
     let tr=null; try{tr=await resolveSong(r)}catch(e){if(e.status===401)toast("Reconnecte-toi à Spotify.")}
