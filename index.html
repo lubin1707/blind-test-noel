@@ -227,7 +227,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 34</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 35</p>
 </section>
 
 <style>
@@ -1779,7 +1779,7 @@ function applyTablet(){
   document.body.classList.toggle("tvmode", on);
   $("#vTv").hidden=!on; $("#hostBar").hidden=!on;
   if(!on) return;
-  const S=buildState();
+  let S; try{S=buildState()}catch(e){console.error(e);return}   /* un souci d'affichage ne doit jamais bloquer la partie */
   const av={}; for(const l of lutins) av[l.id]={img:l.img};
   if(room.on && $("#qrImg").src){$("#tvQrBig").src=$("#qrImg").src;$("#tvQrSmall").src=$("#qrImg").src;$("#tvJoinUrl").textContent=$("#joinUrl").textContent}
   renderTv(S, av, {video:true});
@@ -2306,9 +2306,10 @@ function multiAnswer(r){
   return {main:"Multi blind test",sub:r.songs.map(s=>s.it[0]+" — "+s.it[1]).join(" · "),img:""};
 }
 function multiState(r,revealed){
-  return {total:r.songs.length,rem:G.mrem.length,done:revealed,
-    found:(G.mfound||[]).map(f=>({t:r.songs[f.i].it[0],a:r.songs[f.i].it[1],by:f.name})),
-    missed:revealed?G.mrem.map(i=>({t:r.songs[i].it[0],a:r.songs[i].it[1]})):[]};
+  const rem=G.mrem||[], sg=i=>r.songs[i]?.it||["?","?"];
+  return {total:r.songs.length,rem:rem.length,done:revealed,
+    found:(G.mfound||[]).map(f=>({t:sg(f.i)[0],a:sg(f.i)[1],by:f.name})),
+    missed:revealed?rem.map(i=>({t:sg(i)[0],a:sg(i)[1]})):[]};
 }
 /* Réponse tapée par celui qui a buzzé : un titre, ou les deux derniers d'un coup */
 function onBuzzAnsMulti(m){
@@ -2378,7 +2379,7 @@ async function startGame(){
     if(!rounds.length) return toast("Pas assez de chansons pour le multi blind test.");
   }
   G={teams:teams.map((t,i)=>({id:t.id,name:t.name.trim()||("Équipe "+(i+1)),color:COLORS[i%COLORS.length],score:0})),
-     rounds,spare,mpool,i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready",
+     rounds,spare,mpool,mrem:[],mfound:[],i:0,dur:+$("#dur").value,startAt:$("#startAt").value,phase:"ready",
      amode:["write","buzzwrite"].includes(document.querySelector('input[name="amode"]:checked')?.value)?document.querySelector('input[name="amode"]:checked').value:"buzz"};
   if(themes.some(t=>t.kind==="quote") && (ytKey()||themes.some(t=>t.id==="myq"))) ytInit().catch(()=>{});
   activateSdk(); showHost("vGame"); loadRound(true);
