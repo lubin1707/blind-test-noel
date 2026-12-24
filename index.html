@@ -227,7 +227,7 @@ ol li{margin:4px 0}
     <button id="btnCast" type="button" hidden>Afficher sur la TV (Chromecast)</button> <button id="castStop" type="button" hidden>Arrêter la diffusion</button>
     <button id="btnResume" class="gold" type="button" hidden>Reprendre la partie en cours</button>
   </div>
-  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 33</p>
+  <p class="mut" style="text-align:center;margin:4px 0 0;font-size:13px">Version 34</p>
 </section>
 
 <style>
@@ -2138,7 +2138,7 @@ async function ytSongSearch(it){
   const v={id:vid,start:35+Math.floor(Math.random()*30)}; ytCache[ck]=v; LS.set("bt_ytcache",ytCache); return v;
 }
 /* Plan B sans YouTube : extrait gratuit de 30 s chez Deezer (sans clé, sans quota) */
-function jsonp(url,ms=8000){
+function jsonp(url,ms=5000){
   return new Promise((ok,ko)=>{
     const cb="dzcb_"+uid(8), sc=document.createElement("script");
     const done=v=>{clearTimeout(t);try{delete window[cb]}catch(e){window[cb]=undefined}sc.remove();v instanceof Error?ko(v):ok(v)};
@@ -2147,11 +2147,15 @@ function jsonp(url,ms=8000){
     sc.src=url+(url.includes("?")?"&":"?")+"output=jsonp&callback="+cb; document.head.appendChild(sc);
   });
 }
+let dzDownUntil=0, dzOkOnce=false;   /* Deezer injoignable sur ce réseau : on passe vite à YouTube */
 async function dzSearch(it){
+  if(Date.now()<dzDownUntil) return null;
   const clean=x=>String(x||"").replace(/\(.*?\)/g,"").replace(/"/g,"").trim();
   const art=clean(String(it[1]).split(/&|,| feat| ft\.| x /i)[0]);
   for(const q of ['artist:"'+art+'" track:"'+clean(it[0])+'"', clean(it[0])+" "+art]){
     const j=await jsonp("https://api.deezer.com/search?limit=5&q="+encodeURIComponent(q)).catch(()=>null);
+    if(!j){ if(!dzOkOnce){dzDownUntil=Date.now()+120000; toast("Deezer ne répond pas sur ce réseau : on essaie YouTube.")} return null }
+    dzOkOnce=true;
     const hit=(j?.data||[]).find(x=>x.preview&&skey(x.artist?.name||"").includes(skey(art).slice(0,5)))||(j?.data||[]).find(x=>x.preview);
     if(hit) return {id:"dz"+hit.id,src:hit.preview,t:Date.now()};
   }
@@ -2159,7 +2163,9 @@ async function dzSearch(it){
 }
 const DZ_TTL=10*60*1000;   /* les liens d'extraits Deezer expirent : on les reprend s'ils ont plus de 10 min */
 async function resolveMulti(r){
-  for(const s of r.songs){
+  let done=0; const prog=()=>{const l=$("#loading"); if(l) l.textContent="Recherche des 6 chansons… "+done+" / "+r.songs.length};
+  prog();
+  const one=async s=>{
     if(s.dz && Date.now()-s.dz.t>=DZ_TTL) s.dz=null;
     let tries=0;
     /* Deezer d'abord (gratuit, sans quota, sans publicité) ; YouTube seulement en secours */
@@ -2170,12 +2176,17 @@ async function resolveMulti(r){
       if(ytCache[ck]) s.yt=ytCache[ck];
       else if(ytKey()&&!ytQuotaWarned) s.yt=await ytSongSearch(s.it).catch(()=>null);
       if(s.yt) break;
-      const rep=G.mpool?.shift(); if(!rep) return false;
+      const rep=G.mpool?.shift(); if(!rep) break;
       s.it=rep.it; s.key=rep.key; tries++;
     }
-    if(!s.yt && !s.dz) return false;
-  }
-  return true;
+    done++; prog();
+    return !!(s.yt||s.dz);
+  };
+  const res=await Promise.all(r.songs.map(s=>one(s).catch(()=>false)));
+  const l=$("#loading"); if(l) l.textContent="Recherche de l'extrait…";
+  if(res.every(Boolean)) return true;
+  r.songs=r.songs.filter((_,i)=>res[i]);          /* il en manque : on joue avec celles trouvées (3 minimum) */
+  return r.songs.length>=3;
 }
 /* « Préparer la soirée » : cherche les vidéos à l'avance (le quota repart à zéro chaque jour à 9 h) */
 let prepping=false;
@@ -2381,7 +2392,9 @@ async function loadRound(auto){
   let ok=true;
   if(isMulti(r)){
     multiStop();
-    if(!(await resolveMulti(r))){
+    const okM=await resolveMulti(r);
+    if(okM && cur()===r){G.mrem=r.songs.map((_,i)=>i); ui()}
+    if(!okM){
       if(G.spare.length){toast("Multi blind test impossible (ni YouTube ni Deezer) : on passe à une manche classique.");G.rounds[G.i]=G.spare.shift();return loadRound(auto)}
       toast("Multi blind test impossible : ni YouTube ni Deezer ne répondent."); ok=false;
     }
